@@ -3,6 +3,7 @@
 All amounts are in **Turkish lira (TRY) at constant 2026 prices**. The horizon is **5 years** of operation after a one-time development (year 0). Every assumption is listed so that the numbers can be checked and changed.
 
 ## 5.11.1 Assumptions
+
 | # | Assumption | Value | Basis |
 | --- | --- | --- | --- |
 | 1 | Development effort | 7 students × 40 h = **280 h** | Planned team effort over the project window |
@@ -102,6 +103,7 @@ Cumulative PV: year 1 = -22,089; year 2 = 129,657.
 discounted payback = 1 + 22,089 / 151,746 = **1.15 years**.
 
 ## 5.11.6 Sensitivity analysis
+
 | Scenario | NPV (5 years) | Decision |
 | --- | --- | --- |
 | Base case (r = 12 %) | 544,195 TRY | Invest ✅ |
@@ -112,6 +114,7 @@ discounted payback = 1 + 22,089 / 151,746 = **1.15 years**.
 The project remains worthwhile under all scenarios.
 
 ## 5.11.7 What value the system creates, and for whom
+
 | Stakeholder | Value created |
 | --- | --- |
 | 🧑‍🎓 Students | One place to discover clubs and events; guaranteed seat with a QR ticket; transparent application status; control over their personal data |

@@ -11,9 +11,12 @@
 | Repository | <https://github.com/busracode/ClubLink> |
 | Submission date | 6 December 2026 |
 
-> 📝 This folder is the working draft of the report. Diagrams are written in Mermaid and render directly on GitHub. To produce the PDF, copy each section into the shared document in this order (or open each file on GitHub and print to PDF). Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before submission.
+> 📝 **[REPORT.md](REPORT.md)** contains the whole report in one file (all sections, in order). The same content is also split into one file per section below for easier editing.
+> 📄 **ClubLink_Report.pdf** is the print version (A4, diagrams as images, page numbers) and **ClubLink_Report.docx** is an editable Word version — fill in the ⚠️ TEAM TODO parts there and export to PDF again.
+> Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before submission.
 
 ## 📑 Table of contents
+
 | Section | File |
 | --- | --- |
 | 5.1 Executive Summary | [01-executive-summary.md](01-executive-summary.md) |
@@ -33,6 +36,7 @@
 | 5.15 References | [15-references.md](15-references.md) |
 
 ## ✅ Requirement checklist (Section 5 of the project announcement)
+
 | Required item | Where | Status |
 | --- | --- | --- |
 | **5.1** Problem, solution, expected value, main results on one page | 5.1 | ✅ |

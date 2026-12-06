@@ -11,6 +11,7 @@ Student clubs are a key part of campus life: they build skills, friendships and 
 > **Problem statement:** *Students, club officers and Student Affairs lack a single, reliable and privacy-compliant system to manage club memberships, event registrations and attendance, which wastes officers' time, lowers participation and produces unreliable activity data.*
 
 ## 5.2.2 Objectives
+
 | # | Objective | Measure of success |
 | --- | --- | --- |
 | O1 | Centralise clubs, events and memberships in one platform | All clubs and events visible from one web application |
@@ -21,6 +22,7 @@ Student clubs are a key part of campus life: they build skills, friendships and 
 | O6 | Deliver a working application within the 3-week project window | Working demo by 6 December 2026 |
 
 ## 5.2.3 Project scope
+
 | In scope ✅ | Out of scope ❌ |
 | --- | --- |
 | Student registration and login with KVKK consent | Single sign-on with the university's identity system |
@@ -34,6 +36,7 @@ Student clubs are a key part of campus life: they build skills, friendships and 
 | Administrator: users list, assign club managers | Waiting lists, chat, social feed |
 
 ## 5.2.4 Stakeholders
+
 | Stakeholder | Type | Interest / needs | Influence | Interest level | Strategy |
 | --- | --- | --- | --- | --- | --- |
 | Students (members and non-members) | Primary user | Discover clubs and events easily, secure a seat, quick entry | Medium | High | Keep informed, involve in usability tests |

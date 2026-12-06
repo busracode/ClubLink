@@ -3,6 +3,7 @@
 The review covers three themes: (1) why student clubs and extra-curricular activities matter, which justifies investing in a platform that increases participation; (2) digital attendance systems based on QR codes, which inform our check-in design; and (3) software size and effort estimation, which underpins Section 5.5. All sources are peer-reviewed journal or conference papers and are listed in Section 5.15.
 
 ## 5.3.1 Value of student clubs and extra-curricular activities
+
 | # | Source | Method | Key finding | Implication for ClubLink |
 | --- | --- | --- | --- | --- |
 | 1 | Buckley & Lee (2021), *Active Learning in Higher Education* | Large qualitative survey of students | Beyond academic and skills benefits, students attribute many additional benefits of the overall student experience to extra-curricular activity. | Participation itself is valuable; the system should lower the barrier to joining clubs and events. |
@@ -12,6 +13,7 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 | 5 | Dunstone (2021), *Student Engagement in Higher Education Journal* | Qualitative case study (art and design) | Extra-curricular engagement activities form communities of practice in which students move from newcomers to expert practitioners. | Membership roles (member → officer → president) model this progression in the data model. |
 
 ## 5.3.2 QR-code based attendance systems
+
 | # | Source | Method | Key finding | Implication for ClubLink |
 | --- | --- | --- | --- | --- |
 | 6 | Masalha & Hirzallah (2014), *International Journal of Advanced Computer Science and Applications* | System design and implementation | A QR code displayed in class and scanned by students' smartphones speeds up attendance taking; the system includes identity checks to prevent false registrations. | QR attendance is feasible with ordinary smartphones; identity binding is needed to stop fraud. |
@@ -21,11 +23,13 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 **Synthesis.** Most QR attendance papers put the QR code on the *lecturer's* screen and let students scan it, which allows students to forward the code to absent friends. ClubLink reverses the direction: every **ticket** has its own random, single-use token (no personal data inside the code), and only an authorised club officer can perform the check-in. The server rejects tokens that belong to another event, were already used or are outside the check-in window.
 
 ## 5.3.3 Software size and effort estimation
+
 | # | Source | Key contribution | Use in this report |
 | --- | --- | --- | --- |
 | 9 | Albrecht & Gaffney (1983), *IEEE Transactions on Software Engineering* | Showed that function points (external inputs, outputs, inquiries and files) predict source lines of code and development effort. | Basis of the Function Point Analysis in Section 5.5.3. |
 
 ## 5.3.4 Existing solutions on the market
+
 | Solution | Type | Strengths | Weaknesses for our context |
 | --- | --- | --- | --- |
 | **CampusGroups** (Ready Education) | Commercial campus engagement SaaS | Very complete: organisations, events, ticketing, payments, mobile app, branding | Licence quoted per institution; personal data hosted by a foreign vendor (KVKK cross-border transfer rules apply); far more features than needed |

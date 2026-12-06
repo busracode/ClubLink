@@ -3,6 +3,7 @@
 Four alternative solutions were considered for meeting the objectives in Section 5.2.
 
 ## 5.9.1 The alternatives
+
 | | Alternative | Description |
 | --- | --- | --- |
 | **A** | **Custom web application** (React + FastAPI + PostgreSQL) — *chosen* | Build our own responsive web platform, hosted on university servers. |
@@ -11,6 +12,7 @@ Four alternative solutions were considered for meeting the objectives in Section
 | **D** | **Native mobile app** (Flutter + Firebase) | Build iOS/Android apps on a managed backend-as-a-service. |
 
 ## 5.9.2 Advantages and disadvantages
+
 | Alternative | Advantages | Disadvantages |
 | --- | --- | --- |
 | **A. Custom web app** | Exactly fits our workflow (membership approval, QR tickets, attendance); no licence fees; data stays on university servers (KVKK); works on any device with a browser; open, documented API for future mobile app; team learns full-stack skills | Development and maintenance effort; the university needs to host it; features must be built (no ready-made payments, e-mail, analytics) |
@@ -19,6 +21,7 @@ Four alternative solutions were considered for meeting the objectives in Section
 | **D. Native mobile app** | Best mobile experience; camera access for QR scanning; push notifications | Two app stores, longer development, app review delays; students must install an app; Firebase stores data abroad; team has less mobile experience; hard to finish in 3 weeks |
 
 ## 5.9.3 Architecture alternatives inside option A
+
 | Decision | Options considered | Chosen | Reason |
 | --- | --- | --- | --- |
 | Backend structure | Monolith vs. microservices | Layered **monolith** | Small team and scope; one deployable unit; clean layers (routers / services / ORM) keep it modular. Microservices would add network, deployment and consistency overhead without benefit. |

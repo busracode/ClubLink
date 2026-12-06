@@ -57,6 +57,7 @@ flowchart LR
 ## 5.6.2 Detailed use case descriptions
 
 ### UC-05 Reserve event ticket
+
 | Field | Description |
 | --- | --- |
 | Primary actor | Student |
@@ -70,6 +71,7 @@ flowchart LR
 | Frequency | Several hundred times per semester |
 
 ### UC-08 Review membership applications
+
 | Field | Description |
 | --- | --- |
 | Primary actor | Club Manager (president) |
@@ -79,6 +81,7 @@ flowchart LR
 | Alternative flows | 4a. User is only an officer → "This action requires at least the PRESIDENT role". 4b. Application is no longer pending → "invalid transition". |
 
 ### UC-10 Check in attendee with QR
+
 | Field | Description |
 | --- | --- |
 | Primary actor | Club Manager (officer or president) |
@@ -88,6 +91,7 @@ flowchart LR
 | Alternative flows | 3a. Outside the window → "Outside the check-in time window". 4a. Unknown token or other event → "No valid ticket found for this event". 4b. Already used → "This ticket has already been checked in". |
 
 ### UC-09 Create / edit / publish event
+
 | Field | Description |
 | --- | --- |
 | Primary actor | Club Manager |
@@ -97,6 +101,7 @@ flowchart LR
 | Alternative flows | 3a. Invalid fields → field errors are shown. Edit: capacity lower than reserved seats → "Capacity cannot be lower than tickets already reserved". Cancel: all reserved tickets become CANCELLED and holders are notified. |
 
 ### UC-04 Apply for club membership
+
 | Field | Description |
 | --- | --- |
 | Primary actor | Student |
@@ -106,6 +111,7 @@ flowchart LR
 | Alternative flows | 4a. Already pending or approved → "You already have a … membership in this club". |
 
 ### UC-14 Assign club manager
+
 | Field | Description |
 | --- | --- |
 | Primary actor | System Administrator |
@@ -114,6 +120,7 @@ flowchart LR
 | Main success scenario | 1. Admin opens *Role Assignments*. 2. Selects club and user. 3. Presses *Assign Club Manager*. 4. System updates memberships. 5. Next time the user logs in, the Club Manager portal is shown. |
 
 ## 5.6.3 User stories
+
 | ID | As a… | I want to… | So that… | Acceptance criteria |
 | --- | --- | --- | --- | --- |
 | US-01 | student | create an account with my university e-mail | I can use the platform | Account created only if KVKK consent is ticked and password ≥ 8 characters |
@@ -354,6 +361,7 @@ Rules that lead to the same action and differ only in one condition are merged, 
 Check: 16 + 8 + 4 + 2 + 1 + 1 = 32 ✔
 
 ### Step 3 — Reduced decision table (6 rules)
+
 | Conditions / Actions | R1 | R2 | R3 | R4 | R5 | R6 |
 | --- | --- | --- | --- | --- | --- | --- |
 | C1 Event is PUBLISHED | N | Y | Y | Y | Y | Y |
@@ -371,6 +379,7 @@ Check: 16 + 8 + 4 + 2 + 1 + 1 = 32 ✔
 This reduced table is implemented one-to-one in `backend/app/services/ticket_policy.py`: each rule is a class, evaluated in the order R1…R5; if none is violated, the ticket is created (R6). Automated tests TC12–TC16 cover each rule.
 
 ## 5.6.7 Decision table — QR check-in
+
 | Conditions / Actions | R1 | R2 | R3 | R4 | R5 | R6 |
 | --- | --- | --- | --- | --- | --- | --- |
 | C1 User is OFFICER/PRESIDENT of the club | N | Y | Y | Y | Y | Y |

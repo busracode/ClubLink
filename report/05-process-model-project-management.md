@@ -60,6 +60,7 @@ Function points are counted from the user's point of view (Albrecht & Gaffney, 1
 **Step 1 — Identify and rate the functions**
 
 *Internal Logical Files (ILF)*
+
 | # | Logical file | Complexity | Weight |
 | --- | --- | --- | --- |
 | 1 | User | Average | 10 |
@@ -72,6 +73,7 @@ Function points are counted from the user's point of view (Albrecht & Gaffney, 1
 *External Interface Files (EIF):* none — the system does not read files maintained by another application.
 
 *External Inputs (EI)*
+
 | # | Input | Complexity | Weight |
 | --- | --- | --- | --- |
 | 1 | Register account | Average | 4 |
@@ -97,6 +99,7 @@ Function points are counted from the user's point of view (Albrecht & Gaffney, 1
 | 21 | Mark notifications read | Low | 3 |
 
 *External Outputs (EO)* — outputs that contain derived or calculated data
+
 | # | Output | Complexity | Weight |
 | --- | --- | --- | --- |
 | 1 | Attendance report (rates, counts) | Average | 5 |
@@ -105,6 +108,7 @@ Function points are counted from the user's point of view (Albrecht & Gaffney, 1
 | 4 | Event details with seats left | Low | 4 |
 
 *External Inquiries (EQ)* — simple retrievals without calculation
+
 | # | Inquiry | Complexity | Weight |
 | --- | --- | --- | --- |
 | 1 | Current user profile | Low | 3 |
@@ -200,7 +204,7 @@ Durations are in working days. Expected time tₑ = (a + 4m + b) / 6 and varianc
 
 | Activity | Description | Predecessors | a (opt.) | m (most likely) | b (pess.) | tₑ = (a+4m+b)/6 | σ² = ((b−a)/6)² | ES | EF | LS | LF | Slack |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **A** | Project initiation and group formation | - | 1 | 2 | 3 | 2.00 | 0.111 | 0.00 | 2.00 | -0.00 | 2.00 | 0.00 |
+| **A** | Project initiation and group formation | - | 1 | 2 | 3 | 2.00 | 0.111 | 0.00 | 2.00 | 0.00 | 2.00 | 0.00 |
 | **B** | Fact-finding (survey, interviews, document review) | A | 1 | 2 | 4 | 2.17 | 0.250 | 2.00 | 4.17 | 2.00 | 4.17 | 0.00 |
 | **C** | Requirements analysis and use cases | B | 1 | 2 | 3 | 2.00 | 0.111 | 4.17 | 6.17 | 4.17 | 6.17 | 0.00 |
 | D | Literature and market review | A | 1 | 2 | 4 | 2.17 | 0.250 | 2.00 | 4.17 | 13.00 | 15.17 | 11.00 |

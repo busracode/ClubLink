@@ -1,0 +1,1993 @@
+# ClubLink — Event and Student Club Management Platform
+
+**Project Report**
+
+| | |
+| --- | --- |
+| Course | SWE307 – Software Systems Analysis and Design (Fall 2026) |
+| Instructor | Dr. Alper ÖNER |
+| Group | *[Group No. and group name]* |
+| Group members | *[Names and student IDs — see Section 5.13]* |
+| Topic | Event and student club management platform — event creation, tickets/attendance, membership approval |
+| Repository | <https://github.com/busracode/ClubLink> |
+| Submission date | 6 December 2026 |
+
+## Table of Contents
+- 5.1 Executive Summary
+- 5.2 Problem Definition, Scope and Stakeholders
+- 5.3 Academic Literature Review
+- 5.4 Fact-Finding and Requirements Analysis
+- 5.5 Software Process Model and Project Management
+- 5.6 Analysis Models
+- 5.7 Software Design
+- 5.8 Technical Architecture
+- 5.9 Alternative Approaches
+- 5.10 Feasibility Analysis
+- 5.11 Value and Benefit Analysis
+- 5.12 Implementation and Testing
+- 5.13 Team Roles and Contribution Matrix
+- 5.14 AI Usage Statement
+- 5.15 References
+
+# 5.1 Executive Summary
+
+## The problem
+Student clubs at our university are run with a patchwork of tools: Instagram and WhatsApp announcements, Google Forms for membership and event sign-ups, Excel lists for attendance and paper sign-in sheets at the door. Club officers re-type the same data several times, students cannot see in one place which events exist and whether seats are left, events are over- or under-booked, attendance numbers reported to Student Affairs are unreliable, and personal data (names, e-mails, student numbers) is scattered across personal accounts with no KVKK control.
+
+## The proposed solution
+**ClubLink** is a web platform with three role-based portals:
+
+| Role | What ClubLink gives them |
+| --- | --- |
+| 🧑‍🎓 Student | Browse clubs and events, apply for membership, reserve a seat and receive a ticket with a **QR code**, cancel, track applications and registrations |
+| 🧑‍💼 Club manager (president / officer) | Approve or reject membership applications, create and publish events with capacity and deadline, take attendance by QR check-in or manually, view attendance reports |
+| 🛡️ System administrator | Create clubs, list users, assign club managers |
+
+The system is a React single-page application talking to a FastAPI REST backend with a relational database (SQLite for development, PostgreSQL in production). Business rules — capacity, duplicate prevention, deadlines, valid state transitions and role permissions — are enforced on the server. Passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory at registration and users can anonymise their account.
+
+## Expected value
+Over a five-year horizon (constant 2026 prices, 12 % discount rate) the system needs an initial investment of **122,000 TRY** and **45,000 TRY/year** to operate, while saving staff and officer time, printing and no-show waste worth **261,500 TRY/year** at full adoption:
+
+| Indicator | Result |
+| --- | --- |
+| Net Present Value (NPV) | **544,195 TRY** |
+| Return on Investment (5 years) | **239.1 %** |
+| Payback period | **1.05 years** (discounted: 1.15 years) |
+
+Intangible benefits include a stronger sense of belonging for students, transparent and reliable participation data for Student Affairs and KVKK-compliant handling of personal data.
+
+## Main results
+- A **working application** covering all minimum functionality of the topic (event creation, tickets/attendance, membership approval) plus QR check-in, notifications and an administrator portal. Source code: <https://github.com/busracode/ClubLink>
+- Full analysis and design models: use cases, user stories, activity diagrams, DFDs (context, level 0, level 1), decision table with rule reduction, class, sequence, state machine, component and deployment diagrams, and four design patterns (State, Strategy, Observer, Repository/Dependency Injection).
+- Effort estimation: **190.75 function points**, basic COCOMO **9.89 person-months** over **5.97 months**; PERT expected duration **17.83 days** with a **99.8 %** probability of finishing within the 21-day project window.
+- Weighted decision matrix: the custom web application scored **4.25 / 5**, ahead of a commercial SaaS (3.05), a no-code solution (3.10) and a native mobile app (3.05).
+- **31 automated backend tests**, **44 Postman API requests** and **9 frontend tests** pass; end-to-end browser tests of the student, manager and administrator flows pass.
+
+
+# 5.2 Problem Definition, Scope and Stakeholders
+
+## 5.2.1 Problem statement
+Student clubs are a key part of campus life: they build skills, friendships and a sense of belonging. At our university, however, the processes around clubs are manual and fragmented:
+
+1. **Membership** requests arrive through Google Forms, Instagram DMs or in person; officers track them in spreadsheets and students rarely learn the outcome.
+2. **Events** are announced on several social media accounts; there is no single calendar and no reliable seat count, so popular events overflow and others are half empty.
+3. **Attendance** is collected on paper sign-in sheets that are later re-typed; numbers reported to Student Affairs are incomplete and easy to manipulate.
+4. **Personal data** (names, e-mails, phone and student numbers) is spread over personal drives and chat groups, without consent records or deletion — a KVKK (Law No. 6698) compliance risk.
+
+> **Problem statement:** *Students, club officers and Student Affairs lack a single, reliable and privacy-compliant system to manage club memberships, event registrations and attendance, which wastes officers' time, lowers participation and produces unreliable activity data.*
+
+## 5.2.2 Objectives
+
+| # | Objective | Measure of success |
+| --- | --- | --- |
+| O1 | Centralise clubs, events and memberships in one platform | All clubs and events visible from one web application |
+| O2 | Digitise membership applications and approvals | Application → decision → notification without e-mail or forms |
+| O3 | Control event capacity and prevent duplicate registrations | No event is over-booked; one active ticket per student per event |
+| O4 | Make attendance fast and reliable | QR check-in in under 5 seconds per attendee; attendance report generated automatically |
+| O5 | Protect personal data in line with KVKK | Consent recorded, passwords hashed, role-based access, account anonymisation |
+| O6 | Deliver a working application within the 3-week project window | Working demo by 6 December 2026 |
+
+## 5.2.3 Project scope
+
+| In scope ✅ | Out of scope ❌ |
+| --- | --- |
+| Student registration and login with KVKK consent | Single sign-on with the university's identity system |
+| Club catalogue, club creation and editing (admin) | Club budgeting, finance and sponsorship management |
+| Membership application, approval/rejection, member roles | Elections of club boards |
+| Event creation, editing, publishing, cancellation, completion | Room booking integration with the facilities system |
+| Capacity-controlled ticket reservation and cancellation | Paid tickets and payment gateway |
+| QR code tickets, QR check-in and manual attendance | Native iOS/Android apps (the web app is responsive) |
+| Attendance reports per event | Campus-wide analytics dashboards |
+| In-app notifications | E-mail / SMS / push notifications |
+| Administrator: users list, assign club managers | Waiting lists, chat, social feed |
+
+## 5.2.4 Stakeholders
+
+| Stakeholder | Type | Interest / needs | Influence | Interest level | Strategy |
+| --- | --- | --- | --- | --- | --- |
+| Students (members and non-members) | Primary user | Discover clubs and events easily, secure a seat, quick entry | Medium | High | Keep informed, involve in usability tests |
+| Club presidents and officers | Primary user | Less paperwork, reliable attendance, simple approvals | Medium | High | Involve closely (interviews, testing) |
+| Student Affairs office (SKS) | Sponsor / secondary user | Reliable activity reports, compliance, oversight of clubs | High | High | Manage closely |
+| University IT department | Operator | Hosting, security, maintenance effort | High | Medium | Keep satisfied |
+| Data protection officer / legal | Regulator (internal) | KVKK compliance, consent, retention | High | Medium | Keep satisfied |
+| Course instructor | Evaluator | Complete analysis, design and a working application | High | High | Manage closely |
+| Development team (6–8 students) | Builder | Feasible scope, clear roles | Medium | High | Coordinate weekly |
+| Event guests / speakers | Indirect | Accurate attendee numbers | Low | Low | Monitor |
+
+### Power–interest grid
+```mermaid
+quadrantChart
+    title Stakeholder power-interest grid
+    x-axis Low interest --> High interest
+    y-axis Low power --> High power
+    quadrant-1 Manage closely
+    quadrant-2 Keep satisfied
+    quadrant-3 Monitor
+    quadrant-4 Keep informed
+    Student Affairs: [0.85, 0.85]
+    Instructor: [0.8, 0.9]
+    IT department: [0.4, 0.75]
+    Data protection officer: [0.45, 0.7]
+    Club officers: [0.9, 0.45]
+    Students: [0.8, 0.35]
+    Development team: [0.75, 0.3]
+    Event guests: [0.2, 0.15]
+```
+
+
+# 5.3 Academic Literature Review
+
+The review covers three themes: (1) why student clubs and extra-curricular activities matter, which justifies investing in a platform that increases participation; (2) digital attendance systems based on QR codes, which inform our check-in design; and (3) software size and effort estimation, which underpins Section 5.5. All sources are peer-reviewed journal or conference papers and are listed in Section 5.15.
+
+## 5.3.1 Value of student clubs and extra-curricular activities
+
+| # | Source | Method | Key finding | Implication for ClubLink |
+| --- | --- | --- | --- | --- |
+| 1 | Buckley & Lee (2021), *Active Learning in Higher Education* | Large qualitative survey of students | Beyond academic and skills benefits, students attribute many additional benefits of the overall student experience to extra-curricular activity. | Participation itself is valuable; the system should lower the barrier to joining clubs and events. |
+| 2 | Winstone, Balloo, Gravett, Jacobs & Keen (2022), *Active Learning in Higher Education* | Two online surveys, mixed methods | Engagement in extra-curricular activities mediates the link between extraversion and both wellbeing and sense of belonging; not all students benefit equally, and access matters for equity. | A single, easy-to-find catalogue of clubs and open events helps less sociable students discover opportunities. |
+| 3 | Foley, Darcy, Hergesell, Almond, McDonald, Nguyen & Morgan-Brett (2023), *Leisure Studies* | Survey of club members | Participation in university-based clubs contributes to graduate attributes such as leadership, teamwork, communication and resilience; competitive sport showed a stronger effect than social-cultural clubs. | Club officers develop leadership skills; reducing their administrative workload lets them focus on activities. |
+| 4 | Li, Hu, Wang & Xia (2023), *Frontiers in Psychology* | Survey analysed with the input–environment–output model | Involvement, student leadership and social practice in extra-curricular education contribute to postgraduate attribute development, but participation is limited by students' time and energy. | Saving students' and officers' time (quick registration, no paper forms) directly supports participation. |
+| 5 | Dunstone (2021), *Student Engagement in Higher Education Journal* | Qualitative case study (art and design) | Extra-curricular engagement activities form communities of practice in which students move from newcomers to expert practitioners. | Membership roles (member → officer → president) model this progression in the data model. |
+
+## 5.3.2 QR-code based attendance systems
+
+| # | Source | Method | Key finding | Implication for ClubLink |
+| --- | --- | --- | --- | --- |
+| 6 | Masalha & Hirzallah (2014), *International Journal of Advanced Computer Science and Applications* | System design and implementation | A QR code displayed in class and scanned by students' smartphones speeds up attendance taking; the system includes identity checks to prevent false registrations. | QR attendance is feasible with ordinary smartphones; identity binding is needed to stop fraud. |
+| 7 | Shah (2020), *International Journal of Computer Applications* | System design | Biometric and scanner-based attendance needs dedicated infrastructure or is tedious; a QR-based technique avoids extra hardware. Integration and request security remain open challenges. | ClubLink uses no special hardware; security is handled by signed JWT sessions and server-side validation. |
+| 8 | Abu Sneineh & Salah (2025), *Journal of Electrical and Electronics Engineering* | System design and testing | A QR-code attendance system replaces manual attendance tracking for university students. | Confirms current relevance of QR attendance in universities. |
+
+**Synthesis.** Most QR attendance papers put the QR code on the *lecturer's* screen and let students scan it, which allows students to forward the code to absent friends. ClubLink reverses the direction: every **ticket** has its own random, single-use token (no personal data inside the code), and only an authorised club officer can perform the check-in. The server rejects tokens that belong to another event, were already used or are outside the check-in window.
+
+## 5.3.3 Software size and effort estimation
+
+| # | Source | Key contribution | Use in this report |
+| --- | --- | --- | --- |
+| 9 | Albrecht & Gaffney (1983), *IEEE Transactions on Software Engineering* | Showed that function points (external inputs, outputs, inquiries and files) predict source lines of code and development effort. | Basis of the Function Point Analysis in Section 5.5.3. |
+
+## 5.3.4 Existing solutions on the market
+
+| Solution | Type | Strengths | Weaknesses for our context |
+| --- | --- | --- | --- |
+| **CampusGroups** (Ready Education) | Commercial campus engagement SaaS | Very complete: organisations, events, ticketing, payments, mobile app, branding | Licence quoted per institution; personal data hosted by a foreign vendor (KVKK cross-border transfer rules apply); far more features than needed |
+| **Anthology Engage** | Commercial student-engagement SaaS | Mature organisation and event management, co-curricular pathways | Licence cost; competitors report vendor restructuring, creating continuity risk; limited customisation |
+| **Modern Campus Involve (formerly Presence)** | Commercial SaaS | Events, attendance and engagement tracking | Licence cost; designed for US campuses; English-only workflows |
+| **Eventbrite / Luma** | General event ticketing | Easy event pages, QR tickets, check-in apps | No club membership or approval workflow; not tied to university identity; fees on paid events |
+| **Google Forms + Sheets + Instagram** (current practice) | Free general tools | Zero cost, familiar | No capacity control, no single catalogue, manual attendance, personal data scattered, no access control |
+| **Student projects in the literature** (e.g. college event management systems in PHP/MySQL or MERN) | Academic prototypes | Show the feasibility of web-based campus event systems | Usually cover events only; little attention to membership approval, QR check-in security or privacy law |
+
+## 5.3.5 What ClubLink does differently
+1. **Membership + events + attendance in one system**, instead of only event ticketing or only organisation pages.
+2. **Ticket-bound, single-use QR tokens** checked by an authorised officer, closing the "forward the QR code to a friend" loophole of lecturer-displayed QR systems.
+3. **Business rules enforced on the server** with an explicit decision table (capacity, deadline, members-only events, duplicate tickets) and explicit state machines for memberships, events and tickets.
+4. **KVKK by design**: mandatory consent with timestamp, bcrypt password hashing, role-based access, QR codes without personal data and self-service account anonymisation.
+5. **Low cost and locally hosted**: open-source stack that the university's IT department can run on its own servers, keeping personal data in Turkey.
+
+
+# 5.4 Fact-Finding and Requirements Analysis
+
+## 5.4.1 Fact-finding techniques used
+
+> ⚠️ **TEAM TODO:** The techniques, questions and instruments below are ready. Insert the **real** results you collected (number of respondents, answers, dates, photos/screenshots as evidence). Do not invent numbers — the instructor may ask for the evidence.
+
+| Technique | Who / what | Purpose | Evidence (attach in appendix) |
+| --- | --- | --- | --- |
+| **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | Google Forms link, response summary, charts — *[TEAM: insert]* |
+| **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview notes with date and role (names may be anonymised) — *[TEAM: insert]* |
+| **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation notes, timing, photo of sign-in sheet (without personal data) — *[TEAM: insert]* |
+| **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package in `design-reference/`, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
+
+### Survey instrument (questions used)
+1. How do you usually hear about club events? *(Instagram / WhatsApp / posters / friends / e-mail / other)*
+2. How many club events did you attend this semester? *(0 / 1–2 / 3–5 / 6+)*
+3. Have you ever missed an event because you did not know about it in time? *(Yes / No)*
+4. Have you ever applied to a club and not received an answer? *(Yes / No)*
+5. How long did you wait at the entrance of the last event you attended? *(< 1 min / 1–5 min / > 5 min)*
+6. How comfortable are you sharing your student number on Google Forms? *(1–5)*
+7. Would you use one website to see all clubs and events and reserve a seat? *(1–5)*
+8. Which features matter most? *(seat reservation, QR ticket, reminders, membership tracking, other)*
+
+**Results:** *[TEAM: insert response count, a table or chart per question and 3–4 key findings.]*
+
+### Interview guide (club officers)
+1. Walk us through how a new member joins your club today.
+2. How do you announce an event and collect registrations?
+3. How do you take attendance and report it to Student Affairs?
+4. What takes the most time? What goes wrong most often?
+5. Where is the members' personal data stored, and who can see it?
+6. Which feature would save you the most time?
+
+**Findings:** *[TEAM: insert summary of each interview.]*
+
+## 5.4.2 Fishbone (cause-and-effect) diagram
+**Effect (problem):** *Low and unreliable club participation and attendance data.*
+
+```mermaid
+flowchart LR
+    P1["Officers overloaded<br/>with paperwork"] --> PE
+    P2["Students unaware<br/>of events"] --> PE
+    P3["Officer turnover<br/>every year"] --> PE
+    R1["Manual approval<br/>by DM / forms"] --> PR
+    R2["Paper sign-in sheets<br/>re-typed later"] --> PR
+    R3["No capacity<br/>control"] --> PR
+    T1["Many disconnected<br/>tools"] --> TE
+    T2["No single event<br/>calendar"] --> TE
+    T3["No QR / digital<br/>check-in"] --> TE
+    D1["Duplicate, inconsistent<br/>lists"] --> DA
+    D2["Attendance easy<br/>to manipulate"] --> DA
+    D3["No participation<br/>history"] --> DA
+    L1["No consent records<br/>for personal data"] --> PO
+    L2["Data kept on<br/>personal accounts"] --> PO
+    C1["Announcements spread<br/>over many channels"] --> CO
+    C2["Applicants never<br/>get a decision"] --> CO
+    PE[["👥 People"]] --> S1
+    DA[["🗃️ Data"]] --> S1
+    PR[["⚙️ Process"]] --> S2
+    PO[["⚖️ Policy"]] --> S2
+    TE[["💻 Technology"]] --> S3
+    CO[["📢 Communication"]] --> S3
+    S1(( )) ==> S2(( )) ==> S3(( )) ==> E{{"EFFECT<br/>Low and unreliable club<br/>participation and attendance data"}}
+    classDef cat fill:#e8efff,stroke:#2b50aa,stroke-width:2px,font-weight:bold
+    classDef effect fill:#ffe1e1,stroke:#d33,stroke-width:2px,font-weight:bold
+    class PE,DA,PR,PO,TE,CO cat
+    class E effect
+```
+
+## 5.4.3 Functional requirements
+
+| ID | Requirement | Priority (MoSCoW) | Implemented |
+| --- | --- | --- | --- |
+| FR-01 | A visitor can register with name, e-mail, password (≥ 8 chars), department, year and **mandatory KVKK consent**. | Must | ✅ |
+| FR-02 | A user can log in and log out; the session uses a signed token. | Must | ✅ |
+| FR-03 | A user can view and update their profile. | Should | ✅ |
+| FR-04 | A student can browse and search clubs by name and category. | Must | ✅ |
+| FR-05 | A student can apply for membership of a club with an interest area and a short introduction. | Must | ✅ |
+| FR-06 | A club president can approve or reject pending applications; the applicant is notified. | Must | ✅ |
+| FR-07 | A rejected or former member can apply again. | Should | ✅ |
+| FR-08 | A club president can change a member's role (member / officer / president). | Could | ✅ |
+| FR-09 | A club officer can create an event (title, category, description, location, start/end, capacity, visibility, registration deadline, cover image) as a draft. | Must | ✅ |
+| FR-10 | A club officer can edit, publish, cancel or complete an event; capacity cannot drop below reserved seats. | Must | ✅ |
+| FR-11 | A student can browse published events and see the number of seats left. | Must | ✅ |
+| FR-12 | A student can reserve a ticket if the event is published, has not started, has seats left, the student has no active ticket and (for members-only events) is an approved member. | Must | ✅ |
+| FR-13 | Each ticket has a unique registration number and a QR code. | Must | ✅ |
+| FR-14 | A student can cancel a ticket before the event starts; the seat is released. | Must | ✅ |
+| FR-15 | A club officer can check in an attendee by scanning the QR code within the check-in window. | Must | ✅ |
+| FR-16 | A club officer can record attendance manually (present / absent). | Should | ✅ |
+| FR-17 | Completing an event marks tickets that were not checked in as no-show. | Should | ✅ |
+| FR-18 | A club officer can view an attendance report (reserved, present, no-show, rate). | Must | ✅ |
+| FR-19 | Users receive in-app notifications (application decision, ticket, event cancellation). | Should | ✅ |
+| FR-20 | A system administrator can create and edit clubs, list users and assign a club manager. | Must | ✅ |
+| FR-21 | A user can anonymise their account (KVKK right to erasure). | Should | ✅ |
+
+## 5.4.4 Non-functional requirements
+
+| ID | Category | Requirement | How it is met |
+| --- | --- | --- | --- |
+| NFR-01 | Security | Passwords are never stored in plain text. | bcrypt hashing with salt |
+| NFR-02 | Security | Every protected endpoint requires a valid, unexpired token; tokens expire after 24 h. | JWT (HS256) with expiry |
+| NFR-03 | Security / authorisation | Users can only perform actions allowed by their system and club role. | Server-side RBAC checks on every request |
+| NFR-04 | Privacy (KVKK) | Explicit consent is collected and timestamped; QR codes contain no personal data; users can request erasure. | `kvkk_consent_at`, random `qr_token`, `DELETE /me` |
+| NFR-05 | Integrity | An event can never be over-booked, even with simultaneous requests. | Capacity rule + row lock (`SELECT … FOR UPDATE`) on PostgreSQL |
+| NFR-06 | Performance | API responses under 500 ms for typical requests with 1,000 users and 200 events. | Indexed queries; measured average 38 ms in API tests |
+| NFR-07 | Usability | Main tasks (find event → reserve seat) take at most 3 clicks; check-in under 5 s per attendee. | Event card → details → *Register* |
+| NFR-08 | Compatibility | Works on current Chrome, Edge, Firefox and Safari, on desktop and mobile screens. | Responsive React UI |
+| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 31 backend tests; Swagger at `/docs` |
+| NFR-10 | Portability | Runs locally with SQLite and in production with PostgreSQL via Docker. | `DATABASE_URL` setting, Dockerfile, docker-compose |
+| NFR-11 | Availability | 99 % availability during the semester. | Containerised deployment, daily database backup |
+| NFR-12 | Localisation | All interface text and messages in English (Turkish planned). | English UI and API messages |
+
+
+# 5.5 Software Process Model and Project Management
+
+## 5.5.1 Chosen SDLC / process model
+We used an **incremental, iterative model (Scrum-inspired, two short iterations)** on top of an upfront analysis phase.
+
+| Candidate model | Why (not) chosen |
+| --- | --- |
+| Waterfall | Requirements of a course project are fairly stable, but a strict sequence would leave no time to react to feedback and testing problems discovered late. Rejected. |
+| Spiral | Strong risk management, but the overhead of formal risk cycles is too high for a 3-week student project. Rejected. |
+| **Incremental / iterative (Scrum-inspired)** ✅ | The analysis and design deliverables required by the course are produced first, then the system is built in **two increments**: (1) backend API with tests, (2) frontend and integration. Short daily check-ins over WhatsApp and a shared task board replace formal Scrum ceremonies. Each increment ends with a working, testable product, which reduces the risk of having no running application at the deadline. |
+| Prototyping | Used *inside* the chosen model: the UX/UI team produced high-fidelity screen prototypes (`design-reference/`) before the frontend was built. |
+
+```mermaid
+flowchart LR
+    A[Analysis<br/>fact-finding, requirements,<br/>use cases] --> D[Design<br/>architecture, UML,<br/>UX prototypes]
+    D --> I1[Increment 1<br/>Backend API + tests]
+    I1 --> R1{Review & test}
+    R1 --> I2[Increment 2<br/>Frontend + integration]
+    I2 --> R2{Review & test}
+    R2 --> DEL[Delivery<br/>report, slides, video, demo]
+    R1 -. feedback .-> D
+    R2 -. feedback .-> I1
+```
+
+## 5.5.2 Work Breakdown Structure (WBS)
+```mermaid
+flowchart TD
+    P[ClubLink project]
+    P --> W1[1 Project management]
+    P --> W2[2 Analysis]
+    P --> W3[3 Design]
+    P --> W4[4 Implementation]
+    P --> W5[5 Testing]
+    P --> W6[6 Documentation and delivery]
+    W1 --> W11[1.1 Group formation and roles]
+    W1 --> W12[1.2 Planning: WBS, PERT, Gantt]
+    W1 --> W13[1.3 Effort estimation: FPA, COCOMO]
+    W2 --> W21[2.1 Fact-finding: survey, interviews, observation]
+    W2 --> W22[2.2 Requirements: functional, non-functional]
+    W2 --> W23[2.3 Use cases and user stories]
+    W2 --> W24[2.4 Activity diagrams, DFDs, decision tables]
+    W2 --> W25[2.5 Literature and market review]
+    W3 --> W31[3.1 Architecture and technology stack]
+    W3 --> W32[3.2 UML: class, sequence, state, component, deployment]
+    W3 --> W33[3.3 Database and API design]
+    W3 --> W34[3.4 UX/UI screens and flows]
+    W4 --> W41[4.1 Backend: models, API, business rules]
+    W4 --> W42[4.2 Frontend: pages and components]
+    W4 --> W43[4.3 Frontend-backend integration]
+    W5 --> W51[5.1 Unit and API tests]
+    W5 --> W52[5.2 End-to-end and usability tests]
+    W6 --> W61[6.1 Feasibility and value analysis]
+    W6 --> W62[6.2 Report and AI usage statement]
+    W6 --> W63[6.3 Slides, video and live demo]
+```
+
+## 5.5.3 Effort estimation — Function Point Analysis (FPA)
+Function points are counted from the user's point of view (Albrecht & Gaffney, 1983). Complexity was rated with the standard IFPUG matrices (number of data element types and record/file types).
+
+**Step 1 — Identify and rate the functions**
+
+*Internal Logical Files (ILF)*
+
+| # | Logical file | Complexity | Weight |
+| --- | --- | --- | --- |
+| 1 | User | Average | 10 |
+| 2 | Club | Low | 7 |
+| 3 | Membership | Low | 7 |
+| 4 | Event | Average | 10 |
+| 5 | Ticket | Low | 7 |
+| 6 | Notification | Low | 7 |
+
+*External Interface Files (EIF):* none — the system does not read files maintained by another application.
+
+*External Inputs (EI)*
+
+| # | Input | Complexity | Weight |
+| --- | --- | --- | --- |
+| 1 | Register account | Average | 4 |
+| 2 | Log in | Low | 3 |
+| 3 | Update profile | Low | 3 |
+| 4 | Create club | Low | 3 |
+| 5 | Edit club | Low | 3 |
+| 6 | Assign club manager | Average | 4 |
+| 7 | Apply for membership | Average | 4 |
+| 8 | Approve / reject application | Average | 4 |
+| 9 | Change member role | Low | 3 |
+| 10 | Leave club | Low | 3 |
+| 11 | Create event | High | 6 |
+| 12 | Edit event | High | 6 |
+| 13 | Publish event | Low | 3 |
+| 14 | Cancel event (cascade + notify) | Average | 4 |
+| 15 | Complete event (mark no-shows) | Average | 4 |
+| 16 | Reserve ticket (5 business rules) | High | 6 |
+| 17 | Cancel ticket | Low | 3 |
+| 18 | QR check-in | Average | 4 |
+| 19 | Manual attendance | Average | 4 |
+| 20 | Anonymise account (KVKK) | Low | 3 |
+| 21 | Mark notifications read | Low | 3 |
+
+*External Outputs (EO)* — outputs that contain derived or calculated data
+
+| # | Output | Complexity | Weight |
+| --- | --- | --- | --- |
+| 1 | Attendance report (rates, counts) | Average | 5 |
+| 2 | Ticket QR code image | Average | 5 |
+| 3 | Club list with member count & manager | Low | 4 |
+| 4 | Event details with seats left | Low | 4 |
+
+*External Inquiries (EQ)* — simple retrievals without calculation
+
+| # | Inquiry | Complexity | Weight |
+| --- | --- | --- | --- |
+| 1 | Current user profile | Low | 3 |
+| 2 | Club details | Low | 3 |
+| 3 | Public event list (filters) | Average | 4 |
+| 4 | Club events | Low | 3 |
+| 5 | Membership applications list | Average | 4 |
+| 6 | My memberships | Low | 3 |
+| 7 | My tickets | Low | 3 |
+| 8 | My notifications | Low | 3 |
+| 9 | User list (admin) | Low | 3 |
+
+**Step 2 — Unadjusted Function Points (UFP)**
+
+Standard weights: EI 3/4/6, EO 4/5/7, EQ 3/4/6, ILF 7/10/15, EIF 5/7/10 (low/average/high).
+
+| Function type | Low (count × weight) | Average (count × weight) | High (count × weight) | Total |
+| --- | --- | --- | --- | --- |
+| External Inputs (EI) | 10 × 3 = 30 | 8 × 4 = 32 | 3 × 6 = 18 | **80** |
+| External Outputs (EO) | 2 × 4 = 8 | 2 × 5 = 10 | 0 × 7 = 0 | **18** |
+| External Inquiries (EQ) | 7 × 3 = 21 | 2 × 4 = 8 | 0 × 6 = 0 | **29** |
+| Internal Logical Files (ILF) | 4 × 7 = 28 | 2 × 10 = 20 | 0 × 15 = 0 | **48** |
+| External Interface Files (EIF) | 0 × 5 = 0 | 0 × 7 = 0 | 0 × 10 = 0 | **0** |
+| **Unadjusted Function Points (UFP)** | | | | **175** |
+
+UFP = 80 (EI) + 18 (EO) + 29 (EQ) + 48 (ILF) + 0 (EIF) = **175**
+
+**Step 3 — Value Adjustment Factor (VAF)** from the 14 general system characteristics (0 = no influence … 5 = essential)
+
+| # | General system characteristic | Rating |
+| --- | --- | --- |
+| 1 | Data communications | 4 |
+| 2 | Distributed data processing | 2 |
+| 3 | Performance | 3 |
+| 4 | Heavily used configuration | 2 |
+| 5 | Transaction rate | 3 |
+| 6 | On-line data entry | 5 |
+| 7 | End-user efficiency | 4 |
+| 8 | On-line update | 4 |
+| 9 | Complex processing | 3 |
+| 10 | Reusability | 3 |
+| 11 | Installation ease | 3 |
+| 12 | Operational ease | 3 |
+| 13 | Multiple sites | 1 |
+| 14 | Facilitate change | 4 |
+| | **Total Degree of Influence (TDI)** | **44** |
+
+VAF = 0.65 + 0.01 × TDI = 0.65 + 0.01 × 44 = **1.09**
+
+**Step 4 — Adjusted Function Points**
+
+FP = UFP × VAF = 175 × 1.09 = **190.75**
+
+## 5.5.4 Effort estimation — COCOMO
+### Basic COCOMO (organic mode)
+The system is a small, in-house application built by a team familiar with the domain, so the **organic** mode is used: a = 2.4, b = 1.05, c = 2.5, d = 0.38.
+
+**Size.** The delivered source code was counted (non-blank, non-comment lines, excluding tests and CSS): backend application 1,049 + seed/run scripts 153 + frontend JavaScript/JSX 2,650 = **3,852 LOC = 3.852 KLOC**. This corresponds to 3,852 / 190.75 ≈ **20.2 LOC per function point**.
+
+1. Effort: E = a × (KLOC)^b = 2.4 × 3.852^1.05 = 2.4 × 4.1207 = **9.89 person-months**
+2. Development time: D = c × E^d = 2.5 × 9.89^0.38 = 2.5 × 2.3887 = **5.97 months**
+3. Average staffing: P = E / D = 9.89 / 5.97 = **1.66 persons**
+
+### Intermediate COCOMO (organic mode, a = 3.2)
+Nominal effort: E_nom = 3.2 × 3.852^1.05 = 3.2 × 4.1207 = **13.19 person-months**
+
+| Cost driver | Rating | Multiplier |
+| --- | --- | --- |
+| RELY Required reliability | Nominal | 1.00 |
+| DATA Database size | Low | 0.94 |
+| CPLX Product complexity | Nominal | 1.00 |
+| TIME Execution time constraint | Nominal | 1.00 |
+| STOR Main storage constraint | Nominal | 1.00 |
+| VIRT Platform volatility | Low | 0.87 |
+| TURN Turnaround time | Low | 0.87 |
+| ACAP Analyst capability | Nominal | 1.00 |
+| AEXP Applications experience | Low | 1.13 |
+| PCAP Programmer capability | Nominal | 1.00 |
+| VEXP Platform experience | Low | 1.10 |
+| LEXP Language experience | Nominal | 1.00 |
+| MODP Modern programming practices | High | 0.91 |
+| TOOL Use of software tools | Very High | 0.83 |
+| SCED Required schedule | Very Low | 1.23 |
+| **EAF (product of all multipliers)** | | **0.8216** |
+
+E = E_nom × EAF = 13.19 × 0.8216 = **10.83 person-months**; D = 2.5 × 10.83^0.38 = **6.18 months**; P = 10.83 / 6.18 = **1.75 persons**.
+
+### Interpretation
+COCOMO predicts about **10 person-months**, whereas the team delivered the system in about 3 weeks. The gap is expected: COCOMO was calibrated on traditional industrial projects that include full documentation, formal reviews, and maintenance-quality code written without modern frameworks. Our team relied heavily on productive frameworks (FastAPI, React, SQLAlchemy), generated API documentation, AI coding assistants (declared in Section 5.14) and a reduced scope. The estimate therefore represents the effort a professional team would budget for the same functionality, and it is used as the development-cost basis in the sensitivity discussion of Section 5.11.
+
+## 5.5.5 PERT chart and critical path analysis
+Durations are in working days. Expected time tₑ = (a + 4m + b) / 6 and variance σ² = ((b − a) / 6)². ES/EF come from the forward pass, LS/LF from the backward pass; slack = LS − ES. **Bold** activities are critical (slack = 0).
+
+| Activity | Description | Predecessors | a (opt.) | m (most likely) | b (pess.) | tₑ = (a+4m+b)/6 | σ² = ((b−a)/6)² | ES | EF | LS | LF | Slack |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **A** | Project initiation and group formation | - | 1 | 2 | 3 | 2.00 | 0.111 | 0.00 | 2.00 | 0.00 | 2.00 | 0.00 |
+| **B** | Fact-finding (survey, interviews, document review) | A | 1 | 2 | 4 | 2.17 | 0.250 | 2.00 | 4.17 | 2.00 | 4.17 | 0.00 |
+| **C** | Requirements analysis and use cases | B | 1 | 2 | 3 | 2.00 | 0.111 | 4.17 | 6.17 | 4.17 | 6.17 | 0.00 |
+| D | Literature and market review | A | 1 | 2 | 4 | 2.17 | 0.250 | 2.00 | 4.17 | 13.00 | 15.17 | 11.00 |
+| E | Process model, WBS and effort estimation | C | 0.5 | 1 | 2 | 1.08 | 0.062 | 6.17 | 7.25 | 12.92 | 14.00 | 6.75 |
+| **F** | Analysis models (DFD, activity, decision tables) | C | 1 | 2 | 3 | 2.00 | 0.111 | 6.17 | 8.17 | 6.17 | 8.17 | 0.00 |
+| G | UX/UI design | C | 1 | 2 | 4 | 2.17 | 0.250 | 6.17 | 8.33 | 8.17 | 10.33 | 2.00 |
+| **H** | Software design and architecture | F | 1 | 1.5 | 3 | 1.67 | 0.111 | 8.17 | 9.83 | 8.17 | 9.83 | 0.00 |
+| **I** | Backend implementation | H | 2 | 3 | 5 | 3.17 | 0.250 | 9.83 | 13.00 | 9.83 | 13.00 | 0.00 |
+| J | Frontend implementation | G,H | 2 | 2.5 | 4 | 2.67 | 0.111 | 9.83 | 12.50 | 10.33 | 13.00 | 0.50 |
+| **K** | Frontend-backend integration | I,J | 0.5 | 1 | 2 | 1.08 | 0.062 | 13.00 | 14.08 | 13.00 | 14.08 | 0.00 |
+| **L** | Testing | K | 0.5 | 1 | 2 | 1.08 | 0.062 | 14.08 | 15.17 | 14.08 | 15.17 | 0.00 |
+| M | Feasibility and value analysis | E | 1 | 1 | 2 | 1.17 | 0.028 | 7.25 | 8.42 | 14.00 | 15.17 | 6.75 |
+| **N** | Report writing and AI usage statement | D,L,M | 1 | 1.5 | 3 | 1.67 | 0.111 | 15.17 | 16.83 | 15.17 | 16.83 | 0.00 |
+| **O** | Presentation and video | N | 0.5 | 1 | 1.5 | 1.00 | 0.028 | 16.83 | 17.83 | 16.83 | 17.83 | 0.00 |
+
+```mermaid
+flowchart LR
+    S((Start)) --> A
+    A["A Initiation<br/>tₑ=2.00 · slack 0"] --> B["B Fact-finding<br/>tₑ=2.17 · slack 0"]
+    A --> D["D Literature<br/>tₑ=2.17 · slack 11.00"]
+    B --> C["C Requirements<br/>tₑ=2.00 · slack 0"]
+    C --> E["E WBS & estimation<br/>tₑ=1.08 · slack 6.75"]
+    C --> F["F Analysis models<br/>tₑ=2.00 · slack 0"]
+    C --> G["G UX/UI design<br/>tₑ=2.17 · slack 2.00"]
+    F --> H["H Software design<br/>tₑ=1.67 · slack 0"]
+    H --> I["I Backend<br/>tₑ=3.17 · slack 0"]
+    H --> J["J Frontend<br/>tₑ=2.67 · slack 0.50"]
+    G --> J
+    I --> K["K Integration<br/>tₑ=1.08 · slack 0"]
+    J --> K
+    K --> L["L Testing<br/>tₑ=1.08 · slack 0"]
+    E --> M["M Feasibility & value<br/>tₑ=1.17 · slack 6.75"]
+    D --> N["N Report<br/>tₑ=1.67 · slack 0"]
+    L --> N
+    M --> N
+    N --> O["O Slides & video<br/>tₑ=1.00 · slack 0"]
+    O --> Z((End))
+    classDef crit fill:#ffe1e1,stroke:#d33,stroke-width:2px
+    class A,B,C,F,H,I,K,L,N,O crit
+```
+
+**Critical path:** A → B → C → F → H → I → K → L → N → O
+
+- Expected project duration T = sum of tₑ on the critical path = **17.83 days**
+- Variance of the critical path σ²ₚ = Σσ² = **1.208**, standard deviation σₚ = √1.208 = **1.099 days**
+- The project window runs from 16 November to 6 December 2026 = **21 days**.
+  Z = (21 − 17.83) / 1.099 = **2.88** → P(T ≤ 21) ≈ **99.8 %**
+
+Activities with slack (D literature review: 11 days, E/M planning and value analysis: 6.75 days, G UX/UI design: 2 days, J frontend: 0.5 days) were used to balance the workload of team members who were not on the critical path.
+
+## 5.5.6 Gantt chart
+Critical activities are shown in red.
+
+```mermaid
+gantt
+    title ClubLink project schedule (16 Nov – 6 Dec 2026)
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Initiation & analysis
+    A Project initiation and group formation :crit, a, 2026-11-16, 2d
+    B Fact-finding (survey, interviews, document review) :crit, b, 2026-11-18, 3d
+    C Requirements analysis and use cases :crit, c, 2026-11-20, 2d
+    D Literature and market review :d, 2026-11-18, 3d
+    section Planning & modelling
+    E Process model, WBS and effort estimation :e, 2026-11-22, 2d
+    F Analysis models (DFD, activity, decision tables) :crit, f, 2026-11-22, 2d
+    G UX/UI design :g, 2026-11-22, 3d
+    M Feasibility and value analysis :m, 2026-11-23, 2d
+    section Design & build
+    H Software design and architecture :crit, h, 2026-11-24, 2d
+    I Backend implementation :crit, i, 2026-11-25, 4d
+    J Frontend implementation :j, 2026-11-25, 3d
+    K Frontend-backend integration :crit, k, 2026-11-29, 2d
+    section Verification & delivery
+    L Testing :crit, l, 2026-11-30, 2d
+    N Report writing and AI usage statement :crit, n, 2026-12-01, 2d
+    O Presentation and video :crit, o, 2026-12-02, 1d
+```
+
+
+# 5.6 Analysis Models
+
+## 5.6.1 Use case diagram
+Actors: **Visitor** (not logged in), **Student**, **Club Manager** (an approved club *officer* or *president*; only the president decides on applications) and **System Administrator**. A Visitor becomes a Student by registering.
+
+```mermaid
+flowchart LR
+    V(["👤 Visitor"])
+    S(["🧑‍🎓 Student"])
+    M(["🧑‍💼 Club Manager"])
+    A(["🛡️ System Administrator"])
+
+    subgraph SYS["ClubLink system"]
+        UC1(["UC-01 Register account"])
+        UC2(["UC-02 Log in / log out"])
+        UC3(["UC-03 Browse clubs and events"])
+        UC4(["UC-04 Apply for club membership"])
+        UC5(["UC-05 Reserve event ticket"])
+        UC6(["UC-06 Cancel ticket"])
+        UC7(["UC-07 View ticket and QR code"])
+        UC8(["UC-08 Review membership applications"])
+        UC9(["UC-09 Create / edit / publish event"])
+        UC10(["UC-10 Check in attendee with QR"])
+        UC11(["UC-11 Record attendance manually"])
+        UC12(["UC-12 View attendance report"])
+        UC13(["UC-13 Manage clubs"])
+        UC14(["UC-14 Assign club manager"])
+        UC15(["UC-15 Manage profile / anonymise account"])
+        UCV(["Validate reservation rules"])
+        UCN(["Send notification"])
+    end
+
+    V --- UC1
+    S --- UC2
+    S --- UC3
+    S --- UC4
+    S --- UC5
+    S --- UC6
+    S --- UC7
+    S --- UC15
+    M --- UC2
+    M --- UC8
+    M --- UC9
+    M --- UC10
+    M --- UC11
+    M --- UC12
+    A --- UC2
+    A --- UC13
+    A --- UC14
+    UC5 -. "«include»" .-> UCV
+    UC8 -. "«include»" .-> UCN
+    UC5 -. "«include»" .-> UCN
+    UC9 -. "«extend» (on cancel)" .-> UCN
+    UC7 -. "«extend»" .-> UC6
+```
+
+## 5.6.2 Detailed use case descriptions
+
+### UC-05 Reserve event ticket
+
+| Field | Description |
+| --- | --- |
+| Primary actor | Student |
+| Stakeholders | Student (wants a seat), Club Manager (wants an accurate count), Student Affairs (reliable data) |
+| Preconditions | Student is logged in; the event exists |
+| Postconditions (success) | A ticket with status RESERVED, a unique registration number and a QR token exists; seats left decreases by one; a notification is stored |
+| Trigger | Student presses **Register for Event** on the event details page |
+| Main success scenario | 1. Student opens an event from the event list. 2. System shows details and seats left. 3. Student presses *Register for Event*. 4. System validates the reservation rules (decision table, Section 5.6.5). 5. System creates the ticket and a notification. 6. System shows the confirmation page with registration number and QR code. |
+| Alternative flows | 4a. Event not published → "Event is not published". 4b. Event already started → "Event has already started or finished". 4c. Members-only event and student not an approved member → "This event is open to club members only". 4d. Student already has an active ticket → "You already have a ticket for this event". 4e. No seats left → "Event is sold out". |
+| Special requirements | Concurrent requests must never exceed capacity (row lock). Response < 500 ms. |
+| Frequency | Several hundred times per semester |
+
+### UC-08 Review membership applications
+
+| Field | Description |
+| --- | --- |
+| Primary actor | Club Manager (president) |
+| Preconditions | Manager is an approved PRESIDENT of the club (or a system administrator); at least one PENDING application exists |
+| Postconditions | Application is APPROVED or REJECTED; decision time and decider are stored; applicant is notified |
+| Main success scenario | 1. Manager opens *Applications*. 2. System lists pending applications with applicant name, e-mail, interest and introduction. 3. Manager presses *Approve* (or *Reject*). 4. System checks the manager's role and the allowed state transition. 5. System updates the status and sends a notification to the applicant. 6. System shows "Application approved". |
+| Alternative flows | 4a. User is only an officer → "This action requires at least the PRESIDENT role". 4b. Application is no longer pending → "invalid transition". |
+
+### UC-10 Check in attendee with QR
+
+| Field | Description |
+| --- | --- |
+| Primary actor | Club Manager (officer or president) |
+| Preconditions | Event is PUBLISHED; current time is between 60 minutes before the start and the end of the event |
+| Postconditions | Ticket status is CHECKED_IN with a check-in timestamp |
+| Main success scenario | 1. Attendee shows the QR code on the phone. 2. Manager scans it; the token is sent to the server. 3. System verifies the manager's role, the event status and the time window. 4. System finds the ticket by token and checks it belongs to this event and is RESERVED. 5. System marks it CHECKED_IN. 6. Manager sees the attendee confirmed. |
+| Alternative flows | 3a. Outside the window → "Outside the check-in time window". 4a. Unknown token or other event → "No valid ticket found for this event". 4b. Already used → "This ticket has already been checked in". |
+
+### UC-09 Create / edit / publish event
+
+| Field | Description |
+| --- | --- |
+| Primary actor | Club Manager |
+| Preconditions | Manager is an approved OFFICER or PRESIDENT of the club |
+| Postconditions | Event exists in DRAFT, then PUBLISHED and visible to students |
+| Main success scenario | 1. Manager opens *Create Event*. 2. Enters title, category, description, date, start/end time, capacity, location, registration deadline and optional cover image. 3. System validates (end after start, deadline not after start, capacity ≥ 1). 4. System stores the event as DRAFT and publishes it. 5. Event appears in the public event list. |
+| Alternative flows | 3a. Invalid fields → field errors are shown. Edit: capacity lower than reserved seats → "Capacity cannot be lower than tickets already reserved". Cancel: all reserved tickets become CANCELLED and holders are notified. |
+
+### UC-04 Apply for club membership
+
+| Field | Description |
+| --- | --- |
+| Primary actor | Student |
+| Preconditions | Logged in; no PENDING or APPROVED membership in the club |
+| Postconditions | Membership in PENDING; club president notified |
+| Main success scenario | 1. Student opens a club page. 2. Selects an interest area and writes a short introduction. 3. Presses *Submit Request*. 4. System creates a PENDING membership (or moves a REJECTED/LEFT one back to PENDING) and notifies the president. 5. Page shows "Your application is pending". |
+| Alternative flows | 4a. Already pending or approved → "You already have a … membership in this club". |
+
+### UC-14 Assign club manager
+
+| Field | Description |
+| --- | --- |
+| Primary actor | System Administrator |
+| Preconditions | Administrator logged in; club and target user exist; target is not an administrator |
+| Postconditions | Target user is an APPROVED PRESIDENT of the club; the previous president becomes a member |
+| Main success scenario | 1. Admin opens *Role Assignments*. 2. Selects club and user. 3. Presses *Assign Club Manager*. 4. System updates memberships. 5. Next time the user logs in, the Club Manager portal is shown. |
+
+## 5.6.3 User stories
+
+| ID | As a… | I want to… | So that… | Acceptance criteria |
+| --- | --- | --- | --- | --- |
+| US-01 | student | create an account with my university e-mail | I can use the platform | Account created only if KVKK consent is ticked and password ≥ 8 characters |
+| US-02 | student | see all clubs in one list and filter by category | I can find communities that match my interests | Search by name; category chips filter the list |
+| US-03 | student | apply to a club with a short introduction | the club knows why I want to join | Application appears as *Pending* in My Applications |
+| US-04 | student | be notified when my application is decided | I don't have to keep asking | Notification "Your membership in … has been approved" |
+| US-05 | student | see how many seats are left | I know if I should hurry | Seats left updates after each reservation |
+| US-06 | student | reserve a seat with one click and get a QR ticket | I can enter quickly | Confirmation shows registration number and QR code |
+| US-07 | student | cancel my registration before the event | my seat goes to someone else | Seat count increases; ticket status *Cancelled* |
+| US-08 | club president | approve or reject applications | only suitable members join | Pending list; decision stored with date |
+| US-09 | club officer | create an event with capacity and deadline | registrations stop when full or late | Event cannot be over-booked; deadline enforced |
+| US-10 | club officer | scan attendees' QR codes at the door | entry is fast and attendance is reliable | Used or foreign tickets are rejected |
+| US-11 | club officer | mark attendance manually if a phone is dead | nobody is wrongly marked absent | Present/Absent saved; report updated |
+| US-12 | club officer | see an attendance report | I can report participation to Student Affairs | Shows reserved, present, no-show and rate |
+| US-13 | administrator | create clubs and assign managers | each club has a responsible person | Assigned user gets the manager portal |
+| US-14 | student | delete my personal data | my KVKK rights are respected | Name and e-mail anonymised; login no longer possible |
+
+## 5.6.4 UML activity diagrams
+
+### Activity 1 — Reserve a ticket
+```mermaid
+flowchart TD
+    start((●)) --> open[Student opens event details]
+    open --> press[Press Register for Event]
+    press --> pub{Event published?}
+    pub -- No --> e1[Show: Event is not published] --> stop((◉))
+    pub -- Yes --> started{Event already started?}
+    started -- Yes --> e2[Show: Event has already started] --> stop
+    started -- No --> mo{Members-only AND not an approved member?}
+    mo -- Yes --> e3[Show: Members only] --> stop
+    mo -- No --> dup{Active ticket exists?}
+    dup -- Yes --> e4[Show: You already have a ticket] --> stop
+    dup -- No --> seat{Seats left > 0?}
+    seat -- No --> e5[Show: Event is sold out] --> stop
+    seat -- Yes --> create[Create ticket RESERVED with random QR token]
+    create --> fork{{fork}}
+    fork --> notify[Store notification]
+    fork --> confirm[Show confirmation with QR code]
+    notify --> join{{join}}
+    confirm --> join
+    join --> stop
+```
+
+### Activity 2 — Membership application and approval (swimlanes)
+```mermaid
+flowchart TD
+    subgraph Student
+        s1((●)) --> s2[Open club page]
+        s2 --> s3[Fill interest and introduction]
+        s3 --> s4[Submit request]
+        s9[See decision in My Applications] --> s10((◉))
+    end
+    subgraph System
+        y1{Existing PENDING or APPROVED membership?}
+        y2[Create / reopen membership as PENDING]
+        y3[Notify club president]
+        y5{Approve?}
+        y6[Set APPROVED, store decider and time]
+        y7[Set REJECTED, store decider and time]
+        y8[Notify applicant]
+        yerr[Show error: already a member / pending]
+    end
+    subgraph Club_President["Club President"]
+        p1[Open Applications]
+        p2[Read application]
+        p3[Press Approve or Reject]
+    end
+    s4 --> y1
+    y1 -- Yes --> yerr --> s10
+    y1 -- No --> y2 --> y3 --> p1 --> p2 --> p3 --> y5
+    y5 -- Yes --> y6 --> y8
+    y5 -- No --> y7 --> y8
+    y8 --> s9
+```
+
+### Activity 3 — Event day: check-in and completion
+```mermaid
+flowchart TD
+    a0((●)) --> a1[Officer opens event check-in]
+    a1 --> a2{Within window: 60 min before start ≤ now ≤ end?}
+    a2 -- No --> a3[Show: outside check-in window] --> a0b((◉))
+    a2 -- Yes --> a4[Scan attendee QR code]
+    a4 --> a5{Valid token for this event?}
+    a5 -- No --> a6[Reject: no valid ticket] --> a9
+    a5 -- Yes --> a7{Already checked in?}
+    a7 -- Yes --> a8[Reject: already used] --> a9
+    a7 -- No --> a10[Mark CHECKED_IN with timestamp] --> a9
+    a9{More attendees?}
+    a9 -- Yes --> a4
+    a9 -- No --> a11[Complete event]
+    a11 --> a12[Remaining RESERVED tickets → NO_SHOW]
+    a12 --> a13[Attendance report: present, no-show, rate] --> a0b
+```
+
+## 5.6.5 Data Flow Diagrams
+
+### Context diagram (Level −1 / DFD 0)
+```mermaid
+flowchart LR
+    ST[Student]
+    CM[Club Manager]
+    AD[System Administrator]
+    SA[Student Affairs Office]
+    P0(("0<br/>ClubLink<br/>System"))
+    ST -- "registration data, membership application,<br/>ticket request, cancellation" --> P0
+    P0 -- "club & event lists, application status,<br/>ticket + QR code, notifications" --> ST
+    CM -- "event details, approval decisions,<br/>QR tokens, attendance marks" --> P0
+    P0 -- "pending applications, registrations,<br/>attendance report" --> CM
+    AD -- "club data, manager assignment" --> P0
+    P0 -- "user list, club list" --> AD
+    P0 -- "participation and attendance reports" --> SA
+```
+
+### Level 0 diagram
+```mermaid
+flowchart LR
+    ST[Student]
+    CM[Club Manager]
+    AD[Administrator]
+    SA[Student Affairs]
+
+    P1(("1.0<br/>Manage accounts<br/>& authentication"))
+    P2(("2.0<br/>Manage clubs<br/>& memberships"))
+    P3(("3.0<br/>Manage events"))
+    P4(("4.0<br/>Manage tickets<br/>& attendance"))
+    P5(("5.0<br/>Send<br/>notifications"))
+
+    D1[("D1 Users")]
+    D2[("D2 Clubs")]
+    D3[("D3 Memberships")]
+    D4[("D4 Events")]
+    D5[("D5 Tickets")]
+    D6[("D6 Notifications")]
+
+    ST -- "credentials, profile, KVKK consent" --> P1
+    P1 -- "token" --> ST
+    P1 <--> D1
+    ST -- "membership application" --> P2
+    CM -- "approval decision" --> P2
+    AD -- "club data, manager assignment" --> P2
+    P2 <--> D2
+    P2 <--> D3
+    P2 -- "decision event" --> P5
+    CM -- "event details, publish / cancel" --> P3
+    P3 <--> D4
+    P3 -- "cancellation event" --> P5
+    P3 -- "event list, seats left" --> ST
+    ST -- "ticket request, cancellation" --> P4
+    CM -- "QR token, attendance marks" --> P4
+    D4 -- "event status, capacity" --> P4
+    D3 -- "membership status" --> P4
+    P4 <--> D5
+    P4 -- "ticket + QR code" --> ST
+    P4 -- "attendance report" --> CM
+    P4 -- "attendance report" --> SA
+    P5 --> D6
+    D6 -- "notifications" --> ST
+```
+
+### Level 1 diagram — Process 4.0 Manage tickets & attendance
+```mermaid
+flowchart LR
+    ST[Student]
+    CM[Club Manager]
+    D3[("D3 Memberships")]
+    D4[("D4 Events")]
+    D5[("D5 Tickets")]
+    D6[("D6 Notifications")]
+
+    P41(("4.1<br/>Validate<br/>reservation rules"))
+    P42(("4.2<br/>Issue ticket<br/>& QR token"))
+    P43(("4.3<br/>Cancel<br/>ticket"))
+    P44(("4.4<br/>Check in<br/>by QR"))
+    P45(("4.5<br/>Record manual<br/>attendance"))
+    P46(("4.6<br/>Produce attendance<br/>report"))
+
+    ST -- "ticket request" --> P41
+    D4 -- "status, start time, capacity, visibility" --> P41
+    D3 -- "approved membership" --> P41
+    D5 -- "active tickets count" --> P41
+    P41 -- "rule violation message" --> ST
+    P41 -- "valid request" --> P42
+    P42 -- "new ticket" --> D5
+    P42 -- "ticket reserved" --> D6
+    P42 -- "registration no. + QR code" --> ST
+    ST -- "cancel request" --> P43
+    D4 -- "start time" --> P43
+    P43 -- "status CANCELLED" --> D5
+    CM -- "scanned QR token" --> P44
+    D4 -- "check-in window" --> P44
+    P44 <-- "find by token / set CHECKED_IN" --> D5
+    CM -- "Present / Absent marks" --> P45
+    P45 -- "CHECKED_IN / NO_SHOW" --> D5
+    D5 -- "tickets of event" --> P46
+    P46 -- "reserved, present, no-show, rate" --> CM
+```
+
+## 5.6.6 Decision table — ticket reservation (with rule reduction)
+The reservation decision depends on five binary conditions:
+
+| Condition | Meaning |
+| --- | --- |
+| C1 | Event status is PUBLISHED |
+| C2 | Event has not started yet |
+| C3 | Event is MEMBERS_ONLY **and** the student is not an approved member |
+| C4 | Student already has an active ticket (RESERVED or CHECKED_IN) |
+| C5 | Seats are available |
+
+Actions: A1 reject "not published", A2 reject "already started", A3 reject "members only", A4 reject "already has ticket", A5 reject "sold out", A6 create ticket.
+
+### Step 1 — Complete table size
+With 5 binary conditions the complete table has 2⁵ = **32 rules**. The first rows of the complete table illustrate the redundancy:
+
+| Rule | C1 | C2 | C3 | C4 | C5 | Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | N | N | N | N | N | A1 |
+| 2 | N | N | N | N | Y | A1 |
+| 3 | N | N | N | Y | N | A1 |
+| … | N | … | … | … | … | A1 (all 16 rules with C1 = N) |
+| 17 | Y | N | N | N | N | A2 |
+| … | Y | N | … | … | … | A2 (all 8 rules with C1 = Y, C2 = N) |
+| 25 | Y | Y | Y | N | N | A3 |
+| … | Y | Y | Y | … | … | A3 (4 rules) |
+| 29 | Y | Y | N | Y | N | A4 |
+| 30 | Y | Y | N | Y | Y | A4 |
+| 31 | Y | Y | N | N | N | A5 |
+| 32 | Y | Y | N | N | Y | A6 |
+
+### Step 2 — Rule reduction
+Rules that lead to the same action and differ only in one condition are merged, replacing that condition with "–" (don't care):
+
+- All 16 rules with C1 = N → A1 regardless of C2…C5 → **R1** (C1 = N, rest –) — 16 rules merged into 1.
+- All 8 rules with C1 = Y, C2 = N → A2 → **R2** — 8 rules merged into 1.
+- All 4 rules with C1 = Y, C2 = Y, C3 = Y → A3 → **R3** — 4 rules into 1.
+- 2 rules with C1 = Y, C2 = Y, C3 = N, C4 = Y → A4 → **R4** — 2 rules into 1.
+- Remaining 2 rules stay: **R5** (sold out) and **R6** (create ticket).
+
+Check: 16 + 8 + 4 + 2 + 1 + 1 = 32 ✔
+
+### Step 3 — Reduced decision table (6 rules)
+
+| Conditions / Actions | R1 | R2 | R3 | R4 | R5 | R6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1 Event is PUBLISHED | N | Y | Y | Y | Y | Y |
+| C2 Event has not started | – | N | Y | Y | Y | Y |
+| C3 Members-only and not a member | – | – | Y | N | N | N |
+| C4 Student has an active ticket | – | – | – | Y | N | N |
+| C5 Seats available | – | – | – | – | N | Y |
+| A1 Reject: not published | X | | | | | |
+| A2 Reject: already started / finished | | X | | | | |
+| A3 Reject: members only | | | X | | | |
+| A4 Reject: already has a ticket | | | | X | | |
+| A5 Reject: sold out | | | | | X | |
+| A6 Create ticket | | | | | | X |
+
+This reduced table is implemented one-to-one in `backend/app/services/ticket_policy.py`: each rule is a class, evaluated in the order R1…R5; if none is violated, the ticket is created (R6). Automated tests TC12–TC16 cover each rule.
+
+## 5.6.7 Decision table — QR check-in
+
+| Conditions / Actions | R1 | R2 | R3 | R4 | R5 | R6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1 User is OFFICER/PRESIDENT of the club | N | Y | Y | Y | Y | Y |
+| C2 Event is PUBLISHED | – | N | Y | Y | Y | Y |
+| C3 Now within check-in window | – | – | N | Y | Y | Y |
+| C4 Token belongs to a ticket of this event | – | – | – | N | Y | Y |
+| C5 Ticket already checked in | – | – | – | – | Y | N |
+| Reject 403 (no permission) | X | | | | | |
+| Reject: event not open | | X | | | | |
+| Reject: outside window | | | X | | | |
+| Reject 404: no valid ticket | | | | X | | |
+| Reject: already checked in | | | | | X | |
+| Mark CHECKED_IN | | | | | | X |
+
+Complete table 2⁵ = 32 rules → reduced to 6 by the same procedure (16 + 8 + 4 + 2 + 1 + 1 = 32).
+
+
+# 5.7 Software Design
+
+## 5.7.1 UML class diagram
+Domain classes come from `backend/app/models.py`; service classes from `backend/app/services/`.
+
+```mermaid
+classDiagram
+    direction LR
+    class User {
+        +int id
+        +str email
+        +str full_name
+        +str student_no
+        +str password_hash
+        +UserRole role
+        +str department
+        +str year
+        +str bio
+        +datetime kvkk_consent_at
+        +datetime created_at
+    }
+    class Club {
+        +int id
+        +str name
+        +str description
+        +str category
+        +str image
+        +datetime created_at
+        +memberCount() int
+        +manager() User
+    }
+    class Membership {
+        +int id
+        +MembershipStatus status
+        +ClubRole club_role
+        +str interest
+        +str application_note
+        +datetime decided_at
+        +datetime created_at
+    }
+    class Event {
+        +int id
+        +str title
+        +str description
+        +str location
+        +str category
+        +datetime starts_at
+        +datetime ends_at
+        +datetime registration_deadline
+        +int capacity
+        +EventVisibility visibility
+        +EventStatus status
+        +seatsLeft() int
+    }
+    class Ticket {
+        +int id
+        +str qr_token
+        +TicketStatus status
+        +datetime created_at
+        +datetime checked_in_at
+    }
+    class Notification {
+        +int id
+        +str message
+        +bool is_read
+        +datetime created_at
+    }
+    class UserRole {
+        <<enumeration>>
+        STUDENT
+        SYSTEM_ADMIN
+    }
+    class ClubRole {
+        <<enumeration>>
+        MEMBER
+        OFFICER
+        PRESIDENT
+    }
+    class MembershipStatus {
+        <<enumeration>>
+        PENDING
+        APPROVED
+        REJECTED
+        LEFT
+    }
+    class EventStatus {
+        <<enumeration>>
+        DRAFT
+        PUBLISHED
+        CANCELLED
+        COMPLETED
+    }
+    class TicketStatus {
+        <<enumeration>>
+        RESERVED
+        CHECKED_IN
+        CANCELLED
+        NO_SHOW
+    }
+
+    User "1" -- "0..*" Membership : applies
+    Club "1" -- "0..*" Membership : has
+    User "1" -- "0..*" Membership : decides
+    Club "1" *-- "0..*" Event : organises
+    User "1" -- "0..*" Event : creates
+    Event "1" *-- "0..*" Ticket : issues
+    User "1" -- "0..*" Ticket : holds
+    User "1" *-- "0..*" Notification : receives
+    User "1" -- "0..*" Club : founds
+
+    class TicketRule {
+        <<abstract>>
+        +str code
+        +str message
+        +violated(ctx) bool
+    }
+    class EventMustBePublished
+    class EventMustNotHaveStarted
+    class MembersOnlyRequiresMembership
+    class NoDuplicateTicket
+    class CapacityAvailable
+    class TicketPolicy {
+        +RULES : List~TicketRule~
+        +first_violation(ctx) TicketRule
+    }
+    class StateMachine {
+        +transition_membership(m, target)
+        +transition_event(e, target)
+        +transition_ticket(t, target)
+    }
+    class Notifier {
+        -listeners : Map
+        +subscribe(event, listener)
+        +publish(db, event, payload)
+        +notify(db, event, recipients)
+    }
+    TicketRule <|-- EventMustBePublished
+    TicketRule <|-- EventMustNotHaveStarted
+    TicketRule <|-- MembersOnlyRequiresMembership
+    TicketRule <|-- NoDuplicateTicket
+    TicketRule <|-- CapacityAvailable
+    TicketPolicy o-- TicketRule
+    TicketPolicy ..> Ticket : validates
+    StateMachine ..> Membership
+    StateMachine ..> Event
+    StateMachine ..> Ticket
+    Notifier ..> Notification : creates
+```
+
+## 5.7.2 UML sequence diagrams
+
+### SD-1 Reserve a ticket
+```mermaid
+sequenceDiagram
+    autonumber
+    actor S as Student
+    participant UI as React UI (EventDetails)
+    participant ST as store.jsx / api.js
+    participant R as events router (FastAPI)
+    participant SEC as security.get_current_user
+    participant POL as TicketPolicy
+    participant DB as Database
+    participant N as Notifier
+
+    S->>UI: click "Register for Event"
+    UI->>ST: register(eventId)
+    ST->>R: POST /events/{id}/tickets (Bearer JWT)
+    R->>SEC: decode JWT
+    SEC->>DB: SELECT user
+    DB-->>SEC: user
+    R->>DB: SELECT event FOR UPDATE
+    DB-->>R: event
+    R->>POL: first_violation(ctx)
+    loop rules R1..R5
+        POL->>DB: query status / membership / tickets / seats
+        DB-->>POL: result
+    end
+    alt a rule is violated
+        POL-->>R: rule (code, message)
+        R-->>ST: 409 {code, message}
+        ST-->>UI: Error
+        UI-->>S: show message (e.g. "Event is sold out")
+    else all rules pass
+        POL-->>R: None
+        R->>DB: INSERT ticket (RESERVED, qr_token)
+        R->>N: notify("ticket.reserved")
+        N->>DB: INSERT notification
+        R->>DB: COMMIT
+        R-->>ST: 201 Ticket
+        ST->>R: GET /auth/me, /events, /me/tickets (refresh)
+        ST-->>UI: ticket id
+        UI-->>S: confirmation page with QR code
+    end
+```
+
+### SD-2 QR check-in
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Attendee
+    actor O as Club Officer
+    participant API as events router
+    participant PERM as permissions.require_club_role
+    participant SM as StateMachine
+    participant DB as Database
+
+    A->>O: shows QR code on phone
+    O->>API: POST /events/{id}/check-in {qr_token}
+    API->>DB: SELECT event
+    API->>PERM: require OFFICER in event.club
+    PERM->>DB: SELECT approved membership
+    alt not officer
+        PERM-->>API: 403 Forbidden
+        API-->>O: "requires at least the OFFICER role"
+    else officer
+        API->>API: check status = PUBLISHED and time window
+        API->>DB: SELECT ticket WHERE qr_token = ?
+        alt token unknown or other event
+            API-->>O: 404 "No valid ticket found for this event"
+        else already CHECKED_IN
+            API-->>O: 409 "already been checked in"
+        else RESERVED
+            API->>SM: transition_ticket(t, CHECKED_IN)
+            SM-->>API: ok
+            API->>DB: UPDATE ticket SET checked_in_at = now, then COMMIT
+            API-->>O: 200 Ticket CHECKED_IN
+        end
+    end
+```
+
+### SD-3 Membership approval
+```mermaid
+sequenceDiagram
+    autonumber
+    actor S as Student
+    actor P as Club President
+    participant API as clubs router
+    participant SM as StateMachine
+    participant N as Notifier
+    participant DB as Database
+
+    S->>API: POST /clubs/{id}/join {interest, note}
+    API->>DB: INSERT membership (PENDING)
+    API->>N: notify("membership.requested", [president])
+    N->>DB: INSERT notification
+    API-->>S: 201 PENDING
+    P->>API: GET /clubs/{id}/memberships?status_filter=PENDING
+    API-->>P: list of applications
+    P->>API: POST /memberships/{mid}/decision {approve: true}
+    API->>SM: transition_membership(m, APPROVED)
+    SM-->>API: ok (PENDING → APPROVED allowed)
+    API->>N: notify("membership.approved", [student])
+    N->>DB: INSERT notification
+    API->>DB: COMMIT
+    API-->>P: 200 APPROVED
+    S->>API: GET /me/notifications
+    API-->>S: "Your membership in … has been approved 🎉"
+```
+
+## 5.7.3 UML state machine diagrams
+Implemented as transition tables in `backend/app/services/state_machine.py`; any other transition raises `InvalidTransition` (HTTP 409).
+
+### Membership
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING : apply
+    PENDING --> APPROVED : president approves
+    PENDING --> REJECTED : president rejects
+    PENDING --> LEFT : student withdraws
+    APPROVED --> LEFT : member leaves
+    REJECTED --> PENDING : apply again
+    LEFT --> PENDING : apply again
+    note right of APPROVED
+        club_role: MEMBER, OFFICER or PRESIDENT
+        (changed by the president)
+    end note
+```
+
+### Event
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT : officer creates
+    DRAFT --> PUBLISHED : publish
+    DRAFT --> CANCELLED : cancel
+    PUBLISHED --> CANCELLED : cancel / reserved tickets cancelled, holders notified
+    PUBLISHED --> COMPLETED : complete / unchecked tickets become NO_SHOW
+    CANCELLED --> [*]
+    COMPLETED --> [*]
+```
+
+### Ticket
+```mermaid
+stateDiagram-v2
+    [*] --> RESERVED : reserve [all decision-table rules pass]
+    RESERVED --> CHECKED_IN : QR check-in or marked Present
+    RESERVED --> CANCELLED : student cancels [before start] / event cancelled
+    RESERVED --> NO_SHOW : event completed or marked Absent
+    CHECKED_IN --> [*]
+    CANCELLED --> [*]
+    NO_SHOW --> [*]
+```
+
+## 5.7.4 UML component diagram
+```mermaid
+flowchart LR
+    subgraph Browser["«component» Web client (React SPA)"]
+        Pages["«component» Pages<br/>Auth, Student, Management"]
+        Comp["«component» UI components"]
+        Store["«component» CampusProvider (store.jsx)"]
+        ApiC["«component» API client (api.js)"]
+        Pages --> Comp
+        Pages --> Store
+        Store --> ApiC
+    end
+    subgraph Backend["«component» ClubLink API (FastAPI)"]
+        direction TB
+        RA["«component» Auth router"]
+        RC["«component» Clubs & Memberships router"]
+        RE["«component» Events & Tickets router"]
+        RM["«component» Me router"]
+        SEC["«component» Security (JWT, bcrypt)"]
+        subgraph Services["«subsystem» Services"]
+            SM["State machine"]
+            TP["Ticket policy"]
+            NT["Notifier"]
+            PM["Permissions (RBAC)"]
+        end
+        ORM["«component» Data access (SQLAlchemy models)"]
+        RA --> SEC
+        RC --> PM
+        RE --> PM
+        RC --> SM
+        RE --> SM
+        RE --> TP
+        RC --> NT
+        RE --> NT
+        RA --> ORM
+        RC --> ORM
+        RE --> ORM
+        RM --> ORM
+        Services --> ORM
+    end
+    DB[("«database» PostgreSQL / SQLite")]
+    QR["«library» qrcode + Pillow"]
+    ApiC -- "REST / JSON over HTTPS<br/>«interface» OpenAPI" --> RA
+    ApiC --> RC
+    ApiC --> RE
+    ApiC --> RM
+    RE --> QR
+    ORM --> DB
+```
+
+## 5.7.5 UML deployment diagram
+```mermaid
+flowchart LR
+    subgraph Client["«device» Student / officer smartphone or PC"]
+        BR["«execution environment» Web browser<br/>ClubLink React SPA"]
+    end
+    subgraph Server["«device» University application server (Linux VM)"]
+        subgraph Docker["«execution environment» Docker"]
+            NGINX["«artifact» Nginx<br/>static frontend build + reverse proxy<br/>HTTPS :443"]
+            API["«artifact» clubhub-api container<br/>Uvicorn + FastAPI :8000"]
+        end
+    end
+    subgraph DBS["«device» Database server"]
+        PG["«execution environment» PostgreSQL 16<br/>«artifact» clubhub database"]
+    end
+    BK["«device» Backup storage"]
+    BR -- "HTTPS (TLS 1.2+)" --> NGINX
+    NGINX -- "HTTP /api" --> API
+    API -- "TCP 5432 (psycopg)" --> PG
+    PG -- "nightly pg_dump" --> BK
+```
+During development the same artifacts run on one laptop: Vite dev server (:5173), Uvicorn (:8000) and an SQLite file.
+
+## 5.7.6 Design patterns used
+
+| # | Pattern | Where | Why we used it |
+| --- | --- | --- | --- |
+| 1 | **State** (table-driven state machine) | `services/state_machine.py` — `MEMBERSHIP_TRANSITIONS`, `EVENT_TRANSITIONS`, `TICKET_TRANSITIONS` | Memberships, events and tickets have lifecycles with strict rules (e.g. a checked-in ticket cannot be cancelled, a cancelled event cannot be re-published). Putting all allowed transitions in one place prevents illegal states, avoids scattered `if` statements across routers and maps one-to-one to the UML state machine diagrams. |
+| 2 | **Strategy / Chain of Responsibility** | `services/ticket_policy.py` — one class per rule (`EventMustBePublished`, `CapacityAvailable`, …) evaluated in order by `first_violation()` | Each reservation rule is an interchangeable strategy with the same interface. New rules (e.g. "blacklisted students cannot register") can be added without changing existing code (Open/Closed Principle), and the order mirrors the reduced decision table. Each rule can be unit-tested alone. |
+| 3 | **Observer (publish–subscribe)** | `services/notifier.py` — `subscribe()`, `publish()`, `notify()` | Routers only publish domain events ("membership.approved", "event.cancelled"). Listeners decide what to do; today one listener stores in-app notifications, tomorrow an e-mail or push listener can be added without touching the business code. This decouples the core logic from notification channels. |
+| 4 | **Repository / Dependency Injection** | FastAPI `Depends(get_db)`, `Depends(get_current_user)`; SQLAlchemy session as unit of work | Database sessions and the authenticated user are injected into each endpoint. Endpoints are easy to test (tests swap the database URL) and data access is isolated in the ORM layer. |
+| 5 | **Provider / Facade** (frontend) | `store.jsx` (`CampusProvider`) over `api.js` | Pages call simple actions (`register`, `review`, `saveAttendance`) and read one `data` object; the provider hides all HTTP calls, token handling and data mapping. The UI was moved from browser storage to the real API without rewriting the pages. |
+
+
+# 5.8 Technical Architecture
+
+## 5.8.1 Overall architecture
+ClubLink follows a **three-tier, layered client–server architecture**: a single-page web client, a stateless REST API organised in layers, and a relational database.
+
+```mermaid
+flowchart TB
+    subgraph T1["Presentation tier — React SPA (frontend/)"]
+        direction LR
+        P1["Pages<br/>Auth · Student · Manager · Admin"] --> P2["State provider<br/>store.jsx"] --> P3["API client<br/>api.js (JWT)"]
+    end
+    subgraph T2["Application tier — FastAPI (backend/app)"]
+        direction TB
+        L1["API layer — routers<br/>auth · clubs · events · me<br/>validation with Pydantic schemas"]
+        L2["Business layer — services<br/>state_machine · ticket_policy · notifier · permissions"]
+        L3["Security — JWT, bcrypt, RBAC"]
+        L4["Data access layer — SQLAlchemy ORM models"]
+        L1 --> L2
+        L1 --> L3
+        L2 --> L4
+        L1 --> L4
+    end
+    subgraph T3["Data tier"]
+        DB[("PostgreSQL (production)<br/>SQLite (development)")]
+    end
+    P3 -- "HTTPS · REST · JSON<br/>Authorization: Bearer token" --> L1
+    L4 -- "SQL" --> DB
+```
+
+**Request flow example:** the student presses *Register for Event* → `api.js` sends `POST /events/7/tickets` with the JWT → the router validates the token and loads the event with a row lock → the ticket policy checks the decision-table rules → the state machine and ORM create the ticket → the notifier stores a notification → JSON is returned → the store refreshes the data and the page shows the QR code.
+
+## 5.8.2 Technology stack and reasons
+
+| Layer | Technology | Reason for the choice |
+| --- | --- | --- |
+| Frontend framework | **React 19** | Component model fits the many repeated cards, tables and forms; largest ecosystem; team members already knew it. |
+| Frontend tooling | **Vite 6**, React Router 7, lucide-react icons | Very fast dev server and build; client-side routing for role-based portals; lightweight icon set. |
+| Backend language | **Python 3.12+** | Readable, widely taught at our university, fast to write; good libraries for QR codes and testing. |
+| Backend framework | **FastAPI** | Automatic request validation and **OpenAPI/Swagger documentation**, async-capable, high performance, dependency injection for security and database sessions. |
+| Validation | **Pydantic 2** | Declarative schemas; clear error messages returned to the UI. |
+| ORM | **SQLAlchemy 2** | Database-independent models (SQLite in development, PostgreSQL in production), relationships, row locking. |
+| Database | **PostgreSQL 16** (prod), **SQLite** (dev/test) | PostgreSQL: reliable, ACID, row-level locking for capacity control, free. SQLite: zero-setup for every team member. |
+| Authentication | **JWT (PyJWT)**, **bcrypt** | Stateless sessions that scale horizontally; industry-standard password hashing. |
+| QR codes | **qrcode + Pillow** | Generates PNG QR codes server-side from random tokens. |
+| Testing | **pytest + httpx TestClient**, **Postman/Newman**, Node test runner, Playwright (E2E) | Automated API tests in CI-like fashion; manual and scripted API checks; frontend rule tests; browser end-to-end tests. |
+| Deployment | **Docker, docker-compose, Uvicorn, Nginx** | Same environment everywhere; one command to start API + database. |
+| Version control | **Git + GitHub** | Collaboration, history, repository link for submission. |
+
+## 5.8.3 Data model / database design
+```mermaid
+erDiagram
+    USERS ||--o{ MEMBERSHIPS : "applies (user_id)"
+    USERS ||--o{ MEMBERSHIPS : "decides (decided_by_id)"
+    CLUBS ||--o{ MEMBERSHIPS : has
+    USERS ||--o{ CLUBS : "creates (created_by_id)"
+    CLUBS ||--o{ EVENTS : organises
+    USERS ||--o{ EVENTS : "creates (created_by_id)"
+    EVENTS ||--o{ TICKETS : issues
+    USERS ||--o{ TICKETS : holds
+    USERS ||--o{ NOTIFICATIONS : receives
+
+    USERS {
+        int id PK
+        string email UK
+        string full_name
+        string student_no UK "nullable"
+        string password_hash "bcrypt"
+        enum role "STUDENT | SYSTEM_ADMIN"
+        string department
+        string year
+        text bio
+        datetime kvkk_consent_at
+        datetime created_at
+    }
+    CLUBS {
+        int id PK
+        string name UK
+        text description
+        string category
+        text image
+        int created_by_id FK
+        datetime created_at
+    }
+    MEMBERSHIPS {
+        int id PK
+        int user_id FK
+        int club_id FK
+        enum status "PENDING | APPROVED | REJECTED | LEFT"
+        enum club_role "MEMBER | OFFICER | PRESIDENT"
+        string interest
+        text application_note
+        int decided_by_id FK "nullable"
+        datetime decided_at "nullable"
+        datetime created_at
+    }
+    EVENTS {
+        int id PK
+        int club_id FK
+        string title
+        text description
+        string location
+        string category
+        text image
+        datetime starts_at
+        datetime ends_at
+        datetime registration_deadline "nullable"
+        int capacity
+        enum visibility "PUBLIC | MEMBERS_ONLY"
+        enum status "DRAFT | PUBLISHED | CANCELLED | COMPLETED"
+        int created_by_id FK
+        datetime created_at
+    }
+    TICKETS {
+        int id PK
+        int event_id FK
+        int user_id FK
+        string qr_token UK "random, no personal data"
+        enum status "RESERVED | CHECKED_IN | CANCELLED | NO_SHOW"
+        datetime created_at
+        datetime checked_in_at "nullable"
+    }
+    NOTIFICATIONS {
+        int id PK
+        int user_id FK
+        string message
+        bool is_read
+        datetime created_at
+    }
+```
+
+**Integrity rules**
+- `UNIQUE (user_id, club_id)` in MEMBERSHIPS: one membership record per user and club (re-applications reuse the record via the state machine).
+- `UNIQUE qr_token`, `UNIQUE email`, `UNIQUE student_no`, `UNIQUE club name`.
+- Capacity: `count(tickets WHERE status IN (RESERVED, CHECKED_IN)) ≤ capacity`, enforced in the service layer under a row lock on the event.
+- Normalisation: all tables are in **3NF** — every non-key attribute depends only on the primary key; derived values (member count, seats left, attendance rate) are computed, not stored.
+
+## 5.8.4 API / interface design
+REST principles: resources as nouns, HTTP verbs for actions, JSON bodies, standard status codes (200, 201, 204, 400, 401, 403, 404, 409, 422). The full, interactive specification is generated automatically at `/docs` (OpenAPI 3).
+
+| Method | Path | Access | Description |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | public | Register (KVKK consent required) |
+| POST | `/auth/login` | public | Returns a JWT access token |
+| GET / PATCH | `/auth/me` | logged in | Current profile (+ managed clubs) / update profile |
+| GET | `/users` | SYSTEM_ADMIN | List users |
+| GET / POST | `/clubs` | public / logged in | List clubs / create club |
+| GET / PATCH | `/clubs/{id}` | public / PRESIDENT or admin | Club details / edit club |
+| POST | `/clubs/{id}/manager` | SYSTEM_ADMIN | Assign club manager |
+| POST | `/clubs/{id}/join` | logged in | Apply for membership |
+| GET | `/clubs/{id}/memberships` | OFFICER+ | Applications and members |
+| POST | `/memberships/{id}/decision` | PRESIDENT | Approve / reject |
+| PATCH | `/memberships/{id}/role` | PRESIDENT | Change member role |
+| POST | `/memberships/{id}/leave` | member | Leave club |
+| GET / POST | `/clubs/{id}/events` | logged in / OFFICER+ | Club events (incl. drafts for officers) / create event |
+| GET | `/events`, `/events/{id}` | public | Published events, details with seats left |
+| PATCH | `/events/{id}` | OFFICER+ | Edit event |
+| POST | `/events/{id}/publish` · `/cancel` · `/complete` | OFFICER+ | Lifecycle transitions |
+| POST | `/events/{id}/tickets` | logged in | Reserve ticket |
+| GET | `/me/tickets` | logged in | My tickets |
+| POST | `/tickets/{id}/cancel` | ticket owner | Cancel ticket |
+| GET | `/tickets/{id}/qr` | ticket owner | QR code (PNG) |
+| POST | `/events/{id}/check-in` | OFFICER+ | QR check-in |
+| GET / POST | `/events/{id}/attendance` | OFFICER+ | Attendance report / manual attendance |
+| GET | `/me/memberships`, `/me/notifications` | logged in | My memberships, notifications |
+| POST | `/me/notifications/read-all` | logged in | Mark notifications read |
+| DELETE | `/me` | logged in | KVKK: anonymise account |
+
+**Example — reserve a ticket**
+```http
+POST /events/7/tickets
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+
+201 Created
+{ "id": 12, "event_id": 7, "user_id": 6, "qr_token": "k3J9xQ...", "status": "RESERVED",
+  "created_at": "2026-12-06T15:02:11Z", "checked_in_at": null }
+
+409 Conflict
+{ "detail": { "code": "SOLD_OUT", "message": "Event is sold out" } }
+```
+
+## 5.8.5 Security and data privacy (KVKK)
+### Security controls
+
+| Threat | Control |
+| --- | --- |
+| Password theft from the database | bcrypt hashing with per-password salt; plain passwords never stored or logged |
+| Session hijacking / forged identity | Signed JWT (HS256) with 24 h expiry; secret key from environment variables (≥ 32 characters); HTTPS in production |
+| Privilege escalation | Server-side role checks on every endpoint: system role (STUDENT / SYSTEM_ADMIN) and club role (MEMBER < OFFICER < PRESIDENT); frontend guards are only for navigation |
+| Ticket fraud (copying/forwarding QR) | Random 192-bit token per ticket (`secrets.token_urlsafe(24)`), bound to one event, single use, only officers can check in, check-in time window |
+| Over-booking under concurrency | Row-level lock (`SELECT … FOR UPDATE`) on the event during reservation |
+| Injection (SQL / JSON) | ORM parameterised queries; Pydantic validation of every request body and type |
+| Illegal state changes | Central state machine rejects invalid transitions (HTTP 409) |
+| Cross-origin abuse | CORS restricted to configured frontend origins in production |
+
+### KVKK (Law No. 6698 on the Protection of Personal Data) compliance
+
+| KVKK principle / obligation | How ClubLink addresses it |
+| --- | --- |
+| Lawfulness and **explicit consent** (Art. 5) | Registration requires ticking the privacy-notice checkbox; the timestamp is stored in `kvkk_consent_at` |
+| **Obligation to inform** (Art. 10) | Privacy notice text on the registration page states which data is processed and why |
+| Data minimisation, purpose limitation (Art. 4) | Only name, e-mail, optional student number, department, year and bio are collected; QR codes contain no personal data |
+| **Data security** (Art. 12) | Hashed passwords, role-based access, HTTPS, server hosted by the university in Turkey (no cross-border transfer), daily encrypted backups |
+| **Right to erasure** (Art. 7, Art. 11) | `DELETE /me` anonymises name, e-mail and student number and disables login; attendance statistics stay correct |
+| Access only on a need-to-know basis | Club officers only see applicants and attendees of their own club; only administrators see the user list |
+| Retention | Planned: anonymise accounts of graduated students after a retention period defined by the university's data inventory (VERBİS) |
+
+
+# 5.9 Alternative Approaches
+
+Four alternative solutions were considered for meeting the objectives in Section 5.2.
+
+## 5.9.1 The alternatives
+
+| | Alternative | Description |
+| --- | --- | --- |
+| **A** | **Custom web application** (React + FastAPI + PostgreSQL) — *chosen* | Build our own responsive web platform, hosted on university servers. |
+| **B** | **Commercial SaaS** (e.g. CampusGroups, Anthology Engage, Modern Campus Involve) | License an existing campus-engagement platform and configure it. |
+| **C** | **No-code / office tools** (Google Forms + Google Sheets + Google Calendar + Instagram) | Formalise the current practice with shared templates and a public calendar. |
+| **D** | **Native mobile app** (Flutter + Firebase) | Build iOS/Android apps on a managed backend-as-a-service. |
+
+## 5.9.2 Advantages and disadvantages
+
+| Alternative | Advantages | Disadvantages |
+| --- | --- | --- |
+| **A. Custom web app** | Exactly fits our workflow (membership approval, QR tickets, attendance); no licence fees; data stays on university servers (KVKK); works on any device with a browser; open, documented API for future mobile app; team learns full-stack skills | Development and maintenance effort; the university needs to host it; features must be built (no ready-made payments, e-mail, analytics) |
+| **B. Commercial SaaS** | Feature-rich and mature; vendor support and updates; mobile apps included | Annual licence per institution; personal data hosted by a foreign vendor (cross-border transfer under KVKK Art. 9); limited customisation and Turkish localisation; vendor lock-in |
+| **C. No-code tools** | Free and immediately available; everyone already knows the tools | No capacity control or duplicate prevention; no role-based access; manual attendance remains; data scattered across personal accounts; does not satisfy "working application" goals |
+| **D. Native mobile app** | Best mobile experience; camera access for QR scanning; push notifications | Two app stores, longer development, app review delays; students must install an app; Firebase stores data abroad; team has less mobile experience; hard to finish in 3 weeks |
+
+## 5.9.3 Architecture alternatives inside option A
+
+| Decision | Options considered | Chosen | Reason |
+| --- | --- | --- | --- |
+| Backend structure | Monolith vs. microservices | Layered **monolith** | Small team and scope; one deployable unit; clean layers (routers / services / ORM) keep it modular. Microservices would add network, deployment and consistency overhead without benefit. |
+| Rendering | Server-side rendered pages vs. SPA + REST API | **SPA + REST API** | Frontend and backend teams work in parallel against the API contract; the same API can later serve a mobile app. |
+| Database | Document DB (MongoDB) vs. relational | **Relational (PostgreSQL)** | Data is highly relational (users–clubs–memberships–events–tickets) and capacity needs transactions and row locks. |
+| Sessions | Server sessions vs. JWT | **JWT** | Stateless, simple to scale; no session store needed. |
+
+## 5.9.4 Weighted decision matrix
+Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 1.00). Weighted score = score × weight.
+
+| Criterion | Weight | A. Custom web app | B. Commercial SaaS | C. No-code | D. Native mobile app |
+| --- | --- | --- | --- | --- | --- |
+| Development and licence cost | 0.25 | 4 × 0.25 = 1.00 | 1 × 0.25 = 0.25 | 5 × 0.25 = 1.25 | 3 × 0.25 = 0.75 |
+| Fit to our requirements | 0.25 | 5 × 0.25 = 1.25 | 4 × 0.25 = 1.00 | 2 × 0.25 = 0.50 | 4 × 0.25 = 1.00 |
+| Data control and KVKK compliance | 0.15 | 5 × 0.15 = 0.75 | 2 × 0.15 = 0.30 | 2 × 0.15 = 0.30 | 3 × 0.15 = 0.45 |
+| Time to deliver | 0.15 | 3 × 0.15 = 0.45 | 4 × 0.15 = 0.60 | 5 × 0.15 = 0.75 | 1 × 0.15 = 0.15 |
+| Maintainability and scalability | 0.10 | 4 × 0.10 = 0.40 | 4 × 0.10 = 0.40 | 1 × 0.10 = 0.10 | 3 × 0.10 = 0.30 |
+| Usability | 0.10 | 4 × 0.10 = 0.40 | 5 × 0.10 = 0.50 | 2 × 0.10 = 0.20 | 4 × 0.10 = 0.40 |
+| **Weighted total** | **1.00** | **4.25** | **3.05** | **3.10** | **3.05** |
+
+## 5.9.5 Final choice
+**Alternative A — the custom web application — has the highest weighted score (4.25).** It is the only option that fully satisfies our functional requirements *and* keeps personal data under the university's control, at a low cost. Its main weakness, *time to deliver*, was managed with an incremental plan, productive frameworks and a reduced scope (Section 5.5). The commercial SaaS (B) is strong in features and usability but expensive and weak on KVKK data control; the no-code option (C) is cheap and fast but cannot enforce capacity, roles or reliable attendance; the native app (D) offers the best mobile experience but would not be deliverable within the project window.
+
+
+# 5.10 Feasibility Analysis
+
+## 5.10.1 Operational feasibility
+*Will the system be used, and does it solve the problem?*
+- **Fit with current work:** ClubLink replaces Google Forms, Instagram DMs, Excel lists and paper sign-in sheets with one place, without changing who does what (students apply and register, presidents approve, officers take attendance, Student Affairs oversees).
+- **Ease of use:** students already use web apps daily; reserving a seat takes three clicks; QR codes are familiar from e-tickets. The UI follows the high-fidelity prototypes created by the UX team.
+- **Resistance to change:** low — officers lose paperwork rather than gain it. Risk: officers who prefer Instagram announcements; mitigation: a short onboarding session per club and keeping social media for promotion with links to ClubLink.
+- **PIECES assessment**
+
+| PIECES | Current problem | ClubLink improvement |
+| --- | --- | --- |
+| Performance | Queues at the door with paper sign-in | QR check-in in seconds |
+| Information | Attendance numbers unreliable, no single calendar | Live seat counts, automatic attendance reports |
+| Economics | Officer and staff hours wasted on re-typing | Time savings quantified in Section 5.11 |
+| Control | Anyone can edit a shared sheet; no consent records | Role-based access, consent timestamps |
+| Efficiency | Same data typed several times | Data entered once by its owner |
+| Service | Applicants never hear back | Notifications on every decision |
+
+**Conclusion:** operationally feasible ✅
+
+## 5.10.2 Technical feasibility
+*Can it be built and run with available technology and skills?*
+- All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
+- The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
+- No special hardware: QR scanning works with any smartphone camera; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
+- **Proof:** a complete working version was built and tested within the project (31 backend tests, 44 API requests, end-to-end browser tests — Section 5.12).
+- Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
+
+**Conclusion:** technically feasible ✅
+
+## 5.10.3 Legal feasibility
+*Does the system comply with laws and regulations?*
+- **KVKK (Law No. 6698):** explicit consent with timestamp, obligation to inform via the privacy notice, data minimisation, security measures, right to erasure (account anonymisation), no cross-border data transfer when hosted at the university. The university, as data controller, must list the processing activity in its data inventory and VERBİS registration.
+- **Law No. 5651 (internet publications)**: if hosted publicly, access logs must be kept by the hosting provider — handled by the university IT infrastructure.
+- **Licensing:** all libraries use permissive open-source licences (MIT, BSD, Apache-2.0, PSF); no licence fees or copyleft obligations for the backend. Images in the design package are used for demonstration only and must be replaced with university-owned images before production.
+- **University regulations:** student club activities fall under the university's student clubs directive; ClubLink supports, not replaces, the official approval of clubs by Student Affairs.
+
+**Conclusion:** legally feasible ✅, provided the privacy notice text is approved by the university's legal / data protection office before go-live.
+
+## 5.10.4 Schedule feasibility
+*Can it be delivered on time?*
+- Project window: 16 November – 6 December 2026 (21 days).
+- PERT expected duration: **17.83 days**, σ = 1.10 days → probability of finishing within 21 days ≈ **99.8 %** (Section 5.5.5).
+- Critical path: initiation → fact-finding → requirements → analysis models → software design → backend → integration → testing → report → presentation. Non-critical tasks (literature review, value analysis, UX design) have slack and run in parallel.
+- Scope was controlled with MoSCoW priorities; *could-have* features (e-mail notifications, waiting lists, payments) were moved out of scope.
+
+**Conclusion:** schedule feasible ✅ — the working application was delivered before the deadline.
+
+## 5.10.5 Economic feasibility
+*Do the benefits outweigh the costs?* Detailed in Section 5.11.
+
+| Indicator | Value |
+| --- | --- |
+| Initial investment | 122,000 TRY |
+| Annual operating cost | 45,000 TRY |
+| Annual benefit at full adoption | 261,500 TRY |
+| NPV (5 years, 12 %) | 544,195 TRY |
+| ROI (5 years) | 239.1 % |
+| Payback period | 1.05 years |
+
+**Conclusion:** economically feasible ✅ — NPV stays positive even if benefits are 50 % lower (129,990 TRY) or the discount rate is 25 % (359,813 TRY).
+
+
+# 5.11 Value and Benefit Analysis
+
+All amounts are in **Turkish lira (TRY) at constant 2026 prices**. The horizon is **5 years** of operation after a one-time development (year 0). Every assumption is listed so that the numbers can be checked and changed.
+
+## 5.11.1 Assumptions
+
+| # | Assumption | Value | Basis |
+| --- | --- | --- | --- |
+| 1 | Development effort | 7 students × 40 h = **280 h** | Planned team effort over the project window |
+| 2 | Hourly cost of a junior developer | **400 TRY/h** | Typical junior / intern rate in Istanbul, 2026 (assumption) |
+| 3 | Number of active clubs | 40 | Assumed size of the university's club ecosystem |
+| 4 | Events per year | 400 | ≈ 10 events per club per year |
+| 5 | Active weeks per academic year | 28 | Two semesters, excluding exams and holidays |
+| 6 | Club officer time saved | 1 h per club per week | Forms, lists, re-typing attendance; to be validated with interviews |
+| 7 | Value of a student officer's hour | 100 TRY | Student-assistant hourly rate |
+| 8 | Student Affairs time saved | 240 h per year at 300 TRY/h | Approval checks and attendance reporting |
+| 9 | Printing saved | 100 TRY per event | Sign-in sheets, application forms, posters replaced by links |
+| 10 | No-show waste reduced | 50 catered events × 5 seats × 150 TRY | Cancellation frees seats; reliable counts for catering/rooms |
+| 11 | Adoption ramp-up | Year 1: 60 %, Year 2: 90 %, Years 3–5: 100 % | Gradual onboarding of clubs |
+| 12 | Discount rate | **12 %** (real) | Opportunity cost of university funds; sensitivity with 25 % |
+
+## 5.11.2 Development and operating costs
+**One-time costs (year 0)**
+
+| Item | TRY |
+| --- | --- |
+| Development: 280 h × 400 TRY/h | 112,000 |
+| Deployment, server setup and onboarding training | 10,000 |
+| **Total initial investment** | **122,000** |
+
+**Annual operating costs (years 1–5)**
+
+| Item | TRY / year |
+| --- | --- |
+| Cloud hosting (app server + managed PostgreSQL), 12 x 1,500 TRY | 18,000 |
+| Maintenance and support, 60 h x 400 TRY | 24,000 |
+| Domain, SSL, backups | 3,000 |
+| **Total annual operating cost** | **45,000** |
+
+## 5.11.3 Tangible and intangible benefits
+**Tangible benefits (at 100 % adoption)**
+
+| Benefit | TRY / year |
+| --- | --- |
+| Student Affairs staff time saved (event approval, attendance reporting): 240 h x 300 TRY | 72,000 |
+| Club officers' time saved (forms, lists, manual attendance): 40 clubs x 28 weeks x 1 h x 100 TRY | 112,000 |
+| Printing and paper forms avoided: 400 events x 100 TRY | 40,000 |
+| Reduced no-show waste (catering/room): 50 events x 5 seats x 150 TRY | 37,500 |
+| **Total annual tangible benefit** | **261,500** |
+
+**Intangible benefits**
+- Higher participation and **sense of belonging** for students — linked in the literature to wellbeing, retention and graduate attributes (Buckley & Lee, 2021; Winstone et al., 2022; Foley et al., 2023).
+- **Reliable data** for Student Affairs: real attendance and no-show rates support decisions on budgets and rooms.
+- **KVKK compliance** and lower legal and reputational risk from scattered personal data.
+- **Fairness and transparency**: first-come-first-served seats, every applicant receives a decision.
+- Better **experience for club officers**, who can focus on leadership instead of paperwork.
+- A **reusable API** for a future mobile app or integration with the university portal.
+
+## 5.11.4 Cost–benefit table
+Benefits in year n = 261,500 × ramp-up(n). Net cash flow = benefits − costs. Discount factor = 1 / (1 + 0.12)ⁿ. Present value = net cash flow × discount factor.
+
+| Year | Benefits (TRY) | Costs (TRY) | Net cash flow (TRY) | Discount factor 1/(1.12)ⁿ | Present value (TRY) | Cumulative net (TRY) | Cumulative PV (TRY) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 122,000 | -122,000 | 1.0000 | -122,000 | -122,000 | -122,000 |
+| 1 | 156,900 | 45,000 | 111,900 | 0.8929 | 99,911 | -10,100 | -22,089 |
+| 2 | 235,350 | 45,000 | 190,350 | 0.7972 | 151,746 | 180,250 | 129,657 |
+| 3 | 261,500 | 45,000 | 216,500 | 0.7118 | 154,100 | 396,750 | 283,757 |
+| 4 | 261,500 | 45,000 | 216,500 | 0.6355 | 137,590 | 613,250 | 421,347 |
+| 5 | 261,500 | 45,000 | 216,500 | 0.5674 | 122,848 | 829,750 | 544,195 |
+| **Total** | **1,176,750** | **347,000** | **829,750** | | **NPV = 544,195** | | |
+
+## 5.11.5 NPV, ROI and payback — step by step
+**Net Present Value**
+
+NPV = −C₀ + Σ (Bₙ − Cₙ) / (1 + r)ⁿ, n = 1…5
+
+| n | Bₙ − Cₙ | ÷ (1.12)ⁿ | = PV |
+| --- | --- | --- | --- |
+| 1 | 156,900 − 45,000 = 111,900 | ÷ 1.1200 | 99,911 |
+| 2 | 235,350 − 45,000 = 190,350 | ÷ 1.2544 | 151,746 |
+| 3 | 261,500 − 45,000 = 216,500 | ÷ 1.4049 | 154,100 |
+| 4 | 261,500 − 45,000 = 216,500 | ÷ 1.5735 | 137,590 |
+| 5 | 261,500 − 45,000 = 216,500 | ÷ 1.7623 | 122,848 |
+
+NPV = −122,000 + 99,911 + 151,746 + 154,100 + 137,590 + 122,848 = **544,195 TRY** > 0 ✅
+
+**Return on Investment (5 years, undiscounted)**
+
+ROI = (total benefits − total costs) / total costs × 100
+= (1,176,750 − 347,000) / 347,000 × 100 = **239.1 %**
+
+(Total costs = initial investment 122,000 + 5 × 45,000 operating = 347,000.)
+
+**Payback period (undiscounted)**
+
+Cumulative net cash flow: year 0 = −122,000; year 1 = −122,000 + 111,900 = -10,100; year 2 = -10,100 + 190,350 = 180,250.
+The cumulative value turns positive during year 2:
+payback = 1 + 10,100 / 190,350 = **1.05 years** (≈ 12.6 months).
+
+**Discounted payback period**
+
+Cumulative PV: year 1 = -22,089; year 2 = 129,657.
+discounted payback = 1 + 22,089 / 151,746 = **1.15 years**.
+
+## 5.11.6 Sensitivity analysis
+
+| Scenario | NPV (5 years) | Decision |
+| --- | --- | --- |
+| Base case (r = 12 %) | 544,195 TRY | Invest ✅ |
+| Higher discount rate (r = 25 %) | 359,813 TRY | Invest ✅ |
+| Benefits 50 % lower (r = 12 %) | 129,990 TRY | Invest ✅ |
+| Development at COCOMO effort (9.89 person-months × 160 h × 400 TRY ≈ 632,960 TRY) | ≈ 23,235 TRY | Invest ✅ (marginal) |
+
+The project remains worthwhile under all scenarios.
+
+## 5.11.7 What value the system creates, and for whom
+
+| Stakeholder | Value created |
+| --- | --- |
+| 🧑‍🎓 Students | One place to discover clubs and events; guaranteed seat with a QR ticket; transparent application status; control over their personal data |
+| 🧑‍💼 Club officers | ≈ 1 hour per week saved; fast entry with QR; accurate attendance lists; no paperwork |
+| 🏛️ Student Affairs | Reliable participation data; less manual reporting (≈ 240 h/year); oversight of clubs and managers |
+| 🖥️ University IT / legal | Self-hosted, KVKK-compliant system with documented API and no licence fees |
+| 🏫 University as a whole | Stronger campus community and student belonging, which supports retention and the student experience |
+
+
+# 5.12 Implementation and Testing
+
+## 5.12.1 Screenshots of the working application
+> Screenshots were taken from the running application (React frontend connected to the FastAPI backend with the demo data from `seed.py`). In the test environment external images could not be loaded, so cards show the image placeholder; on a normal internet connection the cover photos appear. *[TEAM: optionally replace with screenshots from your own machine and add a screenshot of the Swagger API documentation at http://127.0.0.1:8000/docs.]*
+
+| | |
+| --- | --- |
+| ![Registration with KVKK consent](images/01_register_kvkk.png) **Fig. 1** Registration with mandatory KVKK consent | ![Login](images/02_login.png) **Fig. 2** Login with demo accounts |
+| ![Student dashboard](images/03_student_dashboard.png) **Fig. 3** Student dashboard | ![Explore clubs](images/04_explore_clubs.png) **Fig. 4** Club catalogue with search and categories |
+| ![Events](images/05_events.png) **Fig. 5** Event list with date and category filters | ![Event details](images/06_event_details.png) **Fig. 6** Event details with live seat count |
+| ![Ticket confirmation with QR](images/07_ticket_confirmation_qr.png) **Fig. 7** Ticket confirmation with registration number and QR code | ![My applications](images/08_my_applications.png) **Fig. 8** Student's membership applications |
+| ![My registrations](images/09_my_registrations.png) **Fig. 9** Student's registrations with cancel option | ![Manager dashboard](images/10_manager_dashboard.png) **Fig. 10** Club manager dashboard |
+| ![Review applications](images/11_review_applications.png) **Fig. 11** Reviewing membership applications | ![Create event](images/12_create_event.png) **Fig. 12** Creating an event |
+| ![Attendance](images/13_attendance.png) **Fig. 13** Recording attendance | ![Admin dashboard](images/14_admin_dashboard.png) **Fig. 14** System administrator dashboard |
+| ![Admin role assignment](images/15_admin_roles.png) **Fig. 15** Assigning a club manager | |
+
+## 5.12.2 Test strategy
+
+| Level | Tool | Scope | Result |
+| --- | --- | --- | --- |
+| Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
+| API / integration tests | pytest + FastAPI TestClient, fresh database per test | All endpoints and business rules (27 tests, TC01–TC27) | 27 / 27 passed |
+| Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 44 / 44 passed, 0 failed assertions |
+| Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation | 9 / 9 passed |
+| End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | 8 / 8 passed |
+| Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
+
+## 5.12.3 Test cases and results
+
+| ID | Requirement | Test case | Steps / input | Expected result | Actual result | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| TC01 | FR-01, FR-02 | Register, log in, read profile | Register valid student → login → GET /auth/me | 201, token returned, profile e-mail matches | As expected | ✅ Pass |
+| TC02 | FR-01, NFR-04 | KVKK consent required | Register with `kvkk_consent=false` | 400 "You must accept the KVKK privacy notice" | As expected | ✅ Pass |
+| TC03 | FR-02 | Wrong password | Login with wrong password | 401 | As expected | ✅ Pass |
+| TC04 | NFR-02 | Protected endpoint without token | GET /auth/me without header | 401 | As expected | ✅ Pass |
+| TC05 | FR-05, FR-06, FR-19 | Membership approval flow | Student applies → president lists PENDING → approves | Status APPROVED; student gets "approved" notification | As expected | ✅ Pass |
+| TC06 | NFR-03 | Student cannot approve | Student calls decision endpoint | 403 | As expected | ✅ Pass |
+| TC07 | FR-05 | Duplicate application | Apply twice to the same club | 409 | As expected | ✅ Pass |
+| TC08 | FR-07 | Re-apply after rejection | Reject → apply again | 201, status PENDING | As expected | ✅ Pass |
+| TC09 | NFR-03 | Student cannot create event | POST /clubs/{id}/events as student | 403 | As expected | ✅ Pass |
+| TC10 | FR-09 | Invalid event times | End before start | 422 | As expected | ✅ Pass |
+| TC11 | FR-11 | Drafts are hidden | Create draft → GET /events | Draft not listed, published event listed | As expected | ✅ Pass |
+| TC12 | FR-12 (R6) | Reserve ticket | Reserve published event | 201 RESERVED; seats left 2 → 1 | As expected | ✅ Pass |
+| TC13 | FR-12 (R4) | Duplicate ticket | Reserve twice | 409 ALREADY_HAS_TICKET | As expected | ✅ Pass |
+| TC14 | FR-12 (R5), NFR-05 | Capacity full | Capacity 2, two other students reserve, third tries | 409 SOLD_OUT | As expected | ✅ Pass |
+| TC15 | FR-12 (R3) | Members-only event | Non-member reserves → approve membership → reserve | First 409 MEMBERS_ONLY, then 201 | As expected | ✅ Pass |
+| TC16 | FR-12 (R1) | Unpublished event | Reserve a DRAFT event | 409 EVENT_NOT_PUBLISHED | As expected | ✅ Pass |
+| TC17 | FR-14 | Cancel frees seat | Reserve → cancel → reserve again | Seat count restored; new ticket 201 | As expected | ✅ Pass |
+| TC18 | FR-13 | Ticket QR code | GET /tickets/{id}/qr | 200, PNG image | As expected | ✅ Pass |
+| TC19 | FR-15 | Check-in too early | Check in 1 day before event | 409 "Outside the check-in time window" | As expected | ✅ Pass |
+| TC20 | FR-15, FR-17, FR-18 | Check-in and report | Two tickets → check in one → scan again → complete → report | 200, second scan 409, report: 1 present, 1 no-show, rate 0.5 | As expected | ✅ Pass |
+| TC21 | FR-15 | Fake QR | Check in with unknown token | 404 | As expected | ✅ Pass |
+| TC22 | NFR-03 | Student cannot check in | Student posts a token to check-in | 403 | As expected | ✅ Pass |
+| TC23 | FR-10, FR-19 | Cancel event | Reserve → officer cancels event | Ticket CANCELLED; "cancelled" notification | As expected | ✅ Pass |
+| TC24 | FR-21 | KVKK anonymisation | DELETE /me → login again | 204; login 401 | As expected | ✅ Pass |
+| TC25 | FR-03 | Managed clubs and profile | GET /auth/me as president; PATCH profile | managed_clubs contains PRESIDENT; department updated | As expected | ✅ Pass |
+| TC26 | FR-20 | Admin users and manager assignment | Student calls /users; admin lists users, creates club, assigns manager | 403 for student; manager_id set; user manages club | As expected | ✅ Pass |
+| TC27 | FR-16 | Manual attendance | Mark PRESENT → try ABSENT → student tries | 200 checked_in = 1; correction 409; student 403 | As expected | ✅ Pass |
+| SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
+| E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | As expected | ✅ Pass |
+
+## 5.12.4 Source code repository and running instructions
+**Repository:** <https://github.com/busracode/ClubLink>
+
+```
+ClubLink/
+├── backend/            FastAPI REST API, database models, business rules, tests, Postman collection
+├── frontend/           React (Vite) web application
+├── design-reference/   UX/UI design package
+└── report/             this report
+```
+
+**Requirements:** Python 3.11+ and Node.js 20.11+.
+
+**1 — Start the backend** (http://127.0.0.1:8000, API docs at `/docs`)
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python seed.py                 # creates the database with demo data
+python run.py
+```
+
+**2 — Start the frontend** (http://127.0.0.1:5173), in a second terminal
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**3 — Demo accounts** (password `Campus123!`): student `alex.morgan@campus.edu`, club manager `emma.carter@campus.edu`, administrator `admin@campus.edu`.
+
+**4 — Run the tests**
+```bash
+cd backend && pytest -v        # 31 tests
+cd frontend && npm test        # 9 tests
+```
+Optional: import `backend/ClubHub.postman_collection.json` into Postman and run the 44 requests in order.
+
+**Production option:** `docker compose up --build` in `backend/` starts the API with PostgreSQL.
+
+
+# 5.13 Team Roles and Contribution Matrix
+
+> ⚠️ **TEAM TODO:** Fill in every member's name, student ID, section and contributions. The matrix must match the group registration file, and **all members must sign or approve it**. Every member must be able to explain their own part during the presentation.
+
+| Student name | Student ID | Course section | Role(s) | Report sections written | Diagrams produced | Code / modules developed | Other contributions |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Aleyna Öner | *[ID]* | *[Section 1/2]* | Backend Developer | *[e.g. 5.7, 5.8, 5.12]* | *[e.g. class, sequence, state machine, component, deployment, ER diagrams]* | `backend/` — data model, REST API, business rules (state machine, ticket policy, notifier, permissions), security and KVKK features, automated tests, Postman collection; frontend–backend integration | *[e.g. database design, API documentation]* |
+| Büşra Ceylan | *[ID]* | *[Section 1/2]* | Frontend Developer / UX-UI Designer | *[…]* | *[e.g. screen designs, user flows]* | `frontend/` — React pages, components, routing, styling; `design-reference/` | *[…]* |
+| *[Name]* | *[ID]* | *[Section]* | Project Manager | *[e.g. 5.1, 5.5]* | *[e.g. WBS, PERT, Gantt]* | – | *[e.g. coordination, schedule]* |
+| *[Name]* | *[ID]* | *[Section]* | Business Analyst | *[e.g. 5.2, 5.4, 5.6]* | *[e.g. fishbone, use case, activity, DFDs, decision tables]* | – | *[e.g. survey, interviews]* |
+| *[Name]* | *[ID]* | *[Section]* | System Architect | *[e.g. 5.8, 5.9]* | *[e.g. architecture, component, deployment]* | *[…]* | *[…]* |
+| *[Name]* | *[ID]* | *[Section]* | QA / Test Engineer | *[e.g. 5.12]* | – | *[e.g. test cases, end-to-end tests]* | *[e.g. usability test]* |
+| *[Name]* | *[ID]* | *[Section]* | Value / Finance Analyst | *[e.g. 5.10, 5.11]* | – | – | *[e.g. FPA, COCOMO, NPV/ROI]* |
+| *[Name]* | *[ID]* | *[Section]* | *[Role]* | *[…]* | *[…]* | *[…]* | *[e.g. literature review 5.3, references 5.15, video]* |
+
+**Approval** — *Each member signs or writes "Approved" with the date.*
+
+| Student name | Signature / approval | Date |
+| --- | --- | --- |
+| Aleyna Öner | | |
+| Büşra Ceylan | | |
+| *[Name]* | | |
+| *[Name]* | | |
+| *[Name]* | | |
+| *[Name]* | | |
+
+
+# 5.14 AI Usage Statement
+
+The table lists every report section (5.1–5.13) and every part of the software. For each part it states whether AI tools were used, which tool, for what purpose, and which group member reviewed and verified the output. Parts where AI was not used are marked "No".
+
+| Report section / part | AI used? (Yes/No) | Tool(s) | Purpose of use | Reviewed by (student) |
+| --- | --- | --- | --- | --- |
+| 5.1 Executive Summary | | | | |
+| 5.2 Problem Definition, Scope and Stakeholders | | | | |
+| 5.3 Academic Literature Review | | | | |
+| 5.4 Fact-Finding and Requirements Analysis | | | | |
+| 5.5 Software Process Model and Project Management | | | | |
+| 5.6 Analysis Models | | | | |
+| 5.7 Software Design | | | | |
+| 5.8 Technical Architecture | | | | |
+| 5.9 Alternative Approaches | | | | |
+| 5.10 Feasibility Analysis | | | | |
+| 5.11 Value and Benefit Analysis | | | | |
+| 5.12 Implementation and Testing | | | | |
+| 5.13 Team Roles and Contribution Matrix | | | | |
+| Software – source code | | | | |
+| Software – UI design | | | | |
+| Software – tests | | | | |
+| Presentation and video | | | | |
+
+
+# 5.15 References
+
+Citation style: **APA 7th edition**. Items 1–9 are peer-reviewed journal articles used in the literature review (Section 5.3). All links were checked on 6 December 2026.
+
+## Peer-reviewed sources
+1. Abu Sneineh, A., & Salah, W. A. (2025). Smart attendance system for university students based on QR code. *Journal of Electrical and Electronics Engineering, 18*(1), 5–10. https://doaj.org/article/ec02c8f32454498283a8fc54d5efe74f
+2. Albrecht, A. J., & Gaffney, J. E., Jr. (1983). Software function, source lines of code, and development effort prediction: A software science validation. *IEEE Transactions on Software Engineering, SE-9*(6), 639–648. https://doi.org/10.1109/TSE.1983.235271
+3. Buckley, P., & Lee, P. (2021). The impact of extra-curricular activity on the student experience. *Active Learning in Higher Education, 22*(1), 37–48. https://doi.org/10.1177/1469787418808988
+4. Dunstone, K. (2021). Newcomer to expert practitioner: Identifying emerging communities of practice in extra-curricular student engagement activities in art and design. *Student Engagement in Higher Education Journal, 3*(2), 17–25. https://e-space.mmu.ac.uk/629864/
+5. Foley, C., Darcy, S., Hergesell, A., Almond, B., McDonald, M., Nguyen, L. T., & Morgan-Brett, E. (2023). Extracurricular activities, graduate attributes and serious leisure: Competitive sport versus social-cultural clubs in campus life. *Leisure Studies, 42*(6), 971–988. https://doi.org/10.1080/02614367.2023.2168030
+6. Li, S., Hu, Y., Wang, L., & Xia, E. (2023). Involvement, leadership and social practice to the development of postgraduate attributes: Evidence from extracurricular education with Chinese characteristics. *Frontiers in Psychology, 14*, 1161308. https://doi.org/10.3389/fpsyg.2023.1161308
+7. Masalha, F., & Hirzallah, N. (2014). A students attendance system using QR code. *International Journal of Advanced Computer Science and Applications, 5*(3). https://doi.org/10.14569/IJACSA.2014.050310
+8. Shah, D. (2020). Quick Response (QR) code based attendance marking system. *International Journal of Computer Applications, 177*(33). https://doi.org/10.5120/ijca2020919816
+9. Winstone, N., Balloo, K., Gravett, K., Jacobs, D., & Keen, H. (2022). Who stands to benefit? Wellbeing, belonging and challenges to equity in engagement in extra-curricular activities at university. *Active Learning in Higher Education, 23*(2), 81–96. https://doi.org/10.1177/1469787420908209
+
+## Other sources (books, laws, products)
+10. Boehm, B. W. (1981). *Software engineering economics*. Prentice Hall.
+11. Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994). *Design patterns: Elements of reusable object-oriented software*. Addison-Wesley.
+12. Kişisel Verilerin Korunması Kanunu [Law on the Protection of Personal Data], Law No. 6698. (2016). *Resmî Gazete*, 29677. https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6698&MevzuatTur=1&MevzuatTertip=5
+13. Ready Education. (2026). *CampusGroups vs. Anthology Engage* [Product comparison]. https://resources.readyeducation.com/campusgroups-vs-engage-comparison
+14. Times Higher Education. (2024, September 10). *Mapúa University levels up student life with Anthology Engage* [Sponsored case study]. https://www.timeshighereducation.com/research/mapua-university/mapua-university-levels-student-life-anthology-engage
+15. FastAPI. (2026). *FastAPI documentation*. https://fastapi.tiangolo.com/
+16. React. (2026). *React documentation*. https://react.dev/

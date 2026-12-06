@@ -15,6 +15,7 @@
 | ![Admin role assignment](images/15_admin_roles.png) **Fig. 15** Assigning a club manager | |
 
 ## 5.12.2 Test strategy
+
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
@@ -25,6 +26,7 @@
 | Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
 
 ## 5.12.3 Test cases and results
+
 | ID | Requirement | Test case | Steps / input | Expected result | Actual result | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | TC01 | FR-01, FR-02 | Register, log in, read profile | Register valid student → login → GET /auth/me | 201, token returned, profile e-mail matches | As expected | ✅ Pass |

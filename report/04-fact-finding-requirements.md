@@ -68,6 +68,7 @@ flowchart LR
 ```
 
 ## 5.4.3 Functional requirements
+
 | ID | Requirement | Priority (MoSCoW) | Implemented |
 | --- | --- | --- | --- |
 | FR-01 | A visitor can register with name, e-mail, password (≥ 8 chars), department, year and **mandatory KVKK consent**. | Must | ✅ |
@@ -93,6 +94,7 @@ flowchart LR
 | FR-21 | A user can anonymise their account (KVKK right to erasure). | Should | ✅ |
 
 ## 5.4.4 Non-functional requirements
+
 | ID | Category | Requirement | How it is met |
 | --- | --- | --- | --- |
 | NFR-01 | Security | Passwords are never stored in plain text. | bcrypt hashing with salt |

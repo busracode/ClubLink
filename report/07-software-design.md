@@ -374,6 +374,7 @@ flowchart LR
 During development the same artifacts run on one laptop: Vite dev server (:5173), Uvicorn (:8000) and an SQLite file.
 
 ## 5.7.6 Design patterns used
+
 | # | Pattern | Where | Why we used it |
 | --- | --- | --- | --- |
 | 1 | **State** (table-driven state machine) | `services/state_machine.py` — `MEMBERSHIP_TRANSITIONS`, `EVENT_TRANSITIONS`, `TICKET_TRANSITIONS` | Memberships, events and tickets have lifecycles with strict rules (e.g. a checked-in ticket cannot be cancelled, a cancelled event cannot be re-published). Putting all allowed transitions in one place prevents illegal states, avoids scattered `if` statements across routers and maps one-to-one to the UML state machine diagrams. |

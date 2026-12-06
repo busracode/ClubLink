@@ -30,6 +30,7 @@ flowchart TB
 **Request flow example:** the student presses *Register for Event* → `api.js` sends `POST /events/7/tickets` with the JWT → the router validates the token and loads the event with a row lock → the ticket policy checks the decision-table rules → the state machine and ORM create the ticket → the notifier stores a notification → JSON is returned → the store refreshes the data and the page shows the QR code.
 
 ## 5.8.2 Technology stack and reasons
+
 | Layer | Technology | Reason for the choice |
 | --- | --- | --- |
 | Frontend framework | **React 19** | Component model fits the many repeated cards, tables and forms; largest ecosystem; team members already knew it. |
@@ -179,6 +180,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 ## 5.8.5 Security and data privacy (KVKK)
 ### Security controls
+
 | Threat | Control |
 | --- | --- |
 | Password theft from the database | bcrypt hashing with per-password salt; plain passwords never stored or logged |
@@ -191,6 +193,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 | Cross-origin abuse | CORS restricted to configured frontend origins in production |
 
 ### KVKK (Law No. 6698 on the Protection of Personal Data) compliance
+
 | KVKK principle / obligation | How ClubLink addresses it |
 | --- | --- |
 | Lawfulness and **explicit consent** (Art. 5) | Registration requires ticking the privacy-notice checkbox; the timestamp is stored in `kvkk_consent_at` |
