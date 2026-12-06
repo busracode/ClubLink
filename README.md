@@ -1,7 +1,5 @@
 # 🎓 ClubLink — Event and Student Club Management Platform
 
-📘 SWE307 Software Systems Analysis and Design — Term Project (Fall 2026)
-
 ClubLink (Campus Hub) is a web platform where university students discover clubs, apply for membership and register for events, club managers approve members, create events and take attendance, and system administrators manage clubs and club managers.
 
 ## ✨ Main features
@@ -29,6 +27,23 @@ ClubLink/
 - 🐍 **Backend:** Python, FastAPI, SQLAlchemy 2, Pydantic, JWT, bcrypt
 - 🗄️ **Database:** SQLite for local development, PostgreSQL supported (Docker Compose)
 - ✅ **Testing:** pytest (backend), Node test runner (frontend), Postman collection (API)
+
+## 🏗️ Architecture
+
+```
+  🌐 Browser
+     │
+     ▼
+  ⚛️ React frontend  (frontend/, Vite dev server :5173)
+     │   REST API calls (JSON) + JWT token
+     ▼
+  🐍 FastAPI backend (backend/, :8000)
+     │   routers → services (business rules) → SQLAlchemy ORM
+     ▼
+  🗄️ Database (SQLite / PostgreSQL)
+```
+
+The frontend never stores data itself: every page loads its data from the backend, and every action (apply, register, approve, take attendance…) is a request to the API. The backend checks permissions and business rules (capacity, duplicates, state transitions) before saving anything.
 
 ## 🚀 How to run
 

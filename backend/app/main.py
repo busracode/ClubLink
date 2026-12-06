@@ -17,7 +17,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
-    description="Event and student club management platform — SWE307 term project backend.",
+    description="ClubLink — REST API for event and student club management.",
     lifespan=lifespan,
 )
 

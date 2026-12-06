@@ -1,12 +1,12 @@
-# ClubHub — Event and Student Club Management Platform (Backend)
+# 🐍 ClubLink Backend — Event and Student Club Management Platform
 
-Backend for the SWE307 term project. **FastAPI + SQLAlchemy 2 + PostgreSQL/SQLite + JWT**
+REST API for the ClubLink platform. **FastAPI + SQLAlchemy 2 + PostgreSQL/SQLite + JWT**
 
 Features: club creation, membership application and approval, event creation/publishing, capacity-controlled ticket reservation, QR-code tickets, QR check-in, attendance report (attendance rate, no-shows), in-app notifications, KVKK consent and data anonymisation.
 
-## Running the project
+## 🚀 Running the project
 
-### Option 1 — Local (SQLite, fastest)
+### 💻 Option 1 — Local (SQLite, fastest)
 ```bash
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
@@ -19,19 +19,19 @@ API documentation: **http://localhost:8000/docs** (Swagger). Click *Authorize* i
 
 In PyCharm you can simply open `run.py` and press the green ▶ Run button.
 
-### Option 2 — Docker (with PostgreSQL)
+### 🐳 Option 2 — Docker (with PostgreSQL)
 ```bash
 docker compose up --build
 docker compose exec api python seed.py
 ```
 
-### Tests
+### 🧪 Tests
 ```bash
 pytest -v
 ```
 There are 31 tests (27 API scenarios + 4 state machine unit tests).
 
-## Demo accounts
+## 👤 Demo accounts
 
 `seed.py` loads two demo sets. Frontend (Campus Hub) accounts use the password `Campus123!`: `alex.morgan@campus.edu` (student), `emma.carter@campus.edu` (Software and Technology Club manager), `admin@campus.edu` (system admin), `sam.wilson@campus.edu` (student).
 
@@ -46,7 +46,7 @@ Backend/Postman accounts use the password `Demo1234`:
 
 Check-in demo: event "Members Meeting" (id=2), `qr_token = DEMO-QR-ZEYNEP`.
 
-## Project structure
+## 📁 Project structure
 ```
 app/
   main.py               FastAPI app, router registration, CORS
@@ -70,7 +70,7 @@ seed.py                 demo data
 run.py                  starts the server (for PyCharm)
 ```
 
-## Architecture (layered)
+## 🏗️ Architecture (layered)
 ```
 [Frontend]  --HTTP/JSON + JWT-->  [Router layer (FastAPI)]
                                         |
@@ -81,7 +81,7 @@ run.py                  starts the server (for PyCharm)
                                   [PostgreSQL / SQLite]
 ```
 
-## API endpoints
+## 🔌 API endpoints
 | Method | Path | Access | Description |
 |---|---|---|---|
 | POST | /auth/register | public | Register (KVKK consent required) |
@@ -119,21 +119,21 @@ run.py                  starts the server (for PyCharm)
 | POST | /me/notifications/read-all | logged in | Mark all as read |
 | DELETE | /me | logged in | KVKK: anonymise my account |
 
-## State machines (for the UML State Machine diagrams)
+## 🔄 State machines (for the UML State Machine diagrams)
 - **Membership:** PENDING → APPROVED / REJECTED / LEFT · APPROVED → LEFT · REJECTED → PENDING · LEFT → PENDING
 - **Event:** DRAFT → PUBLISHED / CANCELLED · PUBLISHED → CANCELLED / COMPLETED
 - **Ticket:** RESERVED → CHECKED_IN / CANCELLED / NO_SHOW
 
-## Ticket reservation decision table (report 5.6)
+## 🎟️ Ticket reservation decision table (report 5.6)
 At the top of `app/services/ticket_policy.py`. 5 conditions (2⁵ = 32 rules) are reduced to 6 rules using "don't care" entries.
 
-## Design patterns (report 5.7)
+## 🧩 Design patterns (report 5.7)
 1. **State:** `services/state_machine.py`. All transitions live in one table; invalid transitions are blocked.
 2. **Strategy / Chain of Rules:** `services/ticket_policy.py`. Each ticket rule is its own class; adding a rule does not change existing code (Open/Closed).
 3. **Observer:** `services/notifier.py`. Services publish events and listeners create notifications.
 4. **Repository / Dependency Injection:** FastAPI `Depends(get_db)` and `Depends(get_current_user)`.
 
-## Security and KVKK (report 5.8)
+## 🔒 Security and KVKK (report 5.8)
 - Passwords are hashed with **bcrypt**; plain-text passwords are never stored.
 - Authentication uses **JWT** (24-hour lifetime by default).
 - Two levels of authorization: system role (STUDENT / SYSTEM_ADMIN) and club role (MEMBER / OFFICER / PRESIDENT).
@@ -142,5 +142,5 @@ At the top of `app/services/ticket_policy.py`. 5 conditions (2⁵ = 32 rules) ar
 - `DELETE /me` anonymises personal data (KVKK Art. 7) while keeping attendance statistics intact.
 - On PostgreSQL, concurrent ticket reservations use a row lock (`SELECT ... FOR UPDATE`) so capacity is never exceeded.
 
-## Deployment (for a live demo)
+## ☁️ Deployment (for a live demo)
 **Render.com:** New → Web Service → GitHub repository → Docker. Add the environment variables `DATABASE_URL` (the Render PostgreSQL "Internal URL", with the prefix changed to `postgresql+psycopg://`), `JWT_SECRET` and `CORS_ORIGINS`. Then run `python seed.py` from the Shell.

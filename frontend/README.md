@@ -1,8 +1,8 @@
-# Campus Hub frontend
+# ⚛️ Campus Hub — Frontend (ClubLink)
 
 React JavaScript web application based on the supplied Stitch HTML exports. The original reference package is preserved in `../design-reference/`. All data comes from the ClubLink backend (`../backend`, FastAPI) through its REST API.
 
-## Run
+## 🚀 Run
 
 1. Start the backend first (see `../backend/README.md`): run `python seed.py` once, then `python run.py`. The API listens on http://127.0.0.1:8000.
 2. Start the frontend with Node.js 20.11 or newer:
@@ -24,7 +24,7 @@ npm test
 
 The build output is `dist/`. A production web server must serve `index.html` for application routes. Vite 6 was selected to support the installed Node 20.11 runtime; upgrading Vite may require upgrading Node.
 
-## Demo accounts
+## 👤 Demo accounts
 
 These accounts are created by `backend/seed.py` and use the password `Campus123!`.
 
@@ -36,26 +36,27 @@ These accounts are created by `backend/seed.py` and use the password `Campus123!
 
 Registration creates a real account in the backend (password of at least 8 characters, KVKK consent required). Passwords are hashed with bcrypt on the server. The browser keeps only the JWT access token in sessionStorage. Running `python seed.py` again resets the demo data.
 
-## Implementation
+## 🗂️ Implementation
 
 - `src/App.jsx`: routes and role-specific page access.
 - `src/components.jsx`: navigation, cards, fields, notices and layout.
 - `src/pages/`: authentication, student, manager and administrator screens.
-- `src/store.jsx`: demo state and operation boundary for eventual API integration.
+- `src/api.js`: fetch client for the backend REST API (adds the JWT, turns API errors into readable messages).
+- `src/store.jsx`: loads all data from the backend and exposes the actions the pages call (sign in, apply, register, review, attendance, admin).
 - `src/domain.js`: capacity, cancellation, ownership and form checks.
 - `src/data.js`: consistent seed records based on the supplied examples.
 - `src/styles.css`: supplied navy/royal-blue visual language and responsive layouts.
 - `src/assets.json`: image references from the supplied HTML; embedded images were extracted to `public/assets`.
 
-## Working flows
+## 🧭 Working flows
 
-Student: sign in, create a demo student profile, search/filter clubs and events, submit membership applications, view application decisions, register without club membership, receive a unique registration number, cancel before event start, and edit profile details.
+Student: sign in, create a demo student profile, search/filter clubs and events, submit membership applications, view application decisions, register without club membership, receive a unique registration number with a QR code for check-in, cancel before event start, and edit profile details.
 
 Club Manager: view the assigned club dashboard, review membership requests, create/edit the assigned club's events, upload a demo cover image, and save manual Present/Absent attendance for registered participants.
 
 System Administrator: create/edit clubs, inspect users, and assign a Club Manager to a club. Broad assignment of administrator privileges and club deletion were intentionally not implemented because the charter does not specify them.
 
-## Backend integration
+## 🔌 Backend integration
 
 `src/api.js` is a small fetch client that adds the JWT and turns API errors into readable messages. `src/store.jsx` keeps the same `data` shape and actions the pages already used, but loads and changes everything through the API:
 
@@ -72,7 +73,7 @@ System Administrator: create/edit clubs, inspect users, and assign a Club Manage
 
 A user is shown the Club Manager portal when they are an approved PRESIDENT or OFFICER of a club, and the System Administrator portal when their role is SYSTEM_ADMIN. Permission checks, capacity, duplicate registrations and state transitions are enforced by the backend; the checks in `src/domain.js` only give instant feedback in the UI.
 
-## Provisional rules to confirm with Business Analyst
+## 📝 Provisional rules to confirm with Business Analyst
 
 These are documented demo safeguards, not approved final requirements:
 
@@ -89,7 +90,7 @@ The reference design includes Forgot Password, Remember Me, broad role administr
 
 Remote images and Google Fonts retain the supplied references and require internet access. Image failures have an accessible fallback. Some original HTML screens show inconsistent counts and simultaneous state examples; the React application derives these from the same state instead.
 
-## UX package assessment
+## 🎨 UX package assessment
 
 The package contains 15 standalone HTML screens, one Markdown design system, and eight PDF flow/handoff documents. The HTML uses Tailwind CDN classes, external fonts and images, embedded base64 assets, sample data and some preview interactions. It is not a React application and does not provide a component library, API contract, real authentication or persistence. The precise process used to produce or edit the files cannot be established from the export alone.
 
