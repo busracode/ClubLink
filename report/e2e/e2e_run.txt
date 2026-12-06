@@ -1,0 +1,13 @@
+ClubLink - browser end-to-end tests (Playwright + Google Chrome, headless)
+Run: 07 December 2026 00:43, frontend http://127.0.0.1:5173, backend on a freshly seeded SQLite database
+
+E2E-1  PASS   3.1s  Register a new student with mandatory KVKK consent
+E2E-2  PASS   1.6s  Student reserves a seat and sees the QR ticket
+E2E-3  PASS   2.0s  Student applies for club membership
+E2E-4  PASS   2.0s  Student updates the profile
+E2E-5  PASS   2.6s  Club manager approves the membership application
+E2E-6  PASS   2.5s  Club manager creates and publishes an event
+E2E-7  PASS   4.0s  Club manager records and saves attendance
+E2E-8  PASS   5.2s  Admin creates a club and assigns a manager; the new manager sees the club
+
+Result: 8/8 scenarios passed

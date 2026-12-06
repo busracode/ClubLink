@@ -1453,7 +1453,7 @@ flowchart TB
 | Database | **PostgreSQL 16** (prod), **SQLite** (dev/test) | PostgreSQL: reliable, ACID, row-level locking for capacity control, free. SQLite: zero-setup for every team member. |
 | Authentication | **JWT (PyJWT)**, **bcrypt** | Stateless sessions that scale horizontally; industry-standard password hashing. |
 | QR codes | **qrcode + Pillow** (server), **BarcodeDetector API / jsQR** (browser) | qrcode generates PNG QR codes server-side from random tokens. For scanning, the check-in page uses the browser's built-in BarcodeDetector where available (Chrome, Edge, Android) and loads the small open-source jsQR library only on other browsers (Safari, Firefox), so no app or scanner hardware is needed. |
-| Testing | **pytest + httpx TestClient**, Node test runner; supplied Postman collection | Verified backend and frontend unit/API checks; Postman collection run with Newman (44/44 requests, 53/53 assertions). A reproducible browser E2E suite is not verified in this audit. |
+| Testing | **pytest + httpx TestClient**, Node test runner; supplied Postman collection | Verified backend and frontend unit/API checks; Newman run of the Postman collection (53/53 assertions) and browser E2E suite (8/8 scenarios) passed. |
 | Deployment | **Docker, docker-compose, Uvicorn, Nginx** | Same environment everywhere; one command to start API + database. |
 | Version control | **Git + GitHub** | Collaboration, history, repository link for submission. |
 
@@ -1695,7 +1695,7 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
 - No special hardware: QR scanning runs in the browser with the camera of any smartphone or laptop; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Verified technical evidence:** 33 backend tests, 14 frontend tests, a successful frontend build, live API smoke checks and a Newman run of the Postman collection (53/53 assertions). Full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
+- **Verified technical evidence:** 33 backend tests, 14 frontend tests, a successful frontend build and live API smoke checks. Newman (53/53) and browser E2E (8/8) passed; PostgreSQL concurrency/load behavior remains to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1863,15 +1863,15 @@ Screenshots from the running application on 6 December 2026 (React frontend + Fa
 
 ## 5.12.2 Test strategy
 
-Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend tests** (29 API tests TC01–TC28 + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. On 7 December 2026 the Postman collection was run with Newman against a freshly seeded SQLite database: all 44 requests and 53 assertions passed (output in `report/newman_run.txt`). Browser E2E runs have no retained evidence yet and are listed as pending.
+Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend tests** (29 API tests TC01–TC28 + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs also passed on 7 December 2026: 53 / 53 assertions and 8 / 8 scenarios.
 
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
 | API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 29 API tests (TC01–TC28 and TC16b); not exhaustive coverage | 29 / 29 passed |
-| Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 44 / 44 requests, 53 / 53 assertions passed (7 Dec 2026, Newman 6.2.3; `report/newman_run.txt`) |
+| Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 53 / 53 assertions passed (Newman, 7 Dec 2026; `report/newman_run.txt`) |
 | Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, check-in code resolution, dashboard lists | 14 / 14 passed |
-| End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | Pending reproducible execution evidence |
+| End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | 8 / 8 passed (7 Dec 2026; `report/e2e/`) |
 | Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
 
 ## 5.12.3 Test cases and results
@@ -1912,7 +1912,7 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend test
 | FE-11…12 | FR-15 | Check-in code resolution | Registration number REG-2026-… resolved to its ticket token; scanned token passed through; empty input rejected | Correct token or error | As expected | ✅ Pass |
 | FE-13…14 | FR-23 | Dashboard lists | Only the student's own future registrations, soonest first; clubs ranked by members with the student's membership state | Correct order and state | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
-| E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | Not independently verified in the current integrated application | Pending evidence |
+| E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | As expected (`report/e2e/e2e_run.txt`) | ✅ Pass |
 
 ## 5.12.4 Source code repository and running instructions
 **Repository:** <https://github.com/busracode/ClubLink>
@@ -1953,7 +1953,7 @@ Uploaded profile photos are written to `backend/uploads/avatars/` (ignored by Gi
 
 - Membership role changes and leaving a club, in-app notifications and account anonymisation have API support (Swagger `/docs`) without complete web screens.
 - Camera scanning needs HTTPS or `localhost` (browser camera permission rule); on other origins managers type the ticket code or registration number.
-- PostgreSQL concurrent reservation behavior, performance targets and full integrated browser flows require separate evidence.
+- PostgreSQL concurrent reservation behavior and performance targets require separate evidence.
 - Privacy controls are implementation features, not certification of legal compliance.
 - Profile photos are stored on the API server's local disk; a multi-server or container deployment needs a shared volume or object storage, and the folder must be included in backups.
 
