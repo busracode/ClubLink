@@ -7,11 +7,20 @@ import {
   CheckSquare,
   MapPin,
   CheckCircle2,
-  Code2,
+  IdCard,
+  Mail,
+  Camera,
 } from "lucide-react";
 import { useCampus } from "../store";
-import { categories } from "../data";
-import { registrationIssue, registeredFor, cancellationIssue } from "../domain";
+import { categories, roles } from "../data";
+import {
+  registrationIssue,
+  registeredFor,
+  cancellationIssue,
+  myUpcomingEvents,
+  popularClubs,
+  membershipState,
+} from "../domain";
 import {
   PageHeading,
   SectionTitle,
@@ -22,8 +31,74 @@ import {
   Field,
   Alert,
   Photo,
+  UserAvatar,
+  ClubIcon,
   dateLabel,
 } from "../components";
+function PopularClubCard({ club }) {
+  const { data, user } = useCampus();
+  const state = membershipState(data, user, club.id);
+  return (
+    <article className="card popular-club">
+      <div className="row between">
+        <ClubIcon club={club} />
+        <small>
+          {club.members} {club.members === 1 ? "member" : "members"}
+        </small>
+      </div>
+      <h3>{club.name}</h3>
+      <p>{club.description}</p>
+      {state === "member" ? (
+        <Link className="button secondary full" to={`/clubs/${club.id}`}>
+          View Club
+        </Link>
+      ) : state === "pending" ? (
+        <Link className="button secondary full" to="/applications">
+          Application Pending
+        </Link>
+      ) : (
+        <Link className="button secondary full" to={`/clubs/${club.id}`}>
+          Join Club
+        </Link>
+      )}
+    </article>
+  );
+}
+function UpcomingSchedule({ events }) {
+  return events.length ? (
+    <div className="card schedule">
+      {events.map((e) => {
+        const day = new Date(`${e.date}T12:00:00`);
+        return (
+          <Link className="schedule-row" key={e.id} to={`/events/${e.id}`}>
+            <span className="date-tile" aria-hidden="true">
+              <small>
+                {day.toLocaleDateString("en-US", { month: "short" }).toUpperCase()}
+              </small>
+              <strong>{String(day.getDate()).padStart(2, "0")}</strong>
+            </span>
+            <span className="schedule-text">
+              <strong>{e.title}</strong>
+              <small>
+                <span className="visually-hidden">{dateLabel(e.date)}, </span>
+                {e.start} · {e.location}
+              </small>
+            </span>
+            <Badge>Registered</Badge>
+          </Link>
+        );
+      })}
+    </div>
+  ) : (
+    <div className="card schedule empty-schedule">
+      <CalendarDays size={28} aria-hidden="true" />
+      <p>You have no upcoming registered events.</p>
+      <Link className="button secondary" to="/events">
+        Browse events
+      </Link>
+    </div>
+  );
+}
 export function Dashboard() {
   const { data, user } = useCampus();
   const counts = [
@@ -87,23 +162,19 @@ export function Dashboard() {
             <EventCard key={e.id} event={e} />
           ))}
       </div>
-      <SectionTitle title="Popular Clubs" to="/clubs" action="Browse all" />
-      <div className="popular-grid">
-        {data.clubs.slice(0, 4).map((c) => (
-          <article className="card popular-club" key={c.id}>
-            <div className="row between">
-              <span className="stat-icon">
-                <Code2 size={22} />
-              </span>
-              <small>{c.members} members</small>
-            </div>
-            <h3>{c.name}</h3>
-            <p>{c.description}</p>
-            <Link className="text-link" to={`/clubs/${c.id}`}>
-              Explore Club
-            </Link>
-          </article>
-        ))}
+      <div className="dashboard-split">
+        <section>
+          <SectionTitle title="Popular Clubs" to="/clubs" action="Browse all" />
+          <div className="popular-grid">
+            {popularClubs(data.clubs).map((c) => (
+              <PopularClubCard key={c.id} club={c} />
+            ))}
+          </div>
+        </section>
+        <section>
+          <SectionTitle title="Upcoming Events" subtitle="Your registered schedule" />
+          <UpcomingSchedule events={myUpcomingEvents(data, user)} />
+        </section>
       </div>
     </>
   );
@@ -622,6 +693,46 @@ function TicketQr({ ticketId }) {
     </div>
   ) : null;
 }
+function UpdatePhoto() {
+  const { uploadAvatar } = useCampus();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function choose(e) {
+    const file = e.target.files[0];
+    e.target.value = ""; // allow picking the same file again
+    if (!file) return;
+    setBusy(true);
+    try {
+      await uploadAvatar(file);
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="update-photo">
+      <label className={`button secondary ${busy ? "disabled" : ""}`}>
+        <Camera size={18} aria-hidden="true" />
+        {busy ? "Uploading…" : "Update Photo"}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="visually-hidden"
+          onChange={choose}
+          disabled={busy}
+        />
+      </label>
+      <small>JPG, PNG or WebP, up to 2 MB.</small>
+      {error && (
+        <small className="field-error" role="alert">
+          {error}
+        </small>
+      )}
+    </div>
+  );
+}
 export function Profile() {
   const { user, saveProfile } = useCampus();
   const [error, setError] = useState("");
@@ -631,6 +742,33 @@ export function Profile() {
         title="My Profile"
         subtitle="Your university profile and personal details."
       />
+      <section className="card panel form-panel profile-card">
+        <UserAvatar user={user} className="profile-avatar" />
+        <div className="profile-details">
+          <div className="profile-name">
+            <h2>{user.name}</h2>
+            <Badge>{roles[user.role]}</Badge>
+          </div>
+          {(user.department || user.year) && (
+            <p className="profile-meta">
+              {[user.department, user.year && `Year ${user.year}`]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          <p className="profile-meta small">
+            {user.studentNo && (
+              <span>
+                <IdCard size={16} aria-hidden="true" /> ID: {user.studentNo}
+              </span>
+            )}
+            <span>
+              <Mail size={16} aria-hidden="true" /> {user.email}
+            </span>
+          </p>
+        </div>
+        <UpdatePhoto />
+      </section>
       <section className="card panel form-panel">
         <form
           onSubmit={async (e) => {

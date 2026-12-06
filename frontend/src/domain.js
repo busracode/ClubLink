@@ -82,3 +82,24 @@ export function resolveCheckInCode(data, eventId, input) {
   const reg = data.registrations.find((r) => r.eventId === eventId && r.qrToken === code);
   return { token: code, registration: reg };
 }
+// Student dashboard: the student's own active registrations for events that
+// have not ended yet (cancelled events are already absent from data.events).
+export function myUpcomingEvents(data, user, now = new Date()) {
+  const mine = new Set(
+    data.registrations
+      .filter((r) => r.userId === user?.id && r.status === "Confirmed")
+      .map((r) => r.eventId),
+  );
+  return data.events
+    .filter((e) => mine.has(e.id) && new Date(`${e.date}T${e.end || e.start}`) > now)
+    .sort((a, b) => eventStart(a) - eventStart(b));
+}
+export const popularClubs = (clubs, count = 4) =>
+  [...clubs].sort((a, b) => (b.members || 0) - (a.members || 0)).slice(0, count);
+// "member" | "pending" | "none": a rejected application can be submitted again.
+export function membershipState(data, user, clubId) {
+  const app = data.applications.find(
+    (a) => a.userId === user?.id && a.clubId === clubId && a.status !== "Rejected",
+  );
+  return app?.status === "Approved" ? "member" : app ? "pending" : "none";
+}

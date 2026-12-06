@@ -1388,6 +1388,207 @@ button.brand-icon:hover {
   }
 }
 
+/* My Profile identity card */
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.profile-avatar {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e3e9f7;
+}
+.profile-avatar.initials {
+  display: grid;
+  place-items: center;
+  background: #eaf0ff;
+  color: var(--blue);
+  font-size: 34px;
+  font-weight: 700;
+}
+.profile-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.profile-name h2 {
+  margin: 0;
+}
+.profile-meta {
+  margin: 8px 0 0;
+}
+.profile-meta.small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 13px;
+}
+.profile-meta.small span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.profile-meta.small svg {
+  color: var(--blue);
+}
+@media (max-width: 767px) {
+  .profile-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .profile-avatar {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+img.avatar {
+  object-fit: cover;
+}
+.profile-details {
+  flex: 1;
+  min-width: 0;
+}
+.update-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+}
+.update-photo small {
+  font-size: 12px;
+}
+.update-photo .button {
+  cursor: pointer;
+}
+.update-photo .button:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.update-photo .button.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .update-photo {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* Student dashboard: Popular Clubs (left) + Upcoming Events (right) */
+.dashboard-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+.dashboard-split .popular-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dashboard-split .popular-club small {
+  font-size: 12px;
+}
+.club-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--navy);
+  color: white;
+}
+.popular-club h3 {
+  margin: 16px 0 8px;
+}
+.schedule {
+  padding: 8px 24px;
+}
+.schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  color: var(--navy);
+}
+.schedule-row + .schedule-row {
+  border-top: 1px solid var(--border);
+}
+.schedule-row:hover {
+  text-decoration: none;
+}
+.schedule-row:hover .schedule-text strong {
+  color: var(--blue);
+}
+.date-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--navy);
+  color: white;
+  line-height: 1.05;
+}
+.date-tile small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.date-tile strong {
+  font-size: 18px;
+}
+.schedule-text {
+  flex: 1;
+  min-width: 0;
+}
+.schedule-text strong {
+  display: block;
+  font-size: 15px;
+}
+.schedule-text small {
+  display: block;
+  font-size: 13px;
+  color: #526077;
+  margin-top: 3px;
+}
+.empty-schedule {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 32px 24px;
+  color: #526077;
+}
+@media (max-width: 1150px) {
+  .dashboard-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .dashboard-split .popular-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Backend integration additions */
 .consent {
   display: flex;

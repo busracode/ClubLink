@@ -34,13 +34,16 @@ export async function api(path, { method = "GET", body, raw = false } = {}) {
   const headers = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // A File/Blob (e.g. a profile photo) is sent as the raw body; anything else as JSON.
+  const isBlob = typeof Blob !== "undefined" && body instanceof Blob;
+  if (body !== undefined)
+    headers["Content-Type"] = isBlob ? body.type || "application/octet-stream" : "application/json";
   let response;
   try {
     response = await fetch(API_URL + path, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isBlob ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(

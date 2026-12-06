@@ -7,6 +7,9 @@ import {
   eventErrors,
   pickManagedClub,
   resolveCheckInCode,
+  myUpcomingEvents,
+  popularClubs,
+  membershipState,
 } from "./domain.js";
 const now = new Date("2026-12-06T12:00:00");
 const event = {
@@ -106,4 +109,41 @@ test("check-in passes a scanned ticket code through and rejects empty input", ()
   assert.equal(scanned.registration.id, "12");
   assert.equal(resolveCheckInCode(checkInData, "e", "unknown").token, "unknown");
   assert.ok(resolveCheckInCode(checkInData, "e", "  ").error);
+});
+test("dashboard lists only the student's own upcoming registrations, soonest first", () => {
+  const data = {
+    events: [
+      { id: "late", date: "2026-12-20", start: "10:00", end: "11:00" },
+      { id: "soon", date: "2026-12-08", start: "10:00", end: "11:00" },
+      { id: "past", date: "2026-12-01", start: "10:00", end: "11:00" },
+      { id: "notMine", date: "2026-12-09", start: "10:00", end: "11:00" },
+      { id: "cancelledTicket", date: "2026-12-10", start: "10:00", end: "11:00" },
+    ],
+    registrations: [
+      { userId: "u", eventId: "late", status: "Confirmed" },
+      { userId: "u", eventId: "soon", status: "Confirmed" },
+      { userId: "u", eventId: "past", status: "Confirmed" },
+      { userId: "other", eventId: "notMine", status: "Confirmed" },
+      { userId: "u", eventId: "cancelledTicket", status: "Cancelled" },
+    ],
+  };
+  assert.deepEqual(myUpcomingEvents(data, user, now).map((e) => e.id), ["soon", "late"]);
+});
+test("popular clubs are ranked by members and show the student's membership state", () => {
+  const clubs = [
+    { id: "a", members: 3 },
+    { id: "b", members: 9 },
+    { id: "c", members: 5 },
+  ];
+  assert.deepEqual(popularClubs(clubs, 2).map((c) => c.id), ["b", "c"]);
+  const data = {
+    applications: [
+      { userId: "u", clubId: "a", status: "Approved" },
+      { userId: "u", clubId: "b", status: "Pending" },
+      { userId: "u", clubId: "c", status: "Rejected" },
+    ],
+  };
+  assert.equal(membershipState(data, user, "a"), "member");
+  assert.equal(membershipState(data, user, "b"), "pending");
+  assert.equal(membershipState(data, user, "c"), "none");
 });

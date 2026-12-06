@@ -80,6 +80,7 @@ function mapUser(u, managedClubId, managedClubIds = []) {
     department: u.department || "",
     year: u.year || "",
     bio: u.bio || "",
+    studentNo: u.student_no || "",
   };
 }
 
@@ -108,11 +109,27 @@ function mapTicket(t) {
   };
 }
 
+// Object URL of the signed-in user's uploaded photo (fetched with the token, so <img> can show it).
+let avatarObjectUrl = "";
+async function loadAvatar(hasAvatar) {
+  if (avatarObjectUrl) URL.revokeObjectURL(avatarObjectUrl);
+  avatarObjectUrl = "";
+  if (!hasAvatar) return "";
+  try {
+    const response = await api("/me/avatar", { raw: true });
+    avatarObjectUrl = URL.createObjectURL(await response.blob());
+  } catch {
+    // Without the photo the initials are shown; nothing else depends on it.
+  }
+  return avatarObjectUrl;
+}
+
 async function loadAll() {
   const me = await api("/auth/me");
   const managedClubIds = me.managed_clubs.map((m) => String(m.club_id));
   const managedClubId = pickManagedClub(managedClubIds, sessionStorage.getItem(CLUB_KEY));
   const user = mapUser(me, managedClubId, managedClubIds);
+  user.avatarUrl = await loadAvatar(me.has_avatar);
   const [clubsRaw, eventsRaw] = await Promise.all([api("/clubs"), api("/events?upcoming=false")]);
   const data = empty();
   data.clubs = clubsRaw.map(mapClub);
@@ -318,6 +335,15 @@ export function CampusProvider({ children }) {
     await refresh();
     setNotice("Club Manager assigned.");
   }
+  async function uploadAvatar(file) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+      throw new Error("Choose a JPG, PNG or WebP image.");
+    if (file.size > 2 * 1024 * 1024) throw new Error("The photo must be 2 MB or smaller.");
+    await api("/me/avatar", { method: "PUT", body: file });
+    await refresh();
+    setNotice("Profile photo updated.");
+  }
   async function switchClub(clubId) {
     sessionStorage.setItem(CLUB_KEY, clubId);
     await refresh();
@@ -375,6 +401,7 @@ export function CampusProvider({ children }) {
         assignManager,
         ticketQr,
         switchClub,
+        uploadAvatar,
         checkIn,
         completeEvent,
         cancelEvent,

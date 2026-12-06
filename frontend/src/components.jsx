@@ -15,9 +15,25 @@ import {
   MapPin,
   Search,
   QrCode,
+  Code2,
+  Bot,
+  Lightbulb,
+  Camera,
+  Globe,
+  Telescope,
+  HeartHandshake,
+  Music,
+  Sailboat,
+  Drama,
+  Palette,
+  Leaf,
+  Gamepad2,
+  BookOpen,
+  Trophy,
+  FlaskConical,
 } from "lucide-react";
 import { useCampus } from "./store";
-import { roles } from "./data";
+import { imageFor, roles } from "./data";
 export const dateLabel = (value) =>
   new Date(`${value}T12:00:00`).toLocaleDateString("en-US", {
     month: "short",
@@ -30,6 +46,70 @@ export function Badge({ children }) {
       className={`badge ${String(children).toLowerCase().replaceAll(" ", "-")}`}
     >
       {children}
+    </span>
+  );
+}
+// Uploaded photo first, then the design's stock portrait for the seeded demo
+// student only, otherwise the user's initials.
+const DEMO_PHOTO_EMAIL = "alex.morgan@campus.edu";
+export function UserAvatar({ user, className = "avatar" }) {
+  const src =
+    user.avatarUrl || (user.email === DEMO_PHOTO_EMAIL ? imageFor("my_profile") : "");
+  const [failed, setFailed] = useState("");
+  if (src && failed !== src)
+    return (
+      <img
+        className={className}
+        src={src}
+        alt={`Profile photo of ${user.name}`}
+        onError={() => setFailed(src)}
+      />
+    );
+  return (
+    <span className={`${className} initials`} aria-hidden="true">
+      {user.name
+        .split(" ")
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join("")}
+    </span>
+  );
+}
+// One icon per club, picked from its name first and its category second,
+// so every place that shows a club icon uses the same mapping.
+const CLUB_NAME_ICONS = [
+  [/robot/i, Bot],
+  [/software|computer|coding|programming|developer|tech/i, Code2],
+  [/entrepreneur|startup|business/i, Lightbulb],
+  [/photo/i, Camera],
+  [/model united|\bmun\b|diplomac|debate/i, Globe],
+  [/astronom|space|stars?\b/i, Telescope],
+  [/civic|volunteer|community|charity/i, HeartHandshake],
+  [/music|choir|\bband\b|acoustic|orchestra/i, Music],
+  [/rowing|sailing|sail/i, Sailboat],
+  [/theat|drama/i, Drama],
+  [/environment|\bgreen\b|\beco\b|ecolog|sustainab/i, Leaf],
+  [/game|esport/i, Gamepad2],
+  [/book|literature|reading|poetry/i, BookOpen],
+  [/\barts?\b|paint|design/i, Palette],
+];
+const CLUB_CATEGORY_ICONS = {
+  Technology: Code2,
+  Business: Lightbulb,
+  Arts: Palette,
+  Sports: Trophy,
+  Science: FlaskConical,
+  Social: HeartHandshake,
+};
+export function clubIconFor(club) {
+  const byName = CLUB_NAME_ICONS.find(([pattern]) => pattern.test(club?.name || ""));
+  return byName?.[1] || CLUB_CATEGORY_ICONS[club?.category] || Users;
+}
+export function ClubIcon({ club, size = 22 }) {
+  const Icon = clubIconFor(club);
+  return (
+    <span className="club-icon">
+      <Icon size={size} aria-hidden="true" />
     </span>
   );
 }
@@ -303,13 +383,7 @@ export function Layout() {
         </nav>
         <div className="sidebar-bottom">
           <div className="user-info">
-            <span className="avatar">
-              {user.name
-                .split(" ")
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
+            <UserAvatar user={user} />
             <div className="user-text">
               <strong>{user.name}</strong>
               <small>{roles[user.role]}</small>
