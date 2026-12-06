@@ -11,6 +11,8 @@
 | Repository | <https://github.com/busracode/ClubLink> |
 | Submission date | 6 December 2026 |
 
+> **Version note (6 December 2026):** `REPORT.md` is the updated technical source. The existing DOCX and PDF are earlier exports and have not been regenerated after this update; do not submit them as matching the revised source. Re-export after team review.
+
 ## 📄 Files
 | File | What it is |
 | --- | --- |
@@ -66,7 +68,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | NPV, ROI, payback with every step and assumption | 5.11.1, 5.11.5 | ✅ |
 | Value created and for whom | 5.11.7 | ✅ |
 | **5.12** Screenshots | 5.12.1 | ✅ (optional: add Swagger screenshot) |
-| Test cases and results | 5.12.2–5.12.3 | ✅ (optional: usability test) |
+| Test cases and results | 5.12.2–5.12.3 | 31 backend + 9 frontend tests verified; Newman/E2E evidence and usability results pending |
 | Repository link and run instructions | 5.12.4 | ✅ |
 | **5.13** Role and contribution matrix, signed by all | 5.13 | ✅ filled · ⚠️ TEAM TODO: signatures, check section split |
 | **5.14** AI usage statement for 5.1–5.13 and software | 5.14 | ⚠️ TEAM TODO: fill in the table |

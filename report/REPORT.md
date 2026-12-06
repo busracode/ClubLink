@@ -47,7 +47,7 @@ Student clubs at our university are run with a patchwork of tools: Instagram and
 | 🧑‍💼 Club manager (president / officer) | Approve or reject membership applications, create and publish events with capacity and deadline, take attendance by QR check-in or manually, view attendance reports |
 | 🛡️ System administrator | Create clubs, list users, assign club managers |
 
-The system is a React single-page application talking to a FastAPI REST backend with a relational database (SQLite for development, PostgreSQL in production). Business rules — capacity, duplicate prevention, deadlines, valid state transitions and role permissions — are enforced on the server. Passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory at registration and users can anonymise their account.
+The system is a React single-page application talking to a FastAPI REST backend with a relational database (SQLite for development, PostgreSQL in production). Capacity, duplicate prevention, event-start restrictions, valid state transitions and role permissions are enforced on the server. The registration deadline is stored but is not separately checked by the current ticket-policy chain. Passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory at registration and users can anonymise their account.
 
 ## Expected value
 Over a five-year horizon (constant 2026 prices, 12 % discount rate) the system needs an initial investment of **122,000 TRY** and **45,000 TRY/year** to operate, while saving staff and officer time, printing and no-show waste worth **261,500 TRY/year** at full adoption:
@@ -65,7 +65,7 @@ Intangible benefits include a stronger sense of belonging for students, transpar
 - Full analysis and design models: use cases, user stories, activity diagrams, DFDs (context, level 0, level 1), decision table with rule reduction, class, sequence, state machine, component and deployment diagrams, and four design patterns (State, Strategy, Observer, Repository/Dependency Injection).
 - Effort estimation: **190.75 function points**, basic COCOMO **9.89 person-months** over **5.97 months**; PERT expected duration **17.83 days** with a **99.8 %** probability of finishing within the 21-day project window.
 - Weighted decision matrix: the custom web application scored **4.25 / 5**, ahead of a commercial SaaS (3.05), a no-code solution (3.10) and a native mobile app (3.05).
-- **31 automated backend tests**, **44 Postman API requests** and **9 frontend tests** pass; end-to-end browser tests of the student, manager and administrator flows pass.
+- Local verification on 6 December 2026: **31 backend tests and 9 frontend tests passed**, and the frontend production build succeeded. Live API health, three demo-account logins, authenticated profile/event responses and CORS preflight were verified. The Postman collection is available; its execution and the previously claimed eight browser scenarios require retained evidence before being reported as passed.
 
 
 # 5.2 Problem Definition, Scope and Stakeholders
@@ -92,6 +92,8 @@ Student clubs are a key part of campus life: they build skills, friendships and 
 | O6 | Deliver a working application within the 3-week project window | Working demo by 6 December 2026 |
 
 ## 5.2.3 Project scope
+
+**Scope reconciliation pending.** The following describes the current implementation, not an approved revision of the initial charter. QR operations, in-app notifications, members-only events and student-founded clubs extend or differ from that charter. In particular, the charter permits student registration independently of club membership. The Project Manager and Business Analyst must record the agreed scope before final submission.
 
 | In scope ✅ | Out of scope ❌ |
 | --- | --- |
@@ -182,8 +184,8 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 
 ## 5.3.5 What ClubLink does differently
 1. **Membership + events + attendance in one system**, instead of only event ticketing or only organisation pages.
-2. **Ticket-bound, single-use QR tokens** checked by an authorised officer, closing the "forward the QR code to a friend" loophole of lecturer-displayed QR systems.
-3. **Business rules enforced on the server** with an explicit decision table (capacity, deadline, members-only events, duplicate tickets) and explicit state machines for memberships, events and tickets.
+2. **Ticket-bound, single-use QR tokens** checked by an authorised officer, preventing reuse after check-in. Token possession alone does not establish attendee identity; forwarding a valid unused ticket remains possible without an identity check.
+3. **Business rules enforced on the server** with an explicit decision table (publication, event start, capacity, members-only events, duplicate tickets) and explicit state machines for memberships, events and tickets.
 4. **KVKK by design**: mandatory consent with timestamp, bcrypt password hashing, role-based access, QR codes without personal data and self-service account anonymisation.
 5. **Low cost and locally hosted**: open-source stack that the university's IT department can run on its own servers, keeping personal data in Turkey.
 
@@ -199,7 +201,7 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 | **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | Google Forms link, response summary, charts — *[TEAM: insert]* |
 | **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview notes with date and role (names may be anonymised) — *[TEAM: insert]* |
 | **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation notes, timing, photo of sign-in sheet (without personal data) — *[TEAM: insert]* |
-| **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package in `design-reference/`, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
+| **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package supplied separately by the UX/UI Designer, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
 
 ### Survey instrument (questions used)
 1. How do you usually hear about club events? *(Instagram / WhatsApp / posters / friends / e-mail / other)*
@@ -259,6 +261,8 @@ flowchart LR
 
 ## 5.4.3 Functional requirements
 
+Implementation marks below include API support; they do not mean that every operation has a dedicated web screen. QR check-in accepts a token through the API; a camera-scanning web interface is not implemented. Membership role changes/leaving, event cancellation/completion, notifications and account anonymisation are also exposed by the API without corresponding complete web workflows.
+
 | ID | Requirement | Priority (MoSCoW) | Implemented |
 | --- | --- | --- | --- |
 | FR-01 | A visitor can register with name, e-mail, password (≥ 8 chars), department, year and **mandatory KVKK consent**. | Must | ✅ |
@@ -311,7 +315,7 @@ We used an **incremental, iterative model (Scrum-inspired, two short iterations)
 | Waterfall | Requirements of a course project are fairly stable, but a strict sequence would leave no time to react to feedback and testing problems discovered late. Rejected. |
 | Spiral | Strong risk management, but the overhead of formal risk cycles is too high for a 3-week student project. Rejected. |
 | **Incremental / iterative (Scrum-inspired)** ✅ | The analysis and design deliverables required by the course are produced first, then the system is built in **two increments**: (1) backend API with tests, (2) frontend and integration. Short daily check-ins over WhatsApp and a shared task board replace formal Scrum ceremonies. Each increment ends with a working, testable product, which reduces the risk of having no running application at the deadline. |
-| Prototyping | Used *inside* the chosen model: the UX/UI team produced high-fidelity screen prototypes (`design-reference/`) before the frontend was built. |
+| Prototyping | Used *inside* the chosen model: the UX/UI team produced high-fidelity screen prototypes (separate UX/UI handoff package) before the frontend was built. |
 
 ```mermaid
 flowchart LR
@@ -721,7 +725,7 @@ flowchart LR
 | US-06 | student | reserve a seat with one click and get a QR ticket | I can enter quickly | Confirmation shows registration number and QR code |
 | US-07 | student | cancel my registration before the event | my seat goes to someone else | Seat count increases; ticket status *Cancelled* |
 | US-08 | club president | approve or reject applications | only suitable members join | Pending list; decision stored with date |
-| US-09 | club officer | create an event with capacity and deadline | registrations stop when full or late | Event cannot be over-booked; deadline enforced |
+| US-09 | club officer | create an event with capacity and deadline | registrations stop when full or late | Capacity check implemented; separate server-side deadline enforcement pending |
 | US-10 | club officer | scan attendees' QR codes at the door | entry is fast and attendance is reliable | Used or foreign tickets are rejected |
 | US-11 | club officer | mark attendance manually if a phone is dead | nobody is wrongly marked absent | Present/Absent saved; report updated |
 | US-12 | club officer | see an attendance report | I can report participation to Student Affairs | Shows reserved, present, no-show and rate |
@@ -1340,6 +1344,8 @@ flowchart LR
 ```
 
 ## 5.7.5 UML deployment diagram
+
+This is a proposed deployment architecture. Local SQLite operation is verified; the Nginx/HTTPS/PostgreSQL production arrangement has not been demonstrated by the local test run. The checked-in Docker Compose file is a development configuration.
 ```mermaid
 flowchart LR
     subgraph Client["«device» Student / officer smartphone or PC"]
@@ -1417,7 +1423,7 @@ flowchart TB
 | Database | **PostgreSQL 16** (prod), **SQLite** (dev/test) | PostgreSQL: reliable, ACID, row-level locking for capacity control, free. SQLite: zero-setup for every team member. |
 | Authentication | **JWT (PyJWT)**, **bcrypt** | Stateless sessions that scale horizontally; industry-standard password hashing. |
 | QR codes | **qrcode + Pillow** | Generates PNG QR codes server-side from random tokens. |
-| Testing | **pytest + httpx TestClient**, **Postman/Newman**, Node test runner, Playwright (E2E) | Automated API tests in CI-like fashion; manual and scripted API checks; frontend rule tests; browser end-to-end tests. |
+| Testing | **pytest + httpx TestClient**, Node test runner; supplied Postman collection | Verified backend and frontend unit/API checks. Newman execution and a reproducible browser E2E suite are not verified in this audit. |
 | Deployment | **Docker, docker-compose, Uvicorn, Nginx** | Same environment everywhere; one command to start API + database. |
 | Version control | **Git + GitHub** | Collaboration, history, repository link for submission. |
 
@@ -1567,7 +1573,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 | Illegal state changes | Central state machine rejects invalid transitions (HTTP 409) |
 | Cross-origin abuse | CORS restricted to configured frontend origins in production |
 
-### KVKK (Law No. 6698 on the Protection of Personal Data) compliance
+### Privacy controls related to KVKK (legal review pending)
 
 | KVKK principle / obligation | How ClubLink addresses it |
 | --- | --- |
@@ -1653,7 +1659,7 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
 - No special hardware: QR scanning works with any smartphone camera; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Proof:** a complete working version was built and tested within the project (31 backend tests, 44 API requests, end-to-end browser tests — Section 5.12).
+- **Verified technical evidence:** 31 backend tests, 9 frontend tests, a successful frontend build and live API smoke checks. Postman execution, full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1835,13 +1841,15 @@ The project remains worthwhile under all scenarios.
 
 ## 5.12.2 Test strategy
 
+**Evidence update — 6 December 2026.** Tests were run with the local Python 3.12 environment and SQLite. The 31-test backend run passed with one Starlette/httpx deprecation warning; the nine frontend domain tests and Vite build also passed. Unit/API success is not evidence of complete browser coverage, load capacity or legal compliance. No retained Newman run report or reproducible eight-scenario E2E suite was identified in this review; earlier success claims for those checks are therefore pending verification, not treated as failures.
+
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
-| API / integration tests | pytest + FastAPI TestClient, fresh database per test | All endpoints and business rules (27 tests, TC01–TC27) | 27 / 27 passed |
-| Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 44 / 44 passed, 0 failed assertions |
+| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 27 API tests (TC01–TC27); not exhaustive coverage | 27 / 27 passed |
+| Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | Not rerun or independently verified; attach execution report |
 | Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation | 9 / 9 passed |
-| End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | 8 / 8 passed |
+| End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | Pending reproducible execution evidence |
 | Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
 
 ## 5.12.3 Test cases and results
@@ -1876,7 +1884,7 @@ The project remains worthwhile under all scenarios.
 | TC26 | FR-20 | Admin users and manager assignment | Student calls /users; admin lists users, creates club, assigns manager | 403 for student; manager_id set; user manages club | As expected | ✅ Pass |
 | TC27 | FR-16 | Manual attendance | Mark PRESENT → try ABSENT → student tries | 200 checked_in = 1; correction 409; student 403 | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
-| E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | As expected | ✅ Pass |
+| E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | Not independently verified in the current integrated application | Pending evidence |
 
 ## 5.12.4 Source code repository and running instructions
 **Repository:** <https://github.com/busracode/ClubLink>
@@ -1885,40 +1893,59 @@ The project remains worthwhile under all scenarios.
 ClubLink/
 ├── backend/            FastAPI REST API, database models, business rules, tests, Postman collection
 ├── frontend/           React (Vite) web application
-├── design-reference/   UX/UI design package
 └── report/             this report
 ```
 
-**Requirements:** Python 3.11+ and Node.js 20.11+.
+**Requirements:** Python 3.11+ (verified locally with 3.12), Node.js 20.11+ and npm. Use two terminals. The complete setup and troubleshooting guide is in the repository [README](../README.md).
 
-**1 — Start the backend** (http://127.0.0.1:8000, API docs at `/docs`)
-```bash
+**1 — Backend first-time setup (PowerShell, from repository root)**
+```powershell
 cd backend
-python -m venv venv
-venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-python seed.py                 # creates the database with demo data
-python run.py
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
+Use `python` instead of `py` if that is the installed command. Set `DATABASE_URL=sqlite:///./clubhub.db`, a newly generated random `JWT_SECRET`, and `CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173` in `.env`. Do not commit secrets. Always run backend commands from `backend/`.
 
-**2 — Start the frontend** (http://127.0.0.1:5173), in a second terminal
-```bash
+**Demo data warning:** `seed.py` drops and recreates the configured database tables. Run it only for a new/disposable local database. For the documented SQLite configuration:
+```powershell
+if (-not (Test-Path clubhub.db)) { .\.venv\Scripts\python.exe seed.py }
+.\.venv\Scripts\python.exe run.py
+```
+API: http://127.0.0.1:8000; documentation: `/docs`; health check: `/health`.
+
+**2 — Frontend (second terminal, from repository root)**
+```powershell
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run dev -- --port 5173 --strictPort
 ```
+Open http://127.0.0.1:5173. The default API URL is `http://127.0.0.1:8000`; override it with `VITE_API_URL` in `frontend/.env.local` and restart Vite. Update backend CORS if the frontend origin changes.
 
-**3 — Demo accounts** (password `Campus123!`): student `alex.morgan@campus.edu`, club manager `emma.carter@campus.edu`, administrator `admin@campus.edu`.
+**3 — Demo accounts:** `alex.morgan@campus.edu` (Student), `emma.carter@campus.edu` (Club Manager), `admin@campus.edu` (System Administrator), all with `Campus123!` after seeding. New student accounts use their chosen passwords.
 
-**4 — Run the tests**
-```bash
-cd backend && pytest -v        # 31 tests
-cd frontend && npm test        # 9 tests
+**4 — Verification (run each command in its stated directory)**
+```powershell
+# backend/
+.\.venv\Scripts\python.exe -m pytest -v
+# frontend/
+npm test
+npm run build
 ```
-Optional: import `backend/ClubHub.postman_collection.json` into Postman and run the 44 requests in order.
+Tests recreate `backend/test.db`, not the application database. The frontend build is written to `frontend/dist/`. Backend records persist in the configured database; the frontend retains loaded data in React memory and stores the JWT in `sessionStorage`. It does not use browser localStorage as its application database.
 
-**Production option:** `docker compose up --build` in `backend/` starts the API with PostgreSQL.
+For later starts, run only the backend and frontend start commands; do not reinstall or reseed every time. Stop servers with `Ctrl+C`. On macOS/Linux, use `python3 -m venv .venv` and `./.venv/bin/python`.
 
+**Optional Docker development path:** `docker compose up --build` in `backend/` starts API and PostgreSQL. It has not been verified in this local audit and uses development credentials/permissive CORS. It is not a production-ready deployment claim.
+
+### Current limitations requiring team review
+
+- Server-side reservation does not separately enforce the stored registration deadline.
+- The frontend selects the first managed club for its manager view; backend memberships support per-club permissions.
+- QR check-in and several lifecycle/privacy operations have API support without complete web screens.
+- PostgreSQL concurrent reservation behavior, performance targets and full integrated browser flows require separate evidence.
+- Privacy controls are implementation features, not certification of legal compliance.
+- Earlier screenshots are retained as supplied artifacts; verify them against the current integrated build before final submission.
 
 # 5.13 Team Roles and Contribution Matrix
 
@@ -1929,7 +1956,7 @@ Group 12 — 8 members. Every member is able to explain their own part during th
 | Bilgesu Karakurum | 2309111044 | Section 2 | Project Manager | 5.1 Executive Summary; 5.5 Software Process Model and Project Management | WBS, PERT chart, Gantt chart, critical path | – | Project planning, team coordination, effort estimation (FPA, COCOMO) |
 | Rumeysa Bal | 220911785 | Section 2 | Business Analyst | 5.2 Problem Definition, Scope and Stakeholders; 5.4 Fact-Finding and Requirements Analysis; 5.6 Analysis Models | Stakeholder power–interest grid, fishbone diagram, use case diagram, activity diagrams, DFDs (context, level 0, level 1), decision tables | – | Club and event management requirements, stakeholder analysis, use case descriptions, user stories |
 | Ali Abbara | 220911236 | Section 1 | System Architect *(group leader)* | 5.7 Software Design; 5.8.1–5.8.2 Architecture and technology stack; 5.9 Alternative Approaches | Class, sequence, state machine, component, deployment and architecture diagrams | – | Design patterns, evaluation of alternative architectures, weighted decision matrix |
-| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flow diagrams (`design-reference/`) | `design-reference/` — high-fidelity screen prototypes | Club and event management screen designs, wireframes and user flows |
+| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flow diagrams (separate UX/UI handoff package) | Separate UX/UI handoff package — high-fidelity screen prototypes | Club and event management screen designs, wireframes and user flows |
 | Aleyna Öner | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security and KVKK | ER diagram (data model) | `backend/` — database design, REST API, event management logic, membership approval, ticket management and QR check-in, security and KVKK features, Postman collection; frontend–backend integration | Database design, API documentation |
 | Büşra Ceylan | 2309111011 | Section 1 | Frontend / Mobile Developer | 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — club and event interfaces, membership and event registration screens, routing, styling, API integration | Responsive web interface |
 | Zelal Bayram | 2309111074 | Section 2 | QA / Test Engineer | 5.12.2–5.12.3 Test strategy, test cases and results | – | Test cases for event registration, ticketing, attendance and membership approval | Test execution, bug reporting and test documentation |

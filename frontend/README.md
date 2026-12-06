@@ -1,6 +1,6 @@
 # ⚛️ Campus Hub — Frontend (ClubLink)
 
-React JavaScript web application based on the supplied Stitch HTML exports. The original reference package is preserved in `../design-reference/`. All data comes from the ClubLink backend (`../backend`, FastAPI) through its REST API.
+React JavaScript web application based on the supplied Stitch HTML exports. The original UX/UI reference package was supplied separately and is not required to run the application. All data comes from the ClubLink backend (`../backend`, FastAPI) through its REST API.
 
 ## 🚀 Run
 
