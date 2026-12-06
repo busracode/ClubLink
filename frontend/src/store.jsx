@@ -1,238 +1,325 @@
-import React, { createContext, useContext, useState } from "react";
-import { initialData, demoAccounts } from "./data";
-import {
-  registrationIssue,
-  cancellationIssue,
-  canManage,
-  eventErrors,
-  registeredFor,
-} from "./domain";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { demoAccounts, imageFor } from "./data";
+import { api, getToken, setToken } from "./api";
+
+// The pages read one `data` object (users, clubs, events, applications, registrations,
+// attendance) and call the actions below. All data now comes from the ClubLink backend.
 const Context = createContext(null);
-const KEY = "campus-hub-demo-v1";
-function read() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY));
-    if (
-      data?.users &&
-      data?.events &&
-      data?.clubs &&
-      data?.applications &&
-      data?.registrations &&
-      data?.attendance
-    )
-      return data;
-  } catch {}
-  return initialData();
+
+const empty = () => ({
+  users: [],
+  clubs: [],
+  events: [],
+  applications: [],
+  registrations: [],
+  attendance: {},
+});
+
+// ---------- mapping backend JSON -> the shape the pages expect ----------
+const pad = (n, size = 2) => String(n).padStart(size, "0");
+const localDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const localTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const toIso = (date, time) => new Date(`${date}T${time}`).toISOString();
+
+const STATUS = { PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected" };
+const EVENT_IMAGES = [
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => imageFor("events", i)),
+  ...[0, 1, 2].map((i) => imageFor("student_dashboard", i)),
+].filter(Boolean);
+
+function mapClub(c) {
+  return {
+    id: String(c.id),
+    name: c.name,
+    category: c.category,
+    members: c.member_count,
+    description: c.description,
+    image: c.image || imageFor("explore_clubs", (c.id - 1) % 6),
+    managerId: c.manager_id ? String(c.manager_id) : "",
+  };
 }
-export function CampusProvider({ children }) {
-  const [data, setData] = useState(read);
-  const [session, setSession] = useState(() =>
-    sessionStorage.getItem("campus-user"),
-  );
-  const [notice, setNotice] = useState("");
-  const user = data.users.find((u) => u.id === session);
-  function update(change) {
-    const next = change(structuredClone(data));
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      throw new Error(
-        "Your browser could not save the change. Free some storage and retry.",
-      );
-    }
-    setData(next);
-  }
-  function signIn(email, password) {
-    const found = data.users.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase().trim(),
+
+function mapEvent(e) {
+  const start = new Date(e.starts_at);
+  const end = new Date(e.ends_at);
+  const deadline = e.registration_deadline ? new Date(e.registration_deadline) : null;
+  return {
+    id: String(e.id),
+    title: e.title,
+    clubId: String(e.club_id),
+    category: e.category,
+    description: e.description,
+    location: e.location,
+    capacity: e.capacity,
+    seatsLeft: e.seats_left,
+    taken: e.capacity - e.seats_left,
+    status: e.status,
+    visibility: e.visibility,
+    date: localDate(start),
+    start: localTime(start),
+    end: localTime(end),
+    deadline: deadline ? `${localDate(deadline)}T${localTime(deadline)}` : "",
+    image: e.image || EVENT_IMAGES[(e.id - 1) % EVENT_IMAGES.length] || "",
+  };
+}
+
+function mapUser(u, managedClubId) {
+  return {
+    id: String(u.id),
+    name: u.full_name,
+    email: u.email,
+    role: u.role === "SYSTEM_ADMIN" ? "admin" : managedClubId ? "manager" : "student",
+    clubId: managedClubId || undefined,
+    department: u.department || "",
+    year: u.year || "",
+    bio: u.bio || "",
+  };
+}
+
+function mapApplication(m) {
+  return {
+    id: String(m.id),
+    clubId: String(m.club_id),
+    userId: String(m.user_id),
+    interest: m.interest || "—",
+    introduction: m.application_note,
+    status: STATUS[m.status],
+    date: m.created_at.slice(0, 10),
+  };
+}
+
+function mapTicket(t) {
+  return {
+    id: String(t.id),
+    number: `REG-${t.created_at.slice(0, 4)}-${pad(t.id, 6)}`,
+    eventId: String(t.event_id),
+    userId: String(t.user_id),
+    status: t.status === "CANCELLED" ? "Cancelled" : "Confirmed",
+    ticketStatus: t.status,
+    qrToken: t.qr_token,
+  };
+}
+
+async function loadAll() {
+  const me = await api("/auth/me");
+  const managedClubId = me.managed_clubs[0] ? String(me.managed_clubs[0].club_id) : "";
+  const user = mapUser(me, managedClubId);
+  const [clubsRaw, eventsRaw] = await Promise.all([api("/clubs"), api("/events?upcoming=false")]);
+  const data = empty();
+  data.clubs = clubsRaw.map(mapClub);
+  const events = new Map(eventsRaw.map((e) => [e.id, e]));
+  const users = new Map([[user.id, user]]);
+  const addUser = (u) => {
+    if (!users.has(String(u.id))) users.set(String(u.id), mapUser(u));
+  };
+
+  if (user.role === "admin") {
+    (await api("/users")).forEach(addUser);
+  } else if (user.role === "manager") {
+    const clubEvents = await api(`/clubs/${managedClubId}/events`);
+    clubEvents.forEach((e) => events.set(e.id, e));
+    const memberships = await api(`/clubs/${managedClubId}/memberships`);
+    memberships.forEach((m) => addUser(m.user));
+    data.applications = memberships
+      .filter((m) => STATUS[m.status] && String(m.user_id) !== user.id)
+      .map(mapApplication);
+    const reports = await Promise.all(
+      clubEvents
+        .filter((e) => e.status !== "DRAFT")
+        .map((e) => api(`/events/${e.id}/attendance`)),
     );
-    if (!found || password !== "Campus123!")
-      throw new Error(
-        "Invalid demo credentials. Use a listed account and Campus123!.",
-      );
-    sessionStorage.setItem("campus-user", found.id);
-    setSession(found.id);
+    for (const report of reports) {
+      const marks = {};
+      for (const t of report.attendees) {
+        addUser(t.user);
+        const reg = mapTicket(t);
+        data.registrations.push(reg);
+        if (t.status === "CHECKED_IN") marks[reg.id] = "Present";
+        if (t.status === "NO_SHOW") marks[reg.id] = "Absent";
+      }
+      if (Object.keys(marks).length) data.attendance[String(report.event_id)] = marks;
+    }
+  } else {
+    const [memberships, tickets] = await Promise.all([api("/me/memberships"), api("/me/tickets")]);
+    data.applications = memberships.filter((m) => STATUS[m.status]).map(mapApplication);
+    data.registrations = tickets.map(mapTicket);
+  }
+
+  data.events = [...events.values()]
+    .filter((e) => e.status !== "CANCELLED")
+    .map(mapEvent)
+    .sort((a, b) => new Date(`${a.date}T${a.start}`) - new Date(`${b.date}T${b.start}`));
+  const now = new Date();
+  data.events
+    .filter((e) => new Date(`${e.date}T${e.start}`) > now)
+    .slice(0, 3)
+    .forEach((e) => (e.featured = true));
+
+  // Mark users who manage a club, so admin screens show the right role.
+  for (const club of data.clubs) {
+    const manager = users.get(club.managerId);
+    if (manager && manager.role === "student") {
+      manager.role = "manager";
+      manager.clubId = club.id;
+    }
+  }
+  data.users = [...users.values()];
+  return { user, data };
+}
+
+export function CampusProvider({ children }) {
+  const [state, setState] = useState({ user: null, data: empty() });
+  const [loading, setLoading] = useState(!!getToken());
+  const [notice, setNotice] = useState("");
+
+  const refresh = useCallback(async () => {
+    try {
+      setState(await loadAll());
+    } catch (err) {
+      if (err.status === 401) {
+        setToken(null);
+        setState({ user: null, data: empty() });
+      } else throw err;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!getToken()) return;
+    refresh()
+      .catch((err) => setNotice(err.message))
+      .finally(() => setLoading(false));
+  }, [refresh]);
+
+  const { user, data } = state;
+
+  async function signIn(email, password) {
+    const { access_token } = await api("/auth/login", {
+      method: "POST",
+      body: { email: email.trim(), password },
+    });
+    setToken(access_token);
+    await refresh();
   }
   function signOut() {
-    sessionStorage.removeItem("campus-user");
-    setSession(null);
+    setToken(null);
+    setState({ user: null, data: empty() });
     setNotice("");
   }
-  function createStudent(values) {
-    if (
-      data.users.some(
-        (u) => u.email.toLowerCase() === values.email.toLowerCase().trim(),
-      )
-    )
-      throw new Error("An account with this email already exists.");
-    const next = {
-      id: crypto.randomUUID(),
-      role: "student",
-      name: values.name.trim(),
-      email: values.email.toLowerCase().trim(),
-      department: values.department,
-      year: values.year,
-    };
-    update((d) => {
-      d.users.push(next);
-      return d;
+  async function createStudent(values) {
+    return api("/auth/register", {
+      method: "POST",
+      body: {
+        email: values.email.trim(),
+        full_name: values.name.trim(),
+        password: values.password,
+        department: values.department || "",
+        year: String(values.year || ""),
+        kvkk_consent: values.kvkk === "on",
+      },
     });
-    return next;
   }
-  function apply(clubId, values) {
-    if (user?.role !== "student")
-      throw new Error("Only students may submit applications.");
-    if (
-      data.applications.some(
-        (a) =>
-          a.userId === user.id &&
-          a.clubId === clubId &&
-          a.status !== "Rejected",
-      )
-    )
-      throw new Error("You already have an application for this club.");
-    update((d) => {
-      d.applications.push({
-        id: crypto.randomUUID(),
-        clubId,
-        userId: user.id,
-        ...values,
-        status: "Pending",
-        date: new Date().toISOString().slice(0, 10),
-      });
-      return d;
+  async function apply(clubId, values) {
+    await api(`/clubs/${clubId}/join`, {
+      method: "POST",
+      body: { interest: values.interest || "", application_note: values.introduction || "" },
     });
+    await refresh();
     setNotice("Your membership application has been submitted.");
   }
-  function review(id, status) {
-    const app = data.applications.find((a) => a.id === id);
-    if (!app || !canManage(user, app.clubId) || app.status !== "Pending")
-      throw new Error("This application cannot be reviewed.");
-    update((d) => {
-      d.applications.find((a) => a.id === id).status = status;
-      return d;
+  async function review(id, status) {
+    await api(`/memberships/${id}/decision`, {
+      method: "POST",
+      body: { approve: status === "Approved" },
     });
+    await refresh();
     setNotice(`Application ${status.toLowerCase()}.`);
   }
-  function register(eventId) {
-    const event = data.events.find((e) => e.id === eventId);
-    const issue = registrationIssue(data, user, event);
-    if (issue) throw new Error(issue);
-    const r = {
-      id: `REG-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-      eventId,
-      userId: user.id,
-      status: "Confirmed",
-    };
-    update((d) => {
-      d.registrations.push(r);
-      return d;
-    });
-    return r.id;
+  async function register(eventId) {
+    const ticket = await api(`/events/${eventId}/tickets`, { method: "POST" });
+    await refresh();
+    return String(ticket.id);
   }
-  function cancel(id) {
-    const r = data.registrations.find((r) => r.id === id);
-    const issue = cancellationIssue(
-      user,
-      r,
-      data.events.find((e) => e.id === r?.eventId),
-    );
-    if (issue) throw new Error(issue);
-    update((d) => {
-      d.registrations.find((r) => r.id === id).status = "Cancelled";
-      return d;
-    });
-    setNotice(
-      "Registration cancelled. Your seat is now available to other students.",
-    );
+  async function cancel(id) {
+    await api(`/tickets/${id}/cancel`, { method: "POST" });
+    await refresh();
+    setNotice("Registration cancelled. Your seat is now available to other students.");
   }
-  function saveEvent(values, id) {
-    const existing = data.events.find((e) => e.id === id);
-    if (!canManage(user, existing?.clubId || user?.clubId))
-      throw new Error("You may only manage events for your assigned club.");
-    const errors = eventErrors(values, id ? registeredFor(data, id).length : 0);
-    if (Object.keys(errors).length)
-      throw new Error("Please correct the event details.");
-    const event = {
-      ...existing,
-      ...values,
+  async function saveEvent(values, id) {
+    const body = {
+      title: values.title,
+      category: values.category,
+      description: values.description,
+      location: values.location,
       capacity: Number(values.capacity),
-      clubId: user.clubId,
-      id: id || crypto.randomUUID(),
+      starts_at: toIso(values.date, values.start),
+      ends_at: toIso(values.date, values.end),
+      registration_deadline: values.deadline ? new Date(values.deadline).toISOString() : null,
+      image: values.image || "",
     };
-    update((d) => {
-      if (id) d.events = d.events.map((e) => (e.id === id ? event : e));
-      else d.events.push(event);
-      return d;
-    });
+    if (id) {
+      await api(`/events/${id}`, { method: "PATCH", body });
+    } else {
+      const created = await api(`/clubs/${user.clubId}/events`, { method: "POST", body });
+      await api(`/events/${created.id}/publish`, { method: "POST" });
+    }
+    await refresh();
     setNotice(id ? "Event updated." : "Event created and published.");
   }
-  function saveAttendance(eventId, marks) {
-    const event = data.events.find((e) => e.id === eventId);
-    if (!canManage(user, event?.clubId))
-      throw new Error("You cannot manage attendance for this event.");
-    const rows = registeredFor(data, eventId);
+  async function saveAttendance(eventId, marks) {
+    const rows = data.registrations.filter((r) => r.eventId === eventId && r.status === "Confirmed");
     if (rows.some((r) => !["Present", "Absent"].includes(marks[r.id])))
-      throw new Error(
-        "Mark every participant Present or Absent before saving.",
-      );
-    update((d) => {
-      d.attendance[eventId] = Object.fromEntries(
-        rows.map((r) => [r.id, marks[r.id]]),
-      );
-      return d;
+      throw new Error("Mark every participant Present or Absent before saving.");
+    await api(`/events/${eventId}/attendance`, {
+      method: "POST",
+      body: {
+        marks: Object.fromEntries(rows.map((r) => [r.id, marks[r.id] === "Present" ? "PRESENT" : "ABSENT"])),
+      },
     });
+    await refresh();
     setNotice("Attendance saved.");
   }
-  function saveProfile(values) {
-    update((d) => {
-      Object.assign(
-        d.users.find((u) => u.id === user.id),
-        values,
-      );
-      return d;
+  async function saveProfile(values) {
+    await api("/auth/me", {
+      method: "PATCH",
+      body: {
+        full_name: values.name,
+        department: values.department ?? "",
+        year: String(values.year ?? ""),
+        bio: values.bio ?? "",
+      },
     });
+    await refresh();
     setNotice("Profile updated.");
   }
-  function saveClub(values, id) {
-    if (user?.role !== "admin")
-      throw new Error("Administrator access is required.");
-    update((d) => {
-      const club = {
-        ...values,
-        id: id || crypto.randomUUID(),
-        members: d.clubs.find((c) => c.id === id)?.members || 0,
-      };
-      if (id)
-        d.clubs = d.clubs.map((c) => (c.id === id ? { ...c, ...club } : c));
-      else d.clubs.push(club);
-      return d;
-    });
+  async function saveClub(values, id) {
+    const body = {
+      name: values.name,
+      category: values.category,
+      description: values.description,
+    };
+    if (id) await api(`/clubs/${id}`, { method: "PATCH", body });
+    else await api("/clubs", { method: "POST", body });
+    await refresh();
     setNotice("Club saved.");
   }
-  function assignManager(clubId, userId) {
-    if (user?.role !== "admin")
-      throw new Error("Administrator access is required.");
-    const selected = data.users.find((u) => u.id === userId);
-    if (!selected || selected.role === "admin")
-      throw new Error("Select a student or club manager.");
-    update((d) => {
-      for (const c of d.clubs)
-        if (c.managerId === userId || c.id === clubId) c.managerId = "";
-      for (const u of d.users)
-        if (u.clubId === clubId && u.id !== userId) {
-          u.role = "student";
-          delete u.clubId;
-        }
-      Object.assign(
-        d.users.find((u) => u.id === userId),
-        { role: "manager", clubId },
-      );
-      d.clubs.find((c) => c.id === clubId).managerId = userId;
-      return d;
-    });
+  async function assignManager(clubId, userId) {
+    if (!userId) throw new Error("Select a student or club manager.");
+    await api(`/clubs/${clubId}/manager`, { method: "POST", body: { user_id: Number(userId) } });
+    await refresh();
     setNotice("Club Manager assigned.");
   }
+  async function ticketQr(ticketId) {
+    const response = await api(`/tickets/${ticketId}/qr`, { raw: true });
+    return URL.createObjectURL(await response.blob());
+  }
+
+  if (loading)
+    return (
+      <div className="empty" role="status">
+        <h3>Loading Campus Hub…</h3>
+      </div>
+    );
+
   return (
     <Context.Provider
       value={{
@@ -240,6 +327,7 @@ export function CampusProvider({ children }) {
         user,
         notice,
         setNotice,
+        refresh,
         signIn,
         signOut,
         createStudent,
@@ -252,6 +340,7 @@ export function CampusProvider({ children }) {
         saveProfile,
         saveClub,
         assignManager,
+        ticketQr,
         demoAccounts,
       }}
     >

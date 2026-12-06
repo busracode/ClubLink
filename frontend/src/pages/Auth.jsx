@@ -9,32 +9,34 @@ export default function Auth({ register = false }) {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [show, setShow] = useState(false);
-  const [email, setEmail] = useState("alex.morgan@campus.edu");
-  const [password, setPassword] = useState("Campus123!");
+  const [email, setEmail] = useState(register ? "" : "alex.morgan@campus.edu");
+  const [password, setPassword] = useState(register ? "" : "Campus123!");
   const [success, setSuccess] = useState("");
+  const [busy, setBusy] = useState(false);
   if (user) return <Navigate to="/dashboard" replace />;
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     setError("");
     const values = Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);
     try {
       if (register) {
         if (values.password !== values.confirm)
           throw new Error("Passwords do not match.");
-        if (values.password !== "Campus123!")
-          throw new Error(
-            "For this local preview, use the shared demo password Campus123!.",
-          );
-        createStudent(values);
-        setSuccess(
-          "Account created. Sign in using your email and the demo password Campus123!.",
-        );
+        if (values.password.length < 8)
+          throw new Error("Password must be at least 8 characters.");
+        if (values.kvkk !== "on")
+          throw new Error("Please accept the KVKK privacy notice to continue.");
+        await createStudent(values);
+        setSuccess("Account created. Sign in with your email and password.");
       } else {
-        signIn(email, password);
+        await signIn(email, password);
         navigate("/dashboard");
       }
     } catch (err) {
       setError(err.message);
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -72,8 +74,8 @@ export default function Auth({ register = false }) {
               : "Enter your credentials to access your club and event account."}
           </p>
           <div className="preview-note">
-            Local frontend demo. No real authentication or server storage. Use
-            fictional information.
+            Connected to the ClubLink server. Accounts and data are stored in
+            the backend database.
           </div>
           <Alert>{error}</Alert>
           {success ? (
@@ -141,8 +143,20 @@ export default function Auth({ register = false }) {
                   autoComplete="new-password"
                 />
               )}
-              <button className="button full" type="submit">
-                {register ? "Create Account" : "Sign In"}
+              {register && (
+                <label className="consent">
+                  <input type="checkbox" name="kvkk" required /> I have read
+                  and accept the KVKK privacy notice. My name, e-mail and study
+                  details are processed only to manage club memberships and
+                  event registrations.
+                </label>
+              )}
+              <button className="button full" type="submit" disabled={busy}>
+                {busy
+                  ? "Please wait…"
+                  : register
+                    ? "Create Account"
+                    : "Sign In"}
               </button>
             </form>
           )}

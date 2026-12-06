@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Users,
@@ -221,10 +221,10 @@ export function ClubDetails() {
     (a) => a.userId === user.id && a.clubId === id && a.status !== "Rejected",
   );
   if (!club) return <Empty title="Club not found" />;
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     try {
-      apply(id, Object.fromEntries(new FormData(e.currentTarget)));
+      await apply(id, Object.fromEntries(new FormData(e.currentTarget)));
       setError("");
     } catch (err) {
       setError(err.message);
@@ -330,17 +330,22 @@ export function EventDetails() {
   const { data, user, register } = useCampus();
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const event = data.events.find((e) => e.id === id);
   if (!event) return <Empty title="Event not found" />;
   const club = data.clubs.find((c) => c.id === event.clubId);
   const rows = registeredFor(data, id);
   const mine = rows.find((r) => r.userId === user.id);
   const issue = registrationIssue(data, user, event);
-  function join() {
+  const taken = event.taken ?? rows.length;
+  async function join() {
+    setBusy(true);
     try {
-      navigate(`/confirmation/${register(id)}`);
+      navigate(`/confirmation/${await register(id)}`);
     } catch (e) {
       setError(e.message);
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -382,11 +387,11 @@ export function EventDetails() {
           <section className="card panel">
             <h2>Registration & Seats</h2>
             <strong className="seat-count">
-              {Math.max(0, event.capacity - rows.length)} seats available
+              {Math.max(0, event.capacity - taken)} seats available
             </strong>
-            <progress max={event.capacity} value={rows.length} />
+            <progress max={event.capacity} value={taken} />
             <p>
-              Capacity: {event.capacity} ({rows.length} filled)
+              Capacity: {event.capacity} ({taken} filled)
             </p>
             <p>Open to all signed-in students. No club membership required.</p>
             <Alert>{error}</Alert>
@@ -402,7 +407,7 @@ export function EventDetails() {
               <>
                 <button
                   className="button full"
-                  disabled={!!issue}
+                  disabled={!!issue || busy}
                   onClick={join}
                 >
                   Register for Event
@@ -515,8 +520,9 @@ export function Registrations({ confirmation = false }) {
               <p>{e.location}</p>
               <div className="registration-number">
                 <small>Registration Number</small>
-                <strong>{r.id}</strong>
+                <strong>{r.number || r.id}</strong>
               </div>
+              {r.status === "Confirmed" && <TicketQr ticketId={r.id} />}
               <p>Attendee: {user.name}</p>
               <div className="actions">
                 <Link className="button secondary" to={`/events/${e.id}`}>
@@ -542,9 +548,9 @@ export function Registrations({ confirmation = false }) {
                   <div className="actions">
                     <button
                       className="button danger"
-                      onClick={() => {
+                      onClick={async () => {
                         try {
-                          cancel(r.id);
+                          await cancel(r.id);
                           setConfirmId("");
                           setError("");
                         } catch (e) {
@@ -574,6 +580,30 @@ export function Registrations({ confirmation = false }) {
     </>
   );
 }
+function TicketQr({ ticketId }) {
+  const { ticketQr } = useCampus();
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let url = "";
+    let active = true;
+    ticketQr(ticketId)
+      .then((u) => {
+        url = u;
+        if (active) setSrc(u);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [ticketId]);
+  return src ? (
+    <div className="ticket-qr">
+      <img src={src} alt="Ticket QR code for event check-in" width="160" height="160" />
+      <small>Show this QR code at the entrance for check-in.</small>
+    </div>
+  ) : null;
+}
 export function Profile() {
   const { user, saveProfile } = useCampus();
   const [error, setError] = useState("");
@@ -585,10 +615,10 @@ export function Profile() {
       />
       <section className="card panel form-panel">
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             try {
-              saveProfile(Object.fromEntries(new FormData(e.currentTarget)));
+              await saveProfile(Object.fromEntries(new FormData(e.currentTarget)));
               setError("");
             } catch (err) {
               setError(err.message);

@@ -29,9 +29,13 @@ docker compose exec api python seed.py
 ```bash
 pytest -v
 ```
-There are 28 tests (24 API scenarios + 4 state machine unit tests).
+There are 31 tests (27 API scenarios + 4 state machine unit tests).
 
-## Demo accounts (after `seed.py`, password: `Demo1234`)
+## Demo accounts
+
+`seed.py` loads two demo sets. Frontend (Campus Hub) accounts use the password `Campus123!`: `alex.morgan@campus.edu` (student), `emma.carter@campus.edu` (Software and Technology Club manager), `admin@campus.edu` (system admin), `sam.wilson@campus.edu` (student).
+
+Backend/Postman accounts use the password `Demo1234`:
 | E-mail | Role |
 |---|---|
 | ayse@clubhub.edu | Robotics Club president (approves memberships) |
@@ -82,10 +86,14 @@ run.py                  starts the server (for PyCharm)
 |---|---|---|---|
 | POST | /auth/register | public | Register (KVKK consent required) |
 | POST | /auth/login | public | Get a JWT token |
-| GET | /auth/me | logged in | Current user profile |
+| GET | /auth/me | logged in | Current user profile + clubs they manage |
+| PATCH | /auth/me | logged in | Update profile (name, department, year, bio) |
+| GET | /users | SYSTEM_ADMIN | List all users |
 | POST | /clubs | logged in | Create a club (founder becomes PRESIDENT) |
 | GET | /clubs | public | List/search clubs (`?q=`) |
-| GET | /clubs/{id} | public | Club details |
+| GET | /clubs/{id} | public | Club details (with member count and manager) |
+| PATCH | /clubs/{id} | PRESIDENT / admin | Edit a club |
+| POST | /clubs/{id}/manager | SYSTEM_ADMIN | Assign the club manager (PRESIDENT) |
 | POST | /clubs/{id}/join | logged in | Apply for membership |
 | GET | /clubs/{id}/memberships | OFFICER+ | Applications (`?status_filter=PENDING`) |
 | POST | /memberships/{id}/decision | PRESIDENT | Approve / reject (`{"approve": true}`) |
@@ -104,7 +112,8 @@ run.py                  starts the server (for PyCharm)
 | POST | /tickets/{id}/cancel | ticket owner | Cancel a ticket |
 | GET | /tickets/{id}/qr | ticket owner | QR code (PNG) |
 | POST | /events/{id}/check-in | OFFICER+ | Check in with a QR token |
-| GET | /events/{id}/attendance | OFFICER+ | Attendance report |
+| GET | /events/{id}/attendance | OFFICER+ | Attendance report (with attendee names) |
+| POST | /events/{id}/attendance | OFFICER+ | Manual attendance: `{"marks": {ticket_id: "PRESENT" or "ABSENT"}}` |
 | GET | /me/memberships | logged in | My memberships |
 | GET | /me/notifications | logged in | My notifications |
 | POST | /me/notifications/read-all | logged in | Mark all as read |

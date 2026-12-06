@@ -184,9 +184,9 @@ export function ReviewApplications() {
                   <button
                     className={`button ${s === "Rejected" ? "danger-outline" : ""}`}
                     key={s}
-                    onClick={() => {
+                    onClick={async () => {
                       try {
-                        review(a.id, s);
+                        await review(a.id, s);
                         setError("");
                       } catch (e) {
                         setError(e.message);
@@ -217,7 +217,7 @@ export function EventForm() {
   const [uploading, setUploading] = useState(false);
   if ((id && !existing) || !canManage(user, existing?.clubId || user.clubId))
     return <Empty title="Event unavailable" />;
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     const values = {
       ...Object.fromEntries(new FormData(e.currentTarget)),
@@ -230,7 +230,7 @@ export function EventForm() {
       return;
     }
     try {
-      saveEvent(values, id);
+      await saveEvent(values, id);
       navigate("/manage/events");
     } catch (err) {
       setError(err.message);
@@ -430,7 +430,7 @@ export function Attendance() {
                   <tr key={r.id}>
                     <td>{data.users.find((u) => u.id === r.userId)?.name}</td>
                     <td>
-                      <code>{r.id}</code>
+                      <code>{r.number || r.id}</code>
                     </td>
                     <td>
                       <select
@@ -454,9 +454,9 @@ export function Attendance() {
           <button
             className="button attendance-save"
             disabled={!dirty}
-            onClick={() => {
+            onClick={async () => {
               try {
-                saveAttendance(eventId, marks);
+                await saveAttendance(eventId, marks);
                 setDirty(false);
                 setError("");
               } catch (e) {
@@ -479,10 +479,10 @@ export function Admin({ view = "dashboard" }) {
   const [error, setError] = useState("");
   const [selectedClub, setSelectedClub] = useState(data.clubs[0]?.id || "");
   const [selectedUser, setSelectedUser] = useState("");
-  function save(e) {
+  async function save(e) {
     e.preventDefault();
     try {
-      saveClub(Object.fromEntries(new FormData(e.currentTarget)), editing?.id);
+      await saveClub(Object.fromEntries(new FormData(e.currentTarget)), editing?.id);
       setEditing(null);
       setError("");
     } catch (err) {
@@ -643,10 +643,10 @@ export function Admin({ view = "dashboard" }) {
           <SectionTitle title="Assign a Club Manager" />
           <section className="card panel form-panel">
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 try {
-                  assignManager(selectedClub, selectedUser);
+                  await assignManager(selectedClub, selectedUser);
                   setError("");
                 } catch (err) {
                   setError(err.message);

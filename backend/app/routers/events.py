@@ -12,7 +12,8 @@ from app.config import settings
 from app.database import get_db
 from app.models import ClubRole, Event, EventStatus, Ticket, TicketStatus, User
 from app.schemas import (
-    AttendanceOut, CheckInIn, EventIn, EventOut, EventUpdate, TicketOut,
+    AttendanceMarksIn, AttendanceOut, AttendeeOut, CheckInIn, EventIn, EventOut, EventUpdate,
+    TicketOut,
 )
 from app.security import get_current_user
 from app.services import notifier
@@ -225,16 +226,50 @@ def check_in(event_id: int, body: CheckInIn, db: Session = Depends(get_db),
     return t
 
 
+def _attendance_report(e: Event) -> AttendanceOut:
+    tickets = [t for t in e.tickets if t.status != TicketStatus.CANCELLED]
+    checked = sum(t.status == TicketStatus.CHECKED_IN for t in tickets)
+    no_show = sum(t.status == TicketStatus.NO_SHOW for t in tickets)
+    reserved = len(tickets)
+    return AttendanceOut(
+        event_id=e.id, capacity=e.capacity, reserved=reserved, checked_in=checked, no_show=no_show,
+        attendance_rate=round(checked / reserved, 3) if reserved else 0.0,
+        attendees=[AttendeeOut.model_validate(t) for t in tickets],
+    )
+
+
 @router.get("/events/{event_id}/attendance", response_model=AttendanceOut)
 def attendance(event_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     e = get_event_or_404(db, event_id)
     require_club_role(db, user, e.club_id, ClubRole.OFFICER)
-    tickets = [t for t in e.tickets if t.status != TicketStatus.CANCELLED]
-    checked = sum(t.status == TicketStatus.CHECKED_IN for t in tickets)
-    no_show = sum(t.status == TicketStatus.NO_SHOW for t in tickets)
-    reserved = sum(t.status in ACTIVE_TICKET_STATUSES or t.status == TicketStatus.NO_SHOW for t in tickets)
-    return AttendanceOut(
-        event_id=e.id, capacity=e.capacity, reserved=reserved, checked_in=checked, no_show=no_show,
-        attendance_rate=round(checked / reserved, 3) if reserved else 0.0,
-        attendees=[TicketOut.model_validate(t) for t in tickets],
-    )
+    return _attendance_report(e)
+
+
+@router.post("/events/{event_id}/attendance", response_model=AttendanceOut)
+def mark_attendance(event_id: int, body: AttendanceMarksIn, db: Session = Depends(get_db),
+                    user: User = Depends(get_current_user)):
+    """Manual attendance (alternative to QR check-in): ticket id -> PRESENT / ABSENT.
+    Only RESERVED tickets can be marked; a ticket that was already marked keeps its status."""
+    e = get_event_or_404(db, event_id)
+    require_club_role(db, user, e.club_id, ClubRole.OFFICER)
+    if e.status not in (EventStatus.PUBLISHED, EventStatus.COMPLETED):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Attendance is only available for published events")
+    targets = {"PRESENT": TicketStatus.CHECKED_IN, "ABSENT": TicketStatus.NO_SHOW}
+    by_id = {t.id: t for t in e.tickets}
+    now = now_utc()
+    for ticket_id, mark in body.marks.items():
+        t = by_id.get(ticket_id)
+        target = targets.get(str(mark).upper())
+        if t is None or target is None:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Invalid attendance entry for ticket {ticket_id}")
+        if t.status == target:
+            continue
+        try:
+            transition_ticket(t, target)
+        except InvalidTransition:
+            raise HTTPException(status.HTTP_409_CONFLICT,
+                                f"Attendance for ticket {ticket_id} was already recorded as {t.status.value}")
+        if target == TicketStatus.CHECKED_IN:
+            t.checked_in_at = now
+    db.commit()
+    return _attendance_report(e)

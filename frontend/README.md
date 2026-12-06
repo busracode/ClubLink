@@ -1,16 +1,19 @@
 # Campus Hub frontend
 
-React JavaScript web application based on the supplied Stitch HTML exports. The original reference package is preserved in `../design-reference/`. This is a local frontend prototype, not a connected production system.
+React JavaScript web application based on the supplied Stitch HTML exports. The original reference package is preserved in `../design-reference/`. All data comes from the ClubLink backend (`../backend`, FastAPI) through its REST API.
 
 ## Run
 
-Use Node.js 20.11 or newer with the included lockfile.
+1. Start the backend first (see `../backend/README.md`): run `python seed.py` once, then `python run.py`. The API listens on http://127.0.0.1:8000.
+2. Start the frontend with Node.js 20.11 or newer:
 
 ```sh
 cd frontend
 npm install
 npm run dev
 ```
+
+The API address can be changed with the `VITE_API_URL` environment variable (default `http://127.0.0.1:8000`).
 
 Open the URL printed by Vite, normally http://127.0.0.1:5173.
 
@@ -23,7 +26,7 @@ The build output is `dist/`. A production web server must serve `index.html` for
 
 ## Demo accounts
 
-All accounts use the shared demo password `Campus123!`.
+These accounts are created by `backend/seed.py` and use the password `Campus123!`.
 
 | Role                 | Email                  |
 | -------------------- | ---------------------- |
@@ -31,7 +34,7 @@ All accounts use the shared demo password `Campus123!`.
 | Club Manager         | emma.carter@campus.edu |
 | System Administrator | admin@campus.edu       |
 
-Registration creates a local student profile only and deliberately uses the shared demo password. No user passwords are stored. Do not enter real personal information. The current user is stored in sessionStorage; domain records are saved in localStorage under `campus-hub-demo-v1`. Clearing that key restores the seeded demo on reload.
+Registration creates a real account in the backend (password of at least 8 characters, KVKK consent required). Passwords are hashed with bcrypt on the server. The browser keeps only the JWT access token in sessionStorage. Running `python seed.py` again resets the demo data.
 
 ## Implementation
 
@@ -52,9 +55,22 @@ Club Manager: view the assigned club dashboard, review membership requests, crea
 
 System Administrator: create/edit clubs, inspect users, and assign a Club Manager to a club. Broad assignment of administrator privileges and club deletion were intentionally not implemented because the charter does not specify them.
 
-## Backend integration still required
+## Backend integration
 
-Replace the operations exposed by `CampusProvider` with agreed API calls. Add loading/retry states around those calls and map server field errors to the existing form fields. No endpoint paths have been invented. Backend must provide authentication, session handling, permission checks, atomic capacity reservation/cancellation, registration number generation and durable storage. Frontend role guards are navigation aids, not security boundaries. Browser demo data is not synchronized across clients or tabs.
+`src/api.js` is a small fetch client that adds the JWT and turns API errors into readable messages. `src/store.jsx` keeps the same `data` shape and actions the pages already used, but loads and changes everything through the API:
+
+| Frontend action | Backend endpoint |
+| --- | --- |
+| Sign in / create account / profile | `POST /auth/login`, `POST /auth/register`, `GET` + `PATCH /auth/me` |
+| Clubs, events | `GET /clubs`, `GET /events`, `GET /clubs/{id}/events` |
+| Membership application / review | `POST /clubs/{id}/join`, `GET /clubs/{id}/memberships`, `POST /memberships/{id}/decision` |
+| Event registration / cancellation | `POST /events/{id}/tickets`, `GET /me/tickets`, `POST /tickets/{id}/cancel` |
+| Ticket QR code (confirmation page) | `GET /tickets/{id}/qr` |
+| Create / edit event | `POST /clubs/{id}/events` + `POST /events/{id}/publish`, `PATCH /events/{id}` |
+| Attendance | `GET` + `POST /events/{id}/attendance` |
+| Admin: clubs, users, managers | `POST /clubs`, `PATCH /clubs/{id}`, `GET /users`, `POST /clubs/{id}/manager` |
+
+A user is shown the Club Manager portal when they are an approved PRESIDENT or OFFICER of a club, and the System Administrator portal when their role is SYSTEM_ADMIN. Permission checks, capacity, duplicate registrations and state transitions are enforced by the backend; the checks in `src/domain.js` only give instant feedback in the UI.
 
 ## Provisional rules to confirm with Business Analyst
 
@@ -69,7 +85,7 @@ These are documented demo safeguards, not approved final requirements:
 - Profile fields, account validation and club-edit permissions need confirmation.
 - Browser-storage cover uploads are limited to 2 MB; the supplied visual prototype suggests 5 MB, which should be handled by a real upload service.
 
-The reference design includes Forgot Password, Remember Me, broad role administration and club deletion affordances without approved backend behavior. These are omitted rather than presented as working features. No QR, payment, chat, automated notifications, or waiting lists are included.
+The reference design includes Forgot Password, Remember Me, broad role administration and club deletion affordances without approved backend behavior. These are omitted rather than presented as working features. Ticket QR codes are shown on the registration confirmation page. Payment, chat and waiting lists are not included.
 
 Remote images and Google Fonts retain the supplied references and require internet access. Image failures have an accessible fallback. Some original HTML screens show inconsistent counts and simultaneous state examples; the React application derives these from the same state instead.
 

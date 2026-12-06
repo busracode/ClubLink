@@ -258,7 +258,7 @@ export function Layout() {
       </aside>
       <main id="main" className="workspace">
         <div className="demo-banner">
-          Frontend preview <span>Demo data is saved only in this browser.</span>
+          Live data <span>Connected to the ClubLink backend.</span>
         </div>
         {notice && (
           <div className="alert success" role="status">

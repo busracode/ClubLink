@@ -4,3 +4,5 @@ dist/
 .env.local
 *.log
 .qa/
+# IDE settings (local to each developer)
+.idea/

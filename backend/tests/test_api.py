@@ -210,3 +210,46 @@ def test_TC24_kvkk_anonymize(client):
     h = register_and_login(client, "del@uni.edu")
     assert client.delete("/me", headers=h).status_code == 204
     assert client.post("/auth/login", json={"email": "del@uni.edu", "password": "password123"}).status_code == 401
+
+
+# ---------- FRONTEND INTEGRATION ENDPOINTS ----------
+def _make_admin(email="root@uni.edu"):
+    from app.models import User, UserRole
+    with SessionLocal() as db:
+        u = db.query(User).filter_by(email=email).one()
+        u.role = UserRole.SYSTEM_ADMIN
+        db.commit()
+
+
+def test_TC25_me_lists_managed_clubs_and_profile_update(client, setup):
+    me = client.get("/auth/me", headers=setup["pres"]).json()
+    assert me["managed_clubs"][0]["club_role"] == "PRESIDENT"
+    r = client.patch("/auth/me", json={"department": "CS", "year": "3", "bio": "Hi"}, headers=setup["stu"])
+    assert r.status_code == 200 and r.json()["department"] == "CS"
+
+
+def test_TC26_admin_lists_users_and_assigns_manager(client, setup):
+    admin = register_and_login(client, "root@uni.edu", "Root Admin")
+    _make_admin()
+    assert client.get("/users", headers=setup["stu"]).status_code == 403
+    users = client.get("/users", headers=admin).json()
+    assert len(users) == 3
+    club = client.post("/clubs", json={"name": "Chess Club", "category": "Social"}, headers=admin).json()
+    assert club["manager_id"] is None and club["member_count"] == 0
+    stu_id = client.get("/auth/me", headers=setup["stu"]).json()["id"]
+    r = client.post(f"/clubs/{club['id']}/manager", json={"user_id": stu_id}, headers=admin)
+    assert r.status_code == 200 and r.json()["manager_id"] == stu_id
+    me = client.get("/auth/me", headers=setup["stu"]).json()
+    assert me["managed_clubs"][0]["club_id"] == club["id"]
+
+
+def test_TC27_manual_attendance(client, setup):
+    eid = setup["event"]["id"]
+    t = client.post(f"/events/{eid}/tickets", headers=setup["stu"]).json()
+    r = client.post(f"/events/{eid}/attendance", json={"marks": {str(t["id"]): "PRESENT"}}, headers=setup["pres"])
+    assert r.status_code == 200 and r.json()["checked_in"] == 1
+    assert r.json()["attendees"][0]["user"]["email"] == "stu@uni.edu"
+    r2 = client.post(f"/events/{eid}/attendance", json={"marks": {str(t["id"]): "ABSENT"}}, headers=setup["pres"])
+    assert r2.status_code == 409
+    r3 = client.post(f"/events/{eid}/attendance", json={"marks": {str(t["id"]): "PRESENT"}}, headers=setup["stu"])
+    assert r3.status_code == 403
