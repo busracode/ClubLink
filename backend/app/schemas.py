@@ -60,6 +60,7 @@ class ManagedClubOut(BaseModel):
 
 class MeOut(UserOut):
     managed_clubs: list[ManagedClubOut] = []
+    has_avatar: bool = False
 
 
 # ---------- Club ----------

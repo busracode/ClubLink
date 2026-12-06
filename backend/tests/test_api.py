@@ -271,3 +271,31 @@ def test_TC27_manual_attendance(client, setup):
     assert r2.status_code == 409
     r3 = client.post(f"/events/{eid}/attendance", json={"marks": {str(t["id"]): "PRESENT"}}, headers=setup["stu"])
     assert r3.status_code == 403
+
+
+# ---------- PROFILE PHOTO ----------
+def test_TC28_profile_photo_upload_and_reject_non_image(client, tmp_path, monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
+    h = register_and_login(client, "pic@uni.edu")
+    assert client.get("/auth/me", headers=h).json()["has_avatar"] is False
+    assert client.get("/me/avatar", headers=h).status_code == 404
+
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+    r = client.put("/me/avatar", content=png, headers={**h, "Content-Type": "image/png"})
+    assert r.status_code == 204
+    assert client.get("/auth/me", headers=h).json()["has_avatar"] is True
+    r = client.get("/me/avatar", headers=h)
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content == png
+
+    # A text file renamed to .jpg is rejected by its content, whatever the client claims.
+    r = client.put("/me/avatar", content=b"<html>not an image</html>", headers={**h, "Content-Type": "image/jpeg"})
+    assert r.status_code == 415
+    too_big = b"\xff\xd8\xff" + b"\x00" * (settings.avatar_max_bytes + 1)
+    assert client.put("/me/avatar", content=too_big, headers={**h, "Content-Type": "image/jpeg"}).status_code == 413
+    assert client.get("/me/avatar", headers=h).content == png  # the old photo is kept
+
+    jpg = b"\xff\xd8\xff" + b"\x01" * 32
+    assert client.put("/me/avatar", content=jpg, headers={**h, "Content-Type": "image/jpeg"}).status_code == 204
+    assert client.get("/me/avatar", headers=h).headers["content-type"] == "image/jpeg"
+    assert sorted(p.name for p in (tmp_path / "avatars").iterdir()) == [f"{client.get('/auth/me', headers=h).json()['id']}.jpg"]

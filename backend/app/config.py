@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     # How many minutes before the event starts check-in opens
     checkin_open_minutes_before: int = 60
     cors_origins: str = "*"
+    # Profile photos are stored as files (<upload_dir>/avatars/<user_id>.<ext>), not in the database.
+    upload_dir: str = "uploads"
+    avatar_max_bytes: int = 2 * 1024 * 1024
 
 
 settings = Settings()

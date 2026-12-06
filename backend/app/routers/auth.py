@@ -7,6 +7,7 @@ from app.models import ClubRole, Membership, MembershipStatus, User
 from app.schemas import (
     LoginIn, ManagedClubOut, MeOut, ProfileUpdate, RegisterIn, TokenOut, UserOut,
 )
+from app.services.avatars import avatar_path
 from app.security import (
     create_access_token, get_current_user, hash_password, require_system_admin, verify_password,
 )
@@ -53,6 +54,7 @@ def _me_out(db: Session, user: User) -> MeOut:
     ).order_by(Membership.club_role.desc(), Membership.id)).all()
     out = MeOut.model_validate(user)
     out.managed_clubs = [ManagedClubOut(club_id=m.club_id, club_role=m.club_role) for m in managed]
+    out.has_avatar = avatar_path(user.id) is not None
     return out
 
 
