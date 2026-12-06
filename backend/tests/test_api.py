@@ -132,6 +132,24 @@ def test_TC16_unpublished_event_R1(client, setup):
     assert r.json()["detail"]["code"] == "EVENT_NOT_PUBLISHED"
 
 
+def test_TC16b_registration_deadline_passed_R2b(client, setup):
+    cid = setup["club"]["id"]
+    ev = client.post(f"/clubs/{cid}/events", headers=setup["pres"], json={
+        "title": "Late", "location": "Z", "starts_at": iso(timedelta(days=1)),
+        "ends_at": iso(timedelta(days=1, hours=1)), "capacity": 5,
+        "registration_deadline": iso(timedelta(hours=-1))}).json()
+    client.post(f"/events/{ev['id']}/publish", headers=setup["pres"])
+    r = client.post(f"/events/{ev['id']}/tickets", headers=setup["stu"])
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "REGISTRATION_CLOSED"
+
+    ev2 = client.post(f"/clubs/{cid}/events", headers=setup["pres"], json={
+        "title": "Open", "location": "Z", "starts_at": iso(timedelta(days=2)),
+        "ends_at": iso(timedelta(days=2, hours=1)), "capacity": 5,
+        "registration_deadline": iso(timedelta(days=1))}).json()
+    client.post(f"/events/{ev2['id']}/publish", headers=setup["pres"])
+    assert client.post(f"/events/{ev2['id']}/tickets", headers=setup["stu"]).status_code == 201
+
+
 def test_TC17_cancel_ticket_frees_seat_and_can_rebook(client, setup):
     eid = setup["event"]["id"]
     t = client.post(f"/events/{eid}/tickets", headers=setup["stu"]).json()
