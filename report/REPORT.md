@@ -35,37 +35,27 @@
 
 # 5.1 Executive Summary
 
-## The problem
-Student clubs at our university are run with a patchwork of tools: Instagram and WhatsApp announcements, Google Forms for membership and event sign-ups, Excel lists for attendance and paper sign-in sheets at the door. Club officers re-type the same data several times, students cannot see in one place which events exist and whether seats are left, events are over- or under-booked, attendance numbers reported to Student Affairs are unreliable, and personal data (names, e-mails, student numbers) is scattered across personal accounts with no KVKK control.
+**Problem.** Student clubs at our university run on Instagram/WhatsApp announcements, Google Forms, Excel lists and paper sign-in sheets. Officers re-type the same data, students have no single place to see events and free seats, events are over- or under-booked, attendance reported to Student Affairs is unreliable, and personal data is scattered without KVKK control.
 
-## The proposed solution
-**ClubLink** is a web platform with three role-based portals:
+**Proposed solution.** **ClubLink** is a web platform (React SPA + FastAPI REST API + SQLite/PostgreSQL) with three role-based portals:
 
 | Role | What ClubLink gives them |
 | --- | --- |
-| 🧑‍🎓 Student | Browse clubs and events, apply for membership, reserve a seat and receive a ticket with a **QR code**, cancel, track applications and registrations |
-| 🧑‍💼 Club manager (president / officer) | Approve or reject membership applications, create and publish events with capacity and registration deadline, check attendees in by scanning their QR code with the phone or laptop camera, record attendance manually, complete or cancel events, view attendance reports; managers of several clubs switch between them from the sidebar |
-| 🛡️ System administrator | Create clubs, list users, assign club managers |
+| 🧑‍🎓 Student | Browse clubs and events, apply for membership, reserve a seat and get a **QR ticket**, cancel, track applications and registrations |
+| 🧑‍💼 Club manager | Approve applications; create and publish events with capacity and deadline; check attendees in with the camera (QR) or manually; complete/cancel events; attendance reports; switch between managed clubs |
+| 🛡️ Administrator | Create clubs, list users, assign club managers |
 
-The system is a React single-page application talking to a FastAPI REST backend with a relational database (SQLite for development, PostgreSQL in production). Publication status, event start, the registration deadline, members-only access, duplicate prevention, capacity, valid state transitions and role permissions are all enforced on the server. Passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory at registration and users can anonymise their account.
+All business rules (publication, event start, registration deadline, members-only access, duplicates, capacity, state transitions, role permissions) are enforced on the server; passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory and users can anonymise their account.
 
-## Expected value
-Over a five-year horizon (constant 2026 prices, 12 % discount rate) the system needs an initial investment of **122,000 TRY** and **45,000 TRY/year** to operate, while saving staff and officer time, printing and no-show waste worth **261,500 TRY/year** at full adoption:
+**Expected value.** Initial investment **122,000 TRY**, operating cost **45,000 TRY/year**, benefits **261,500 TRY/year** at full adoption (5 years, 12 %): **NPV 544,195 TRY**, **ROI 239.1 %**, **payback 1.05 years** (discounted 1.15). Intangible benefits: stronger student belonging, reliable participation data for Student Affairs, KVKK-compliant data handling.
 
-| Indicator | Result |
-| --- | --- |
-| Net Present Value (NPV) | **544,195 TRY** |
-| Return on Investment (5 years) | **239.1 %** |
-| Payback period | **1.05 years** (discounted: 1.15 years) |
+**Main results.**
 
-Intangible benefits include a stronger sense of belonging for students, transparent and reliable participation data for Student Affairs and KVKK-compliant handling of personal data.
-
-## Main results
-- A **working application** covering all minimum functionality of the topic (event creation, tickets/attendance, membership approval) plus QR check-in, notifications and an administrator portal. Source code: <https://github.com/busracode/ClubLink>
-- Full analysis and design models: use cases, user stories, activity diagrams, DFDs (context, level 0, level 1), decision tables with rule reduction (reservation: 64 → 7 rules), class, sequence, state machine, component and deployment diagrams, and four design patterns (State, Strategy, Observer, Repository/Dependency Injection).
-- Effort estimation: **190.75 function points**, basic COCOMO **9.89 person-months** over **5.97 months**; PERT expected duration **17.83 days** with a **99.8 %** probability of finishing within the 21-day project window.
-- Weighted decision matrix: the custom web application scored **4.25 / 5**, ahead of a commercial SaaS (3.05), a no-code solution (3.10) and a native mobile app (3.05).
-- Local verification on 6 December 2026: **32 backend tests and 12 frontend tests passed**, and the frontend production build succeeded. Live API health, three demo-account logins, authenticated profile/event responses and CORS preflight were verified. The Postman collection is available; its execution and the previously claimed eight browser scenarios require retained evidence before being reported as passed.
+- A **working application** covering the topic's minimum functionality plus QR check-in, notifications and an admin portal — <https://github.com/busracode/ClubLink>.
+- Complete analysis and design models (Sections 5.6–5.8), decision tables with rule reduction (reservation 64 → 7 rules) and five design patterns.
+- Effort: **190.75 FP**, basic COCOMO **9.89 person-months**; PERT duration **17.83 days**, **99.8 %** probability of finishing within the 21-day window.
+- Weighted decision matrix: custom web app **4.25 / 5** vs. SaaS 3.05, no-code 3.10, native app 3.05.
+- **32 backend and 12 frontend automated tests pass**; the production build succeeds.
 
 
 # 5.2 Problem Definition, Scope and Stakeholders
@@ -507,7 +497,7 @@ Nominal effort: E_nom = 3.2 × 3.852^1.05 = 3.2 × 4.1207 = **13.19 person-month
 E = E_nom × EAF = 13.19 × 0.8216 = **10.83 person-months**; D = 2.5 × 10.83^0.38 = **6.18 months**; P = 10.83 / 6.18 = **1.75 persons**.
 
 ### Interpretation
-COCOMO predicts about **10 person-months**, whereas the team delivered the system in about 3 weeks. The gap is expected: COCOMO was calibrated on traditional industrial projects that include full documentation, formal reviews, and maintenance-quality code written without modern frameworks. Our team relied heavily on productive frameworks (FastAPI, React, SQLAlchemy), generated API documentation, AI coding assistants (declared in Section 5.14) and a reduced scope. The estimate therefore represents the effort a professional team would budget for the same functionality, and it is used as the development-cost basis in the sensitivity discussion of Section 5.11.
+COCOMO predicts about **10 person-months**, while the team delivered in about 3 weeks. COCOMO is calibrated on industrial projects without modern frameworks; our team used FastAPI, React and SQLAlchemy, AI coding assistants (Section 5.14) and a reduced scope. The estimate is therefore the budget a professional team would need and is used in the sensitivity analysis (Section 5.11.6).
 
 ## 5.5.5 PERT chart and critical path analysis
 Durations are in working days. Expected time tₑ = (a + 4m + b) / 6 and variance σ² = ((b − a) / 6)². ES/EF come from the forward pass, LS/LF from the backward pass; slack = LS − ES. **Bold** activities are critical (slack = 0).
@@ -1378,7 +1368,7 @@ flowchart LR
 
 ## 5.7.5 UML deployment diagram
 
-This is a proposed deployment architecture. Local SQLite operation is verified; the Nginx/HTTPS/PostgreSQL production arrangement has not been demonstrated by the local test run. The checked-in Docker Compose file is a development configuration.
+Proposed production deployment (locally verified with SQLite; the Nginx/PostgreSQL setup has not been run in production).
 ```mermaid
 flowchart LR
     subgraph Client["«device» Student / officer smartphone or PC"]
@@ -1710,25 +1700,12 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 **Conclusion:** legally feasible ✅, provided the privacy notice text is approved by the university's legal / data protection office before go-live.
 
 ## 5.10.4 Schedule feasibility
-*Can it be delivered on time?*
-- Project window: 16 November – 6 December 2026 (21 days).
-- PERT expected duration: **17.83 days**, σ = 1.10 days → probability of finishing within 21 days ≈ **99.8 %** (Section 5.5.5).
-- Critical path: initiation → fact-finding → requirements → analysis models → software design → backend → integration → testing → report → presentation. Non-critical tasks (literature review, value analysis, UX design) have slack and run in parallel.
-- Scope was controlled with MoSCoW priorities; *could-have* features (e-mail notifications, waiting lists, payments) were moved out of scope.
+*Can it be delivered on time?* The PERT analysis (Section 5.5.5) gives an expected duration of **17.83 days** against a 21-day window (P ≈ **99.8 %**); non-critical tasks ran in parallel and *could-have* features (e-mail, waiting lists, payments) were kept out of scope with MoSCoW priorities.
 
 **Conclusion:** schedule feasible ✅ — the working application was delivered before the deadline.
 
 ## 5.10.5 Economic feasibility
-*Do the benefits outweigh the costs?* Detailed in Section 5.11.
-
-| Indicator | Value |
-| --- | --- |
-| Initial investment | 122,000 TRY |
-| Annual operating cost | 45,000 TRY |
-| Annual benefit at full adoption | 261,500 TRY |
-| NPV (5 years, 12 %) | 544,195 TRY |
-| ROI (5 years) | 239.1 % |
-| Payback period | 1.05 years |
+*Do the benefits outweigh the costs?* Yes — Section 5.11 shows an initial investment of 122,000 TRY, operating costs of 45,000 TRY/year and benefits of 261,500 TRY/year, giving **NPV 544,195 TRY**, **ROI 239.1 %** and **payback 1.05 years**.
 
 **Conclusion:** economically feasible ✅ — NPV stays positive even if benefits are 50 % lower (129,990 TRY) or the discount rate is 25 % (359,813 TRY).
 
@@ -1862,23 +1839,20 @@ The project remains worthwhile under all scenarios.
 # 5.12 Implementation and Testing
 
 ## 5.12.1 Screenshots of the working application
-> Screenshots were taken from the running application (React frontend connected to the FastAPI backend with the demo data from `seed.py`). In the test environment external images could not be loaded, so cards show the image placeholder; on a normal internet connection the cover photos appear. *[TEAM: optionally replace with screenshots from your own machine and add a screenshot of the Swagger API documentation at http://127.0.0.1:8000/docs.]*
+Screenshots from the running application (React frontend + FastAPI backend, demo data from `seed.py`). Card images show a placeholder where external images could not be loaded.
 
-| | |
-| --- | --- |
-| ![Registration with KVKK consent](images/01_register_kvkk.png) **Fig. 1** Registration with mandatory KVKK consent | ![Login](images/02_login.png) **Fig. 2** Login with demo accounts |
-| ![Student dashboard](images/03_student_dashboard.png) **Fig. 3** Student dashboard | ![Explore clubs](images/04_explore_clubs.png) **Fig. 4** Club catalogue with search and categories |
-| ![Events](images/05_events.png) **Fig. 5** Event list with date and category filters | ![Event details](images/06_event_details.png) **Fig. 6** Event details with live seat count |
-| ![Ticket confirmation with QR](images/07_ticket_confirmation_qr.png) **Fig. 7** Ticket confirmation with registration number and QR code | ![My applications](images/08_my_applications.png) **Fig. 8** Student's membership applications |
-| ![My registrations](images/09_my_registrations.png) **Fig. 9** Student's registrations with cancel option | ![Manager dashboard](images/10_manager_dashboard.png) **Fig. 10** Club manager dashboard |
-| ![Review applications](images/11_review_applications.png) **Fig. 11** Reviewing membership applications | ![Create event](images/12_create_event.png) **Fig. 12** Creating an event |
-| ![Attendance](images/13_attendance.png) **Fig. 13** Recording attendance | ![Admin dashboard](images/14_admin_dashboard.png) **Fig. 14** System administrator dashboard |
-| ![Admin role assignment](images/15_admin_roles.png) **Fig. 15** Assigning a club manager | ![QR check-in](images/16_qr_checkin.png) **Fig. 16** QR check-in page: camera scan or typed code, result, checked-in list, Complete/Cancel Event |
-| ![Club switcher](images/17_club_switcher.png) **Fig. 17** Club switcher (*Managing* selector) for a manager of two clubs | |
+| | | |
+| --- | --- | --- |
+| ![Registration with KVKK consent](images/01_register_kvkk.png) **Fig. 1** Registration with mandatory KVKK consent | ![Login](images/02_login.png) **Fig. 2** Login with demo accounts | ![Student dashboard](images/03_student_dashboard.png) **Fig. 3** Student dashboard |
+| ![Explore clubs](images/04_explore_clubs.png) **Fig. 4** Club catalogue with search and categories | ![Events](images/05_events.png) **Fig. 5** Event list with date and category filters | ![Event details](images/06_event_details.png) **Fig. 6** Event details with live seat count |
+| ![Ticket confirmation with QR](images/07_ticket_confirmation_qr.png) **Fig. 7** Ticket confirmation with registration number and QR code | ![My applications](images/08_my_applications.png) **Fig. 8** Student's membership applications | ![My registrations](images/09_my_registrations.png) **Fig. 9** Student's registrations with cancel option |
+| ![Manager dashboard](images/10_manager_dashboard.png) **Fig. 10** Club manager dashboard | ![Review applications](images/11_review_applications.png) **Fig. 11** Reviewing membership applications | ![Create event](images/12_create_event.png) **Fig. 12** Creating an event |
+| ![Attendance](images/13_attendance.png) **Fig. 13** Recording attendance | ![Admin dashboard](images/14_admin_dashboard.png) **Fig. 14** System administrator dashboard | ![Admin role assignment](images/15_admin_roles.png) **Fig. 15** Assigning a club manager |
+| ![QR check-in](images/16_qr_checkin.png) **Fig. 16** QR check-in page: camera scan or typed code, result, checked-in list, Complete/Cancel Event | ![Club switcher](images/17_club_switcher.png) **Fig. 17** Club switcher (*Managing* selector) for a manager of two clubs |  |
 
 ## 5.12.2 Test strategy
 
-**Evidence update — 6 December 2026.** Tests were run with the local Python 3.12 environment and SQLite. The 32-test backend run (28 API tests TC01–TC27 plus TC16b, and 4 state-machine tests) passed with one Starlette/httpx deprecation warning; the 12 frontend domain tests and the Vite build also passed. Unit/API success is not evidence of complete browser coverage, load capacity or legal compliance. No retained Newman run report or reproducible eight-scenario E2E suite was identified in this review; earlier success claims for those checks are therefore pending verification, not treated as failures.
+Tests were run on 6 December 2026 with Python 3.12 and SQLite: **32 backend tests** (28 API tests TC01–TC27 + TC16b, 4 state-machine tests) and **12 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs have no retained evidence yet and are listed as pending.
 
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
@@ -1937,47 +1911,28 @@ ClubLink/
 └── report/             this report
 ```
 
-**Requirements:** Python 3.11+ (verified locally with 3.12), Node.js 20.11+ and npm. Use two terminals. The complete setup and troubleshooting guide is in the repository [README](../README.md).
+**Requirements:** Python 3.11+, Node.js 20.11+ and npm. Full setup and troubleshooting: repository [README](../README.md).
 
-**1 — Backend first-time setup (PowerShell, from repository root)**
 ```powershell
+# Terminal 1 — backend (first run)
 cd backend
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
-Use `python` instead of `py` if that is the installed command. Set `DATABASE_URL=sqlite:///./clubhub.db`, a newly generated random `JWT_SECRET`, and `CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173` in `.env`. Do not commit secrets. Always run backend commands from `backend/`.
+Copy-Item .env.example .env          # set JWT_SECRET to a random value
+.\.venv\Scripts\python.exe seed.py    # demo data (resets the database)
+.\.venv\Scripts\python.exe run.py     # API http://127.0.0.1:8000, docs /docs
 
-**Demo data warning:** `seed.py` drops and recreates the configured database tables. Run it only for a new/disposable local database. For the documented SQLite configuration:
-```powershell
-if (-not (Test-Path clubhub.db)) { .\.venv\Scripts\python.exe seed.py }
-.\.venv\Scripts\python.exe run.py
-```
-API: http://127.0.0.1:8000; documentation: `/docs`; health check: `/health`.
-
-**2 — Frontend (second terminal, from repository root)**
-```powershell
+# Terminal 2 — frontend
 cd frontend
 npm ci
-npm run dev -- --port 5173 --strictPort
+npm run dev -- --port 5173           # open http://127.0.0.1:5173
+
+# Tests
+cd backend;  .\.venv\Scripts\python.exe -m pytest -v
+cd frontend; npm test; npm run build
 ```
-Open http://127.0.0.1:5173. The default API URL is `http://127.0.0.1:8000`; override it with `VITE_API_URL` in `frontend/.env.local` and restart Vite. Update backend CORS if the frontend origin changes.
 
-**3 — Demo accounts:** `alex.morgan@campus.edu` (Student), `emma.carter@campus.edu` (Club Manager), `admin@campus.edu` (System Administrator), all with `Campus123!` after seeding. New student accounts use their chosen passwords.
-
-**4 — Verification (run each command in its stated directory)**
-```powershell
-# backend/
-.\.venv\Scripts\python.exe -m pytest -v
-# frontend/
-npm test
-npm run build
-```
-Tests recreate `backend/test.db`, not the application database. The frontend build is written to `frontend/dist/`. Backend records persist in the configured database; the frontend retains loaded data in React memory and stores the JWT in `sessionStorage`. It does not use browser localStorage as its application database.
-
-For later starts, run only the backend and frontend start commands; do not reinstall or reseed every time. Stop servers with `Ctrl+C`. On macOS/Linux, use `python3 -m venv .venv` and `./.venv/bin/python`.
-
-**Optional Docker development path:** `docker compose up --build` in `backend/` starts API and PostgreSQL. It has not been verified in this local audit and uses development credentials/permissive CORS. It is not a production-ready deployment claim.
+**Demo accounts** (password `Campus123!`): `alex.morgan@campus.edu` (student), `emma.carter@campus.edu` (club manager), `admin@campus.edu` (administrator). On macOS/Linux use `python3 -m venv .venv` and `./.venv/bin/python`. `docker compose up --build` in `backend/` starts the API with PostgreSQL (development configuration).
 
 ### Current limitations
 

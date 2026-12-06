@@ -11,7 +11,7 @@
 | Repository | <https://github.com/busracode/ClubLink> |
 | Submission date | 6 December 2026 |
 
-> **Version note (6 December 2026):** `REPORT.md` is the updated technical source. It now covers the registration-deadline rule (decision table 64 → 7 rules, TC16b), the QR check-in page with Complete/Cancel Event and the club switcher. The existing DOCX and PDF are earlier exports and do **not** contain these changes; re-export them from `REPORT.md` before submission.
+> **Version note (6 December 2026):** `REPORT.md` is the updated technical source. It now covers the registration-deadline rule (decision table 64 → 7 rules, TC16b), the QR check-in page with Complete/Cancel Event and the club switcher. `ClubLink_Report.pdf` and `ClubLink_Report.docx` were regenerated from this `REPORT.md` on 6 December 2026 (diagrams rendered as images). If you edit `REPORT.md` or the DOCX again (e.g. AI usage table, signatures), export the PDF again.
 
 ## 📄 Files
 | File | What it is |
