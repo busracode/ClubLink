@@ -6,7 +6,7 @@
 | --- | --- |
 | Course | SWE307 – Software Systems Analysis and Design (Fall 2026) |
 | Instructor | Dr. Alper ÖNER |
-| Group | *[Group No. and group name]* |
+| Group | Group 12 — ClubLink (leader: Ali Abbara) |
 | Topic | Event and student club management platform — event creation, tickets/attendance, membership approval *(example topic 7)* |
 | Repository | <https://github.com/busracode/ClubLink> |
 | Submission date | 6 December 2026 |
@@ -68,7 +68,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | **5.12** Screenshots | 5.12.1 | ✅ (optional: add Swagger screenshot) |
 | Test cases and results | 5.12.2–5.12.3 | ✅ (optional: usability test) |
 | Repository link and run instructions | 5.12.4 | ✅ |
-| **5.13** Role and contribution matrix, signed by all | 5.13 | ⚠️ TEAM TODO: names, IDs, contributions, signatures |
+| **5.13** Role and contribution matrix, signed by all | 5.13 | ✅ filled · ⚠️ TEAM TODO: signatures, check section split |
 | **5.14** AI usage statement for 5.1–5.13 and software | 5.14 | ⚠️ TEAM TODO: fill in the table |
 | **5.15** References in one consistent style | 5.15 (APA 7) | ✅ |
 

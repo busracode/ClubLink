@@ -6,9 +6,13 @@
 | --- | --- |
 | Course | SWE307 – Software Systems Analysis and Design (Fall 2026) |
 | Instructor | Dr. Alper ÖNER |
-| Group | *[Group No. and group name]* |
-| Group members | *[Names and student IDs — see Section 5.13]* |
-| Topic | Event and student club management platform — event creation, tickets/attendance, membership approval |
+| Group | Group 12 — **ClubLink** |
+| Project title | University Club and Event Management Platform |
+| Topic source | Example topic (No. 7: Event and student club management platform) |
+| Group leader | Ali Abbara (220911236) |
+| Group size | 8 members, mixed sections (Section 1 + Section 2) |
+| Group members | Bilgesu Karakurum (2309111044) · Rumeysa Bal (220911785) · Ali Abbara (220911236) · Ayşe Sude Şirin (2309011078) · Aleyna Öner (2309111078) · Büşra Ceylan (2309111011) · Zelal Bayram (2309111074) · Arda Duman (2309111032) |
+| Scope | Event creation, tickets/attendance, membership approval |
 | Repository | <https://github.com/busracode/ClubLink> |
 | Submission date | 6 December 2026 |
 
@@ -1918,29 +1922,33 @@ Optional: import `backend/ClubHub.postman_collection.json` into Postman and run 
 
 # 5.13 Team Roles and Contribution Matrix
 
-> ⚠️ **TEAM TODO:** Fill in every member's name, student ID, section and contributions. The matrix must match the group registration file, and **all members must sign or approve it**. Every member must be able to explain their own part during the presentation.
+Group 12 — 8 members. Every member is able to explain their own part during the presentation.
 
 | Student name | Student ID | Course section | Role(s) | Report sections written | Diagrams produced | Code / modules developed | Other contributions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Aleyna Öner | *[ID]* | *[Section 1/2]* | Backend Developer | *[e.g. 5.7, 5.8, 5.12]* | *[e.g. class, sequence, state machine, component, deployment, ER diagrams]* | `backend/` — data model, REST API, business rules (state machine, ticket policy, notifier, permissions), security and KVKK features, automated tests, Postman collection; frontend–backend integration | *[e.g. database design, API documentation]* |
-| Büşra Ceylan | *[ID]* | *[Section 1/2]* | Frontend Developer / UX-UI Designer | *[…]* | *[e.g. screen designs, user flows]* | `frontend/` — React pages, components, routing, styling; `design-reference/` | *[…]* |
-| *[Name]* | *[ID]* | *[Section]* | Project Manager | *[e.g. 5.1, 5.5]* | *[e.g. WBS, PERT, Gantt]* | – | *[e.g. coordination, schedule]* |
-| *[Name]* | *[ID]* | *[Section]* | Business Analyst | *[e.g. 5.2, 5.4, 5.6]* | *[e.g. fishbone, use case, activity, DFDs, decision tables]* | – | *[e.g. survey, interviews]* |
-| *[Name]* | *[ID]* | *[Section]* | System Architect | *[e.g. 5.8, 5.9]* | *[e.g. architecture, component, deployment]* | *[…]* | *[…]* |
-| *[Name]* | *[ID]* | *[Section]* | QA / Test Engineer | *[e.g. 5.12]* | – | *[e.g. test cases, end-to-end tests]* | *[e.g. usability test]* |
-| *[Name]* | *[ID]* | *[Section]* | Value / Finance Analyst | *[e.g. 5.10, 5.11]* | – | – | *[e.g. FPA, COCOMO, NPV/ROI]* |
-| *[Name]* | *[ID]* | *[Section]* | *[Role]* | *[…]* | *[…]* | *[…]* | *[e.g. literature review 5.3, references 5.15, video]* |
+| Bilgesu Karakurum | 2309111044 | Section 2 | Project Manager | 5.1 Executive Summary; 5.5 Software Process Model and Project Management | WBS, PERT chart, Gantt chart, critical path | – | Project planning, team coordination, effort estimation (FPA, COCOMO) |
+| Rumeysa Bal | 220911785 | Section 2 | Business Analyst | 5.2 Problem Definition, Scope and Stakeholders; 5.4 Fact-Finding and Requirements Analysis; 5.6 Analysis Models | Stakeholder power–interest grid, fishbone diagram, use case diagram, activity diagrams, DFDs (context, level 0, level 1), decision tables | – | Club and event management requirements, stakeholder analysis, use case descriptions, user stories |
+| Ali Abbara | 220911236 | Section 1 | System Architect *(group leader)* | 5.7 Software Design; 5.8.1–5.8.2 Architecture and technology stack; 5.9 Alternative Approaches | Class, sequence, state machine, component, deployment and architecture diagrams | – | Design patterns, evaluation of alternative architectures, weighted decision matrix |
+| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flow diagrams (`design-reference/`) | `design-reference/` — high-fidelity screen prototypes | Club and event management screen designs, wireframes and user flows |
+| Aleyna Öner | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security and KVKK | ER diagram (data model) | `backend/` — database design, REST API, event management logic, membership approval, ticket management and QR check-in, security and KVKK features, Postman collection; frontend–backend integration | Database design, API documentation |
+| Büşra Ceylan | 2309111011 | Section 1 | Frontend / Mobile Developer | 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — club and event interfaces, membership and event registration screens, routing, styling, API integration | Responsive web interface |
+| Zelal Bayram | 2309111074 | Section 2 | QA / Test Engineer | 5.12.2–5.12.3 Test strategy, test cases and results | – | Test cases for event registration, ticketing, attendance and membership approval | Test execution, bug reporting and test documentation |
+| Arda Duman | 2309111032 | Section 2 | Value / Finance Analyst | 5.10 Feasibility Analysis; 5.11 Value and Benefit Analysis | – | – | Cost–benefit analysis, NPV, ROI and payback period calculations |
 
-**Approval** — *Each member signs or writes "Approved" with the date.*
+*5.3 Academic Literature Review, 5.14 AI Usage Statement and 5.15 References were prepared jointly by the team. [TEAM: adjust the "Report sections written" column if your actual split was different.]*
 
-| Student name | Signature / approval | Date |
-| --- | --- | --- |
-| Aleyna Öner | | |
-| Büşra Ceylan | | |
-| *[Name]* | | |
-| *[Name]* | | |
-| *[Name]* | | |
-| *[Name]* | | |
+**Approval** — each member signs or writes "Approved" with the date.
+
+| Student name | Student ID | Signature / approval | Date |
+| --- | --- | --- | --- |
+| Bilgesu Karakurum | 2309111044 | | |
+| Rumeysa Bal | 220911785 | | |
+| Ali Abbara | 220911236 | | |
+| Ayşe Sude Şirin | 2309011078 | | |
+| Aleyna Öner | 2309111078 | | |
+| Büşra Ceylan | 2309111011 | | |
+| Zelal Bayram | 2309111074 | | |
+| Arda Duman | 2309111032 | | |
 
 
 # 5.14 AI Usage Statement
