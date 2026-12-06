@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ClubLink — Final Presentation</title>
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+:root{--navy:#13203f;--blue:#2347d6;--cream:#f6f4ef;--ink:#1c2436;--muted:#5b6478;--line:#d9dde6;--card:#fff;--orange:#f0a93b}
+@page{size:1440px 810px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#888}
+.slide{width:1440px;height:810px;background:var(--cream);color:var(--ink);font-family:Inter,sans-serif;font-size:19px;line-height:1.45;padding:86px 96px 64px;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.slide.dark{background:var(--navy);color:#fff}
+.kicker{font-family:"Space Grotesk";font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:15px;color:var(--blue);margin:0 0 10px}
+.dark .kicker{color:var(--orange)}
+h1{font-family:"Space Grotesk";font-weight:700;font-size:84px;line-height:1.05;margin:0 0 22px}
+h2{font-family:"Space Grotesk";font-weight:700;font-size:40px;line-height:1.15;margin:0 0 34px;color:var(--ink)}
+h3{font-family:"Space Grotesk";font-weight:700;font-size:21px;margin:0 0 8px}
+.lead{font-size:24px;max-width:960px;color:#dfe5f3}
+.grid{display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.card p{margin:0;color:var(--muted);font-size:17px}
+.num{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:44px;line-height:1;margin-bottom:10px}
+.big{font-family:"Space Grotesk";font-weight:700;color:var(--blue);font-size:96px;line-height:1}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{font-family:"Space Grotesk";font-weight:700;text-align:left;font-size:15px;border-bottom:2px solid var(--ink);padding:8px 8px}
+td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:top}
+tr.total td{background:#e3e9fb;font-weight:600}
+.c{text-align:center}
+ul{margin:0;padding-left:20px}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:14px;color:var(--blue);font-weight:600}
+.shot{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;box-shadow:0 2px 10px rgba(19,32,63,.08)}
+.shot img{display:block;width:100%}
+.footer{position:absolute;left:96px;bottom:44px;font-size:15px;color:#b9c3da}
+.members{position:absolute;left:96px;right:96px;bottom:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 30px;font-size:16px}
+.members b{display:block;font-family:"Space Grotesk";font-weight:700;font-size:17px;color:#fff}
+.members span{color:#b9c3da}
+.uc{display:grid;grid-template-columns:150px 1fr;gap:0;align-items:center}
+.actor{font-family:"Space Grotesk";font-weight:700;font-size:16px;text-align:center}
+.actor svg{display:block;margin:0 auto 4px}
+.ovals{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;border-left:2px solid #b7c3e6;padding-left:16px}
+.oval{border:1.5px solid var(--blue);border-radius:999px;padding:5px 14px;font-size:14px;background:#fff}
+.oval.new{background:#e3e9fb}
+.boundary{border:2px dashed #9aa6c4;border-radius:14px;padding:12px 18px;position:relative}
+.boundary .lbl{position:absolute;top:-12px;left:18px;background:var(--cream);padding:0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+</style></head><body>
+
+<!-- 1 Title -->
+<section class="slide dark">
+  <div style="margin-top:60px">
+  <p class="kicker">Group 12 · Final presentation</p>
+  <h1>ClubLink</h1>
+  <p class="lead">One platform for student clubs: membership approval, capacity-controlled event tickets and QR check-in.</p>
+  </div>
+  <div class="members">
+    <div><b>Bilgesu Karakurum</b><span>2309111044</span></div><div><b>Rumeysa Bal</b><span>220911785</span></div><div><b>Ali Abbara</b><span>220911236</span></div><div><b>Ayşe Sude Şirin</b><span>2309011078</span></div>
+    <div><b>Aleyna Öner</b><span>2309111078</span></div><div><b>Büşra Ceylan</b><span>2309111011</span></div><div><b>Zelal Bayram</b><span>2309111074</span></div><div><b>Arda Duman</b><span>2309111032</span></div>
+  </div>
+</section>
+
+<!-- 2 Problem -->
+<section class="slide">
+  <p class="kicker">The problem</p>
+  <h2>Club life runs on forms, DMs and paper</h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);height:330px">
+    <div class="card"><div class="num">01</div><h3>Membership</h3><p>Requests come through Google Forms and Instagram; students rarely hear back.</p></div>
+    <div class="card"><div class="num">02</div><h3>Events</h3><p>No single calendar and no seat count: some events overflow, others stay empty.</p></div>
+    <div class="card"><div class="num">03</div><h3>Attendance</h3><p>Paper sign-in sheets, re-typed later; numbers sent to Student Affairs are unreliable.</p></div>
+    <div class="card"><div class="num">04</div><h3>Personal data</h3><p>Names and phone numbers spread over chats and drives, with no consent record (KVKK).</p></div>
+  </div>
+  <p style="font-size:22px;margin-top:36px;max-width:1100px;color:var(--muted)">Students, officers and Student Affairs lack one reliable, privacy-compliant system for memberships, registrations and attendance.</p>
+</section>
+
+<!-- 3 Scope -->
+<section class="slide">
+  <p class="kicker">Objectives and scope</p>
+  <h2>What ClubLink does, and what it leaves out</h2>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr;gap:40px">
+    <div><h3>In scope</h3><ul>
+      <li>Registration and login with KVKK consent</li>
+      <li>Club catalogue, membership application and approval</li>
+      <li>Event creation, publishing, cancellation, completion</li>
+      <li>Capacity-controlled tickets with registration deadline</li>
+      <li>QR tickets, camera QR check-in and manual attendance</li>
+      <li>Student dashboard, profile photos, in-app notifications</li>
+      <li>Admin: users list and club manager assignment</li></ul></div>
+    <div><h3>Out of scope</h3><ul>
+      <li>University single sign-on</li><li>Paid tickets and payment gateway</li>
+      <li>Native iOS / Android apps (web app is responsive)</li><li>E-mail, SMS and push notifications</li><li>Club budgets, elections, waiting lists</li></ul></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card"><span class="tag">23 functional requirements</span><p>MoSCoW prioritised</p></div>
+    <div class="card"><span class="tag">17 user stories</span><p>Student, officer, admin</p></div>
+    <div class="card"><span class="tag">O4: check-in under 5 s</span><p>per attendee, via QR</p></div>
+  </div>
+</section>
+
+<!-- 4 Analysis: use cases + effort (NEW) -->
+<section class="slide">
+  <p class="kicker">Analysis and project management</p>
+  <h2>17 use cases, 190.75 function points, 17.83 days</h2>
+  <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:34px">
+    <div class="boundary"><span class="lbl">ClubLink system · use case diagram (simplified)</span>
+      <div class="uc">
+        <div class="actor"><svg width="34" height="40" viewBox="0 0 34 40"><circle cx="17" cy="7" r="6" fill="none" stroke="#13203f" stroke-width="2"/><path d="M17 13v13M5 18h24M17 26l-9 12M17 26l9 12" stroke="#13203f" stroke-width="2" fill="none"/></svg>Student</div>
+        <div class="ovals"><span class="oval">Register / log in</span><span class="oval">Browse clubs and events</span><span class="oval">Apply for membership</span><span class="oval">Reserve ticket «include» validate rules</span><span class="oval">View ticket and QR</span><span class="oval">Cancel ticket</span><span class="oval new">Manage profile and photo</span></div>
+        <div class="actor"><svg width="34" height="40" viewBox="0 0 34 40"><circle cx="17" cy="7" r="6" fill="none" stroke="#13203f" stroke-width="2"/><path d="M17 13v13M5 18h24M17 26l-9 12M17 26l9 12" stroke="#13203f" stroke-width="2" fill="none"/></svg>Club manager</div>
+        <div class="ovals"><span class="oval">Review applications «include» notify</span><span class="oval">Create / publish event</span><span class="oval new">QR check-in</span><span class="oval">Manual attendance</span><span class="oval">Attendance report</span><span class="oval new">Complete / cancel event</span><span class="oval new">Switch managed club</span></div>
+        <div class="actor"><svg width="34" height="40" viewBox="0 0 34 40"><circle cx="17" cy="7" r="6" fill="none" stroke="#13203f" stroke-width="2"/><path d="M17 13v13M5 18h24M17 26l-9 12M17 26l9 12" stroke="#13203f" stroke-width="2" fill="none"/></svg>Administrator</div>
+        <div class="ovals"><span class="oval">Manage clubs</span><span class="oval">Assign club manager</span><span class="oval">List users</span></div>
+      </div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Estimate</th><th>Steps (report 5.5)</th><th>Result</th></tr>
+        <tr><td>Function points</td><td>UFP 175 × VAF 1.09</td><td><b>190.75 FP</b></td></tr>
+        <tr><td>Basic COCOMO</td><td>2.4 × 3.852<sup>1.05</sup> KLOC</td><td><b>9.89 PM</b>, 5.97 months</td></tr>
+        <tr><td>PERT</td><td>Critical path A–B–C–F–H–I–K–L–N–O</td><td><b>17.83 days</b></td></tr>
+        <tr><td>Deadline risk</td><td>Z = (21 − 17.83) / 1.099 = 2.88</td><td><b>P ≈ 99.8 %</b></td></tr>
+      </table>
+      <p style="font-size:15px;color:var(--muted);margin-top:16px">Highlighted use cases were added in the last increment. COCOMO's ~10 person-months is what a professional team would budget; we delivered in 3 weeks with modern frameworks and a reduced scope.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Decision table -->
+<section class="slide">
+  <p class="kicker">Decision table · ticket reservation</p>
+  <h2>64 possible rules, reduced to 7</h2>
+  <div class="grid" style="grid-template-columns:1fr 260px;gap:28px">
+    <table>
+      <tr><th>Condition</th><th class="c">R1</th><th class="c">R2</th><th class="c">R3</th><th class="c">R4</th><th class="c">R5</th><th class="c">R6</th><th class="c">R7</th></tr>
+      <tr><td>C1 Event is published</td><td class="c">N</td><td class="c">Y</td><td class="c">Y</td><td class="c">Y</td><td class="c">Y</td><td class="c">Y</td><td class="c">Y</td></tr>
+      <tr><td>C2 Event has not started</td><td class="c">–</td><td class="c">N</td><td class="c">Y</td><td class="c">Y</td><td class="c">Y</td><td class="c">Y</td><td class="c">Y</td></tr>
+      <tr><td>C3 Registration deadline passed</td><td class="c">–</td><td class="c">–</td><td class="c">Y</td><td class="c">N</td><td class="c">N</td><td class="c">N</td><td class="c">N</td></tr>
+      <tr><td>C4 Members-only, not a member</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">Y</td><td class="c">N</td><td class="c">N</td><td class="c">N</td></tr>
+      <tr><td>C5 Already has active ticket</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">Y</td><td class="c">N</td><td class="c">N</td></tr>
+      <tr><td>C6 Seats available</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">N</td><td class="c">Y</td></tr>
+      <tr class="total"><td>Outcome</td><td class="c">Not published</td><td class="c">Started</td><td class="c">Closed</td><td class="c">Members only</td><td class="c">Duplicate</td><td class="c">Sold out</td><td class="c">Ticket created</td></tr>
+    </table>
+    <div class="grid" style="gap:14px">
+      <div class="card"><div class="num">2⁶ = 64</div><p>complete table, 6 binary conditions</p></div>
+      <div class="card"><div class="num">7</div><p>rules after merging "don't care" entries: 32 + 16 + 8 + 4 + 2 + 1 + 1</p></div>
+      <div class="card"><h3>In the code</h3><p>One rule class per column in ticket_policy.py; rejections return 409 with a code (e.g. REGISTRATION_CLOSED)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Design -->
+<section class="slide">
+  <p class="kicker">Software design</p>
+  <h2>Domain model and five design patterns</h2>
+  <div class="grid" style="grid-template-columns:440px 1fr;gap:34px">
+    <div class="shot" style="height:470px;display:flex;align-items:center"><img src="img/class_diagram.png" alt="UML class diagram"></div>
+    <table>
+      <tr><th>Pattern</th><th>Where it lives</th></tr>
+      <tr><td><b>State</b></td><td>Membership, event and ticket lifecycles in one transition table</td></tr>
+      <tr><td><b>Strategy / Chain</b></td><td>One class per reservation rule, checked in order; the deadline rule was added as one new class</td></tr>
+      <tr><td><b>Observer</b></td><td>Domain events publish notifications to listeners</td></tr>
+      <tr><td><b>Repository / DI</b></td><td>Database session and current user injected per request</td></tr>
+      <tr><td><b>Provider / Facade</b></td><td>Frontend store hides every API call from the pages</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 7 Architecture -->
+<section class="slide">
+  <p class="kicker">Technical architecture</p>
+  <h2>Three tiers, one REST contract</h2>
+  <div class="grid" style="grid-template-columns:1fr 90px 1fr 90px 1fr;align-items:center;gap:10px">
+    <div class="card" style="height:220px"><span class="tag">Client</span><h3>React 19 + Vite SPA</h3><p>React Router pages, Provider/Facade store, JWT in session storage, QR scanning with BarcodeDetector or jsQR, collapsible sidebar</p></div>
+    <div class="c" style="color:var(--muted);font-size:15px"><div style="font-size:40px;color:var(--blue)">➜</div>REST / JSON + JWT</div>
+    <div class="card" style="height:220px"><span class="tag">Server</span><h3>FastAPI (Python)</h3><p>Routers → services (state machine, ticket policy, notifier, permissions, avatars) → Pydantic schemas, bcrypt, QR generation</p></div>
+    <div class="c" style="color:var(--muted);font-size:15px"><div style="font-size:40px;color:var(--blue)">➜</div>SQLAlchemy 2 ORM</div>
+    <div class="card" style="height:220px"><span class="tag">Data</span><h3>PostgreSQL / SQLite</h3><p>Users, clubs, memberships, events, tickets, notifications; profile photos as files in uploads/avatars</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:26px">
+    <div class="card"><h3>Security and KVKK</h3><p>Consent timestamp, hashed passwords, role checks on every endpoint, photo type checked from file content (≤ 2 MB), anonymisation also deletes the photo</p></div>
+    <div class="card"><h3>Quality</h3><p>33 automated backend tests (pytest), 14 frontend tests, Postman collection for manual API checks</p></div>
+  </div>
+</section>
+
+<!-- 8 Alternatives -->
+<section class="slide">
+  <p class="kicker">Alternative approaches</p>
+  <h2>Why we built a custom web app</h2>
+  <div class="grid" style="grid-template-columns:1fr 330px;gap:30px">
+    <table>
+      <tr><th>Criterion</th><th class="c">Weight</th><th class="c">A. Custom web</th><th class="c">B. SaaS</th><th class="c">C. No-code</th><th class="c">D. Native app</th></tr>
+      <tr><td>Cost</td><td class="c">0.25</td><td class="c">4</td><td class="c">1</td><td class="c">5</td><td class="c">3</td></tr>
+      <tr><td>Fit to requirements</td><td class="c">0.25</td><td class="c">5</td><td class="c">4</td><td class="c">2</td><td class="c">4</td></tr>
+      <tr><td>Data control / KVKK</td><td class="c">0.15</td><td class="c">5</td><td class="c">2</td><td class="c">2</td><td class="c">3</td></tr>
+      <tr><td>Time to deliver</td><td class="c">0.15</td><td class="c">3</td><td class="c">4</td><td class="c">5</td><td class="c">1</td></tr>
+      <tr><td>Maintainability</td><td class="c">0.10</td><td class="c">4</td><td class="c">4</td><td class="c">1</td><td class="c">3</td></tr>
+      <tr><td>Usability</td><td class="c">0.10</td><td class="c">4</td><td class="c">5</td><td class="c">2</td><td class="c">4</td></tr>
+      <tr class="total"><td>Weighted total</td><td class="c">1.00</td><td class="c">4.25 (best)</td><td class="c">3.05</td><td class="c">3.10</td><td class="c">3.05</td></tr>
+    </table>
+    <div class="grid" style="gap:14px">
+      <div class="card"><h3>B. Commercial SaaS</h3><p>Rich features, but expensive licences and data held abroad</p></div>
+      <div class="card"><h3>C. No-code tools</h3><p>Cheap and fast, cannot enforce capacity, roles or attendance</p></div>
+      <div class="card"><h3>D. Native mobile app</h3><p>Best phone experience, not deliverable in 3 weeks</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Value -->
+<section class="slide">
+  <p class="kicker">Value and benefit · 5 years at 12%</p>
+  <h2>The platform pays for itself in about a year</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:90px">
+    <div><div class="big">544,195</div><p>TRY net present value</p></div>
+    <div><div class="big">239.1%</div><p>return on investment</p></div>
+    <div><div class="big">1.05 yr</div><p>payback (1.15 discounted)</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-top:90px;color:var(--muted);font-size:17px">
+    <p>Initial cost 122,000 TRY · operating 45,000 TRY/year · benefits 261,500 TRY/year at full adoption</p>
+    <p>Still positive at 50% lower benefits (129,990) or a 25% discount rate (359,813)</p>
+  </div>
+</section>
+
+<!-- 10 Demo -->
+<section class="slide">
+  <p class="kicker">Live demo · about 4 minutes</p>
+  <h2>From joining a club to checking in</h2>
+  <div class="grid" style="grid-template-columns:430px 1fr;gap:30px">
+    <div style="font-size:16.5px">
+      <h3>1 · Student (Ayşe)</h3><p style="margin:0 0 12px;color:var(--muted)">Register with KVKK consent, see popular clubs and upcoming events on the dashboard, apply to a club, reserve a ticket, show the QR code</p>
+      <h3>2 · Profile (Ayşe)</h3><p style="margin:0 0 12px;color:var(--muted)">Upload a profile photo; a text file renamed to .jpg is rejected</p>
+      <h3>3 · Club manager (Büşra)</h3><p style="margin:0 0 12px;color:var(--muted)">Approve the application, create and publish an event with a deadline, switch clubs</p>
+      <h3>4 · Check-in (Büşra, Aleyna)</h3><p style="margin:0 0 12px;color:var(--muted)">Scan the QR, try a duplicate and a fake code, complete the event: no-shows marked absent</p>
+      <h3>5 · Behind the scenes (Aleyna)</h3><p style="margin:0;color:var(--muted)">Swagger /docs, rule error codes, pytest 33 passed</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;align-content:start">
+      <div class="shot" style="grid-column:span 2;height:300px"><img src="img/16_qr_checkin.png" alt="QR check-in page"></div>
+      <div class="shot" style="height:250px"><img src="img/03_student_dashboard.png" alt="Student dashboard" style="margin-top:-0px"></div>
+      <div class="shot" style="height:250px"><img src="img/18_profile_photo.png" alt="Profile photo upload"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Summary -->
+<section class="slide dark">
+  <div style="margin-top:200px">
+  <p class="kicker">Summary</p>
+  <h1 style="font-size:64px">One system for memberships,<br>tickets and attendance.</h1>
+  <p style="font-size:22px;color:#dfe5f3;word-spacing:4px">23 functional requirements &nbsp;·&nbsp; 33 + 14 tests passing &nbsp;·&nbsp; NPV 544,195 TRY</p>
+  </div>
+  <p class="footer">Source code: github.com/busracode/ClubLink · Thank you. Questions?</p>
+</section>
+</body></html>
