@@ -284,18 +284,6 @@ select {
   padding: 24px 38px 60px;
   max-width: 1740px;
 }
-.demo-banner {
-  font-size: 12px;
-  color: #4a5870;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 14px;
-  margin-bottom: 30px;
-  display: flex;
-  gap: 14px;
-}
-.demo-banner span {
-  color: #778297;
-}
 .page-heading {
   display: flex;
   justify-content: space-between;
@@ -697,6 +685,33 @@ progress {
 .organizer {
   margin-top: 22px;
 }
+.page-heading-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.club-logo {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+}
+.club-logo.small {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+.organizer-club {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.organizer-club p {
+  margin: 0;
+}
 .preserve-lines {
   white-space: pre-line;
 }
@@ -969,14 +984,6 @@ td code {
   color: var(--blue);
   margin-bottom: 16px;
 }
-.preview-note {
-  background: #f3f6fc;
-  color: #64748b;
-  padding: 13px;
-  border-radius: 10px;
-  font-size: 12px;
-  margin: 24px 0;
-}
 .password-field {
   position: relative;
 }
@@ -1169,11 +1176,6 @@ td code {
   h2 {
     font-size: 21px;
   }
-  .demo-banner {
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-  }
   .stats-grid.three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1324,6 +1326,64 @@ td code {
   }
   .sidebar.open {
     visibility: visible;
+  }
+}
+
+/* Collapsible sidebar: the logo button folds it into an icon rail on desktop. */
+button.brand-icon {
+  border: 0;
+  cursor: pointer;
+}
+button.brand-icon:hover {
+  background: var(--blue);
+}
+.brand-text {
+  color: inherit;
+}
+.brand-text:hover {
+  text-decoration: none;
+}
+@media (min-width: 768px) {
+  .sidebar,
+  .workspace {
+    transition: width 0.15s, margin-left 0.15s, padding 0.15s;
+  }
+  .sidebar-collapsed .sidebar {
+    width: 84px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .sidebar-collapsed .workspace {
+    margin-left: 84px;
+  }
+  .sidebar-collapsed .brand-text,
+  .sidebar-collapsed .portal-label,
+  .sidebar-collapsed .club-switcher,
+  .sidebar-collapsed .user-text {
+    display: none;
+  }
+  .sidebar-collapsed .sidebar > .brand {
+    margin-bottom: 30px;
+  }
+  .sidebar-collapsed .sidebar nav a,
+  .sidebar-collapsed .logout {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .sidebar-collapsed .user-info {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  /* Keep the names for screen readers; the title attribute shows them on hover. */
+  .sidebar-collapsed .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 

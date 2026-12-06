@@ -39,6 +39,8 @@ function mapClub(c) {
     members: c.member_count,
     description: c.description,
     image: c.image || imageFor("explore_clubs", (c.id - 1) % 6),
+    // The design package only ships an emblem for the software club.
+    logo: /software/i.test(c.name) ? imageFor("club_details", 1) : "",
     managerId: c.manager_id ? String(c.manager_id) : "",
   };
 }

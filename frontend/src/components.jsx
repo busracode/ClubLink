@@ -42,13 +42,23 @@ export function Empty({ title = "Nothing here yet", children }) {
     </div>
   );
 }
-export function PageHeading({ title, subtitle, children }) {
+export function PageHeading({ title, subtitle, leading, children }) {
+  const text = (
+    <div>
+      <h1>{title}</h1>
+      <p>{subtitle}</p>
+    </div>
+  );
   return (
     <div className="page-heading">
-      <div>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
-      </div>
+      {leading ? (
+        <div className="page-heading-main">
+          {leading}
+          {text}
+        </div>
+      ) : (
+        text
+      )}
       {children}
     </div>
   );
@@ -217,11 +227,21 @@ function ClubSwitcher() {
     </div>
   );
 }
+const SIDEBAR_KEY = "campus-sidebar-collapsed";
 export function Layout() {
   const { user, signOut, notice, setNotice } = useCampus();
   const [open, setOpen] = useState(false);
+  // Desktop only: the logo button folds the sidebar into an icon rail (remembered per browser).
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem(SIDEBAR_KEY) === "1",
+  );
+  function toggleSidebar() {
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0");
+  }
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -246,13 +266,23 @@ export function Layout() {
           onClick={() => setOpen(false)}
         />
       )}
-      <aside className={`sidebar ${open ? "open" : ""}`}>
-        <Link className="brand" to="/dashboard">
-          <span className="brand-icon">
+      <aside id="sidebar" className={`sidebar ${open ? "open" : ""}`}>
+        <div className="brand">
+          <button
+            type="button"
+            className="brand-icon"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            aria-controls="sidebar"
+            onClick={toggleSidebar}
+          >
             <GraduationCap size={27} />
-          </span>
-          Campus Portal
-        </Link>
+          </button>
+          <Link className="brand-text" to="/dashboard">
+            Campus Portal
+          </Link>
+        </div>
         <p className="portal-label">{roles[user.role]} Portal</p>
         <ClubSwitcher />
         <nav aria-label="Main navigation">
@@ -260,13 +290,14 @@ export function Layout() {
             <NavLink
               key={to}
               to={to}
+              title={collapsed ? label : undefined}
               onClick={() => {
                 setOpen(false);
                 setNotice("");
               }}
             >
-              <Icon size={20} />
-              {label}
+              <Icon size={20} aria-hidden="true" />
+              <span className="nav-label">{label}</span>
             </NavLink>
           ))}
         </nav>
@@ -279,21 +310,22 @@ export function Layout() {
                 .slice(0, 2)
                 .join("")}
             </span>
-            <div>
+            <div className="user-text">
               <strong>{user.name}</strong>
               <small>{roles[user.role]}</small>
             </div>
           </div>
-          <button className="logout" onClick={signOut}>
-            <LogOut size={18} />
-            Logout
+          <button
+            className="logout"
+            onClick={signOut}
+            title={collapsed ? "Logout" : undefined}
+          >
+            <LogOut size={18} aria-hidden="true" />
+            <span className="nav-label">Logout</span>
           </button>
         </div>
       </aside>
       <main id="main" className="workspace">
-        <div className="demo-banner">
-          Live data <span>Connected to the ClubLink backend.</span>
-        </div>
         {notice && (
           <div className="alert success" role="status">
             {notice}

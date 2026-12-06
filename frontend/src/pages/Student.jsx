@@ -239,6 +239,15 @@ export function ClubDetails() {
       <PageHeading
         title={club.name}
         subtitle={`${club.category} · ${club.members} members`}
+        leading={
+          club.logo && (
+            <img
+              className="club-logo"
+              src={club.logo}
+              alt={`${club.name} emblem logo`}
+            />
+          )
+        }
       >
         <Badge>{club.category}</Badge>
       </PageHeading>
@@ -418,7 +427,16 @@ export function EventDetails() {
           </section>
           <section className="card panel organizer">
             <h3>Organizing Club</h3>
-            <p>{club?.name}</p>
+            <div className="organizer-club">
+              {club?.logo && (
+                <img
+                  className="club-logo small"
+                  src={club.logo}
+                  alt={`${club.name} logo`}
+                />
+              )}
+              <p>{club?.name}</p>
+            </div>
             <Link to={`/clubs/${event.clubId}`}>View Club Profile</Link>
           </section>
         </div>

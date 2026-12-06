@@ -58,7 +58,7 @@ export default function Auth({ register = false }) {
             and find your community.
           </p>
           <Photo
-            src={imageFor("login")}
+            src={imageFor(register ? "register" : "login")}
             alt="University campus and student union illustration"
           />
         </div>
@@ -73,10 +73,6 @@ export default function Auth({ register = false }) {
               ? "Join Campus Hub as a student."
               : "Enter your credentials to access your club and event account."}
           </p>
-          <div className="preview-note">
-            Connected to the ClubLink server. Accounts and data are stored in
-            the backend database.
-          </div>
           <Alert>{error}</Alert>
           {success ? (
             <div className="alert success">
