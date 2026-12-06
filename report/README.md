@@ -11,33 +11,19 @@
 | Repository | <https://github.com/busracode/ClubLink> |
 | Submission date | 6 December 2026 |
 
-> 📝 **[REPORT.md](REPORT.md)** contains the whole report in one file (all sections, in order). The same content is also split into one file per section below for easier editing.
-> 📄 **ClubLink_Report.pdf** is the print version (A4, diagrams as images, page numbers) and **ClubLink_Report.docx** is an editable Word version — fill in the ⚠️ TEAM TODO parts there and export to PDF again.
-> Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before submission.
-
-## 📑 Table of contents
-
-| Section | File |
+## 📄 Files
+| File | What it is |
 | --- | --- |
-| 5.1 Executive Summary | [01-executive-summary.md](01-executive-summary.md) |
-| 5.2 Problem Definition, Scope and Stakeholders | [02-problem-scope-stakeholders.md](02-problem-scope-stakeholders.md) |
-| 5.3 Academic Literature Review | [03-literature-review.md](03-literature-review.md) |
-| 5.4 Fact-Finding and Requirements Analysis | [04-fact-finding-requirements.md](04-fact-finding-requirements.md) |
-| 5.5 Software Process Model and Project Management | [05-process-model-project-management.md](05-process-model-project-management.md) |
-| 5.6 Analysis Models | [06-analysis-models.md](06-analysis-models.md) |
-| 5.7 Software Design | [07-software-design.md](07-software-design.md) |
-| 5.8 Technical Architecture | [08-technical-architecture.md](08-technical-architecture.md) |
-| 5.9 Alternative Approaches | [09-alternative-approaches.md](09-alternative-approaches.md) |
-| 5.10 Feasibility Analysis | [10-feasibility.md](10-feasibility.md) |
-| 5.11 Value and Benefit Analysis | [11-value-benefit-analysis.md](11-value-benefit-analysis.md) |
-| 5.12 Implementation and Testing | [12-implementation-testing.md](12-implementation-testing.md) |
-| 5.13 Team Roles and Contribution Matrix | [13-team-roles-contribution.md](13-team-roles-contribution.md) |
-| 5.14 AI Usage Statement | [14-ai-usage-statement.md](14-ai-usage-statement.md) |
-| 5.15 References | [15-references.md](15-references.md) |
+| [REPORT.md](REPORT.md) | The whole report in one file (sections 5.1–5.15, diagrams render on GitHub) |
+| ClubLink_Report.pdf | Print version (A4, diagrams as images, page numbers) |
+| ClubLink_Report.docx | Editable Word version — fill in the ⚠️ TEAM TODO parts here, then *File → Save As → PDF* |
+| images/ | Application screenshots used in Section 5.12 |
+
+Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before submission.
 
 ## ✅ Requirement checklist (Section 5 of the project announcement)
 
-| Required item | Where | Status |
+| Required item | Section in REPORT.md | Status |
 | --- | --- | --- |
 | **5.1** Problem, solution, expected value, main results on one page | 5.1 | ✅ |
 | **5.2** Problem statement and objectives | 5.2.1–5.2.2 | ✅ |
