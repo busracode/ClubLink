@@ -323,7 +323,7 @@ flowchart LR
 
 ## 5.5.2 Work Breakdown Structure (WBS)
 ```mermaid
-flowchart TD
+flowchart LR
     P[ClubLink project]
     P --> W1[1 Project management]
     P --> W2[2 Analysis]
