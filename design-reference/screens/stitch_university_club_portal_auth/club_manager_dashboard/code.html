@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Club Manager Dashboard — Student Club &amp; Event Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#001551',
+        'light-tertiary': '#230F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#402100',
+        'light-on-tertiary-container': '#FFDCC0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FC',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FAF9FC',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FAF9FC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F6',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EB',
+        'light-surface-container-highest': '#E3E2E5',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#E0E2EB',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#74777F',
+        'light-outline-variant': '#C4C6CF',
+        'light-inverse-surface': '#2F3033',
+        'light-inverse-on-surface': '#F2F0F3',
+        'light-inverse-primary': '#B0C8F1',
+        'dark-primary': '#B0C8F1',
+        'dark-on-primary': '#183152',
+        'dark-primary-container': '#0F294A',
+        'dark-on-primary-container': '#D5E3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#EFEFFF',
+        'dark-tertiary': '#F2BC8B',
+        'dark-on-tertiary': '#492904',
+        'dark-tertiary-container': '#402100',
+        'dark-on-tertiary-container': '#FFDCC0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E3E2E5',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#38393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F2022',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343537',
+        'dark-on-surface': '#E3E2E5',
+        'dark-surface-variant': '#44474E',
+        'dark-on-surface-variant': '#C4C6CF',
+        'dark-outline': '#8E9199',
+        'dark-outline-variant': '#44474E',
+        'dark-inverse-surface': '#E3E2E5',
+        'dark-inverse-on-surface': '#2F3033',
+        'dark-inverse-primary': '#485F83',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Mobile Top Header -->
+<header class="lg:hidden sticky top-0 z-30 bg-light-primary text-light-on-primary px-gutter-md py-3 flex items-center justify-between border-b border-light-on-primary-container/20">
+<div class="flex items-center gap-gutter-sm">
+<div class="w-9 h-9 rounded-md bg-light-secondary flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-light-on-secondary text-title-md">school</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">Campus Portal</span>
+</div>
+</div>
+<button aria-expanded="false" aria-label="Toggle navigation menu" class="inline-flex items-center justify-center w-10 h-10 rounded-md text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change" id="mobile-menu-toggle" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg">menu</span>
+</button>
+</header>
+<!-- Sidebar Navigation (Navy Blue) -->
+<aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:min-h-[1024px] bg-light-primary text-light-on-primary flex-col justify-between p-gutter-lg border-r border-light-on-primary-container/20" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen" id="sidebar-nav">
+<div class="flex flex-col gap-gutter-xl">
+<!-- Brand Header (Desktop) -->
+<div class="hidden lg:flex items-center gap-gutter-sm">
+<div class="w-10 h-10 rounded-md bg-light-secondary flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-light-on-secondary text-title-lg">school</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">Campus Portal</span>
+<span class="font-label text-label-md text-light-on-primary-container" data-design-text-token="label-md">Club Manager Portal</span>
+</div>
+</div>
+<!-- Primary Navigation Links -->
+<nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+<a aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg transition-colors duration-state-change ease-state-change" href="../student_dashboard/code.html">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg">dashboard</span>
+<span data-design-text-token="label-lg">Dashboard</span>
+</a>
+<a class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-light-on-primary-container hover:bg-light-primary-container hover:text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change" href="#membership-applications">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg">how_to_reg</span>
+<span data-design-text-token="label-lg">Applications</span>
+</a>
+<a class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-light-on-primary-container hover:bg-light-primary-container hover:text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change" href="#club-events">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg">event</span>
+<span data-design-text-token="label-lg">Club Events</span>
+</a>
+<a class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-light-on-primary-container hover:bg-light-primary-container hover:text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change" href="../event_attendance/code.html">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg">fact_check</span>
+<span data-design-text-token="label-lg">Attendance</span>
+</a>
+</nav></div>
+
+<!-- Membership Applications Section -->
+<section aria-labelledby="applications-heading" class="flex flex-col gap-gutter-md" id="membership-applications">
+<div class="flex items-center justify-between gap-gutter-md">
+<h2 class="font-headline text-headline-md text-light-primary" data-design-text-token="headline-md" id="applications-heading">Membership Applications</h2>
+<span class="px-gutter-sm py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md tabular-nums" data-design-text-token="label-md" id="pending-badge">4 Pending</span>
+</div>
+<article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm overflow-hidden" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+<div class="divide-y divide-light-outline-variant/40">
+<!-- Application Row 1 -->
+<div class="app-row p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md" data-status="pending">
+<div class="flex items-center gap-gutter-md min-w-0">
+<div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-lg shrink-0">
+<span data-design-text-token="label-lg">EC</span>
+</div>
+<div class="flex flex-col gap-gutter-xs min-w-0">
+<h3 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">Ava Mitchell</h3>
+<span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Applied Dec 4, 2026 • Computer Engineering</span>
+</div>
+</div>
+<div class="row-actions flex flex-wrap items-center gap-gutter-sm shrink-0">
+<button class="approve-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">check</span>
+<span data-design-text-token="label-md">Approve</span>
+</button>
+<button class="reject-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-error-container text-light-on-error-container font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">close</span>
+<span data-design-text-token="label-md">Reject</span>
+</button>
+</div>
+</div>
+<!-- Application Row 2 -->
+<div class="app-row p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md" data-status="pending">
+<div class="flex items-center gap-gutter-md min-w-0">
+<div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-lg shrink-0">
+<span data-design-text-token="label-lg">MR</span>
+</div>
+<div class="flex flex-col gap-gutter-xs min-w-0">
+<h3 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">Noah Taylor</h3>
+<span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Applied Dec 3, 2026 • Data Science</span>
+</div>
+</div>
+<div class="row-actions flex flex-wrap items-center gap-gutter-sm shrink-0">
+<button class="approve-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">check</span>
+<span data-design-text-token="label-md">Approve</span>
+</button>
+<button class="reject-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-error-container text-light-on-error-container font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">close</span>
+<span data-design-text-token="label-md">Reject</span>
+</button>
+</div>
+</div>
+<!-- Application Row 3 -->
+<div class="app-row p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md" data-status="pending">
+<div class="flex items-center gap-gutter-md min-w-0">
+<div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-lg shrink-0">
+<span data-design-text-token="label-lg">SL</span>
+</div>
+<div class="flex flex-col gap-gutter-xs min-w-0">
+<h3 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">Sophie Turner</h3>
+<span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Applied Dec 2, 2026 • Software Engineering</span>
+</div>
+</div>
+<div class="row-actions flex flex-wrap items-center gap-gutter-sm shrink-0">
+<button class="approve-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">check</span>
+<span data-design-text-token="label-md">Approve</span>
+</button>
+<button class="reject-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-error-container text-light-on-error-container font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">close</span>
+<span data-design-text-token="label-md">Reject</span>
+</button>
+</div>
+</div>
+<!-- Application Row 4 -->
+<div class="app-row p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md" data-status="pending">
+<div class="flex items-center gap-gutter-md min-w-0">
+<div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-lg shrink-0">
+<span data-design-text-token="label-lg">DK</span>
+</div>
+<div class="flex flex-col gap-gutter-xs min-w-0">
+<h3 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">James Wilson</h3>
+<span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Applied Dec 1, 2026 • Electrical Engineering</span>
+</div>
+</div>
+<div class="row-actions flex flex-wrap items-center gap-gutter-sm shrink-0">
+<button class="approve-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">check</span>
+<span data-design-text-token="label-md">Approve</span>
+</button>
+<button class="reject-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-error-container text-light-on-error-container font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-opacity duration-state-change ease-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">close</span>
+<span data-design-text-token="label-md">Reject</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+</section>
+<!-- Club Events Management & Recent Activity Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-start">
+<!-- Club Events Management Section -->
+<section aria-labelledby="club-events-heading" class="lg:col-span-2 flex flex-col gap-gutter-md" id="club-events">
+<div class="flex items-center justify-between gap-gutter-md">
+<h2 class="font-headline text-headline-md text-light-primary" data-design-text-token="headline-md" id="club-events-heading">Club Events Management</h2>
+<a class="font-label text-label-lg text-light-secondary hover:underline" href="../events/code.html">
+<span data-design-text-token="label-lg">All events</span>
+</a>
+</div>
+<article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm overflow-hidden" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+<div class="divide-y divide-light-outline-variant/40">
+<!-- Event Row 1 -->
+<div class="p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs min-w-0">
+<h3 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">AI and Robotics Day</h3>
+<span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Dec 12, 2026 • 14:00 • Main Campus, Conference Room B</span>
+</div>
+<div class="flex items-center gap-gutter-sm shrink-0">
+<span class="px-gutter-sm py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Active</span>
+<a class="inline-flex items-center justify-center px-gutter-md py-2 rounded-md bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change" href="../event_attendance/code.html">
+<span data-design-text-token="label-md">Manage Attendance</span>
+</a>
+<a class="inline-flex items-center justify-center px-gutter-md py-2 rounded-md bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change" href="../edit_event/code.html">
+<span data-design-text-token="label-md">Edit Event</span>
+</a>
+</div>
+</div>
+<!-- Event Row 2 -->
+<div class="p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs min-w-0">
+<h3 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">Winter Software Hackathon</h3>
+<span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Dec 20, 2026 • 09:00 • Technology Center, Workshop Room 2</span>
+</div>
+<div class="flex items-center gap-gutter-sm shrink-0">
+<span class="px-gutter-sm py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Active</span>
+<a class="inline-flex items-center justify-center px-gutter-md py-2 rounded-md bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change" href="../event_attendance/code.html">
+<span data-design-text-token="label-md">Manage Attendance</span>
+</a>
+</div>
+</div>
+<!-- Event Row 3 -->
+<div class="p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs min-w-0">
+<h3 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">Introduction to Cloud Computing Workshop</h3>
+<span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Jan 11, 2027 • 16:30 • Technology Center, Workshop Room 2</span>
+</div>
+<div class="flex items-center gap-gutter-sm shrink-0">
+<span class="px-gutter-sm py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Upcoming</span>
+<a class="inline-flex items-center justify-center px-gutter-md py-2 rounded-md bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change" href="../event_attendance/code.html">
+<span data-design-text-token="label-md">Manage Attendance</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+</section>
+<!-- Recent Activity Section -->
+<section aria-labelledby="recent-activity-heading" class="flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-md text-light-primary" data-design-text-token="headline-md" id="recent-activity-heading">Recent Activity</h2>
+<article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-lg shadow-sm flex flex-col gap-gutter-md" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+<div class="flex items-start gap-gutter-sm">
+<span class="w-8 h-8 rounded-md bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">person_add</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">4 new membership requests submitted this week.</span>
+<span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">2 hours ago</span>
+</div>
+</div>
+<div class="border-t border-light-outline-variant/40 pt-gutter-md flex items-start gap-gutter-sm">
+<span class="w-8 h-8 rounded-md bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">event_available</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">AI and Robotics Day has 5 of 60 seats registered.</span>
+<span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">Yesterday</span>
+</div>
+</div>
+<div class="border-t border-light-outline-variant/40 pt-gutter-md flex items-start gap-gutter-sm">
+<span class="w-8 h-8 rounded-md bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">campaign</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Published Winter Software Hackathon schedule and venue details.</span>
+<span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">Dec 2, 2026</span>
+</div>
+</div>
+</article>
+</section>
+</div>
+</aside></div>
+
+
+<script>
+    (function () {
+      const menuBtn = document.getElementById('mobile-menu-toggle');
+      const sidebar = document.getElementById('sidebar-nav');
+
+      menuBtn.addEventListener('click', function () {
+        const isHidden = sidebar.classList.contains('hidden');
+        if (isHidden) {
+          sidebar.classList.remove('hidden');
+          sidebar.classList.add('flex');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          sidebar.classList.add('hidden');
+          sidebar.classList.remove('flex');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      const statPending = document.getElementById('stat-pending');
+      const statMembers = document.getElementById('stat-members');
+      const pendingBadge = document.getElementById('pending-badge');
+      let pendingCount = 4;
+      let memberCount = 148;
+
+      function updateCounters() {
+        statPending.textContent = String(pendingCount);
+        statMembers.textContent = String(memberCount);
+        pendingBadge.textContent = pendingCount + ' Pending';
+      }
+
+      document.querySelectorAll('.app-row').forEach(function (row) {
+        const approveBtn = row.querySelector('.approve-btn');
+        const rejectBtn = row.querySelector('.reject-btn');
+        const actions = row.querySelector('.row-actions');
+
+        approveBtn.addEventListener('click', function () {
+          if (row.dataset.status !== 'pending') return;
+          row.dataset.status = 'approved';
+          pendingCount = Math.max(0, pendingCount - 1);
+          memberCount += 1;
+          updateCounters();
+          actions.innerHTML = '<span data-design-text-token="label-md" class="px-gutter-sm py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Approved</span>';
+        });
+
+        rejectBtn.addEventListener('click', function () {
+          if (row.dataset.status !== 'pending') return;
+          row.dataset.status = 'rejected';
+          pendingCount = Math.max(0, pendingCount - 1);
+          updateCounters();
+          actions.innerHTML = '<span data-design-text-token="label-md" class="px-gutter-sm py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Rejected</span>';
+        });
+      });
+    })();
+  </script>
+</body></html>
