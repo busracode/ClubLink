@@ -44,10 +44,10 @@ Student clubs at our university are run with a patchwork of tools: Instagram and
 | Role | What ClubLink gives them |
 | --- | --- |
 | 🧑‍🎓 Student | Browse clubs and events, apply for membership, reserve a seat and receive a ticket with a **QR code**, cancel, track applications and registrations |
-| 🧑‍💼 Club manager (president / officer) | Approve or reject membership applications, create and publish events with capacity and deadline, take attendance by QR check-in or manually, view attendance reports |
+| 🧑‍💼 Club manager (president / officer) | Approve or reject membership applications, create and publish events with capacity and registration deadline, check attendees in by scanning their QR code with the phone or laptop camera, record attendance manually, complete or cancel events, view attendance reports; managers of several clubs switch between them from the sidebar |
 | 🛡️ System administrator | Create clubs, list users, assign club managers |
 
-The system is a React single-page application talking to a FastAPI REST backend with a relational database (SQLite for development, PostgreSQL in production). Capacity, duplicate prevention, event-start restrictions, valid state transitions and role permissions are enforced on the server. The registration deadline is stored but is not separately checked by the current ticket-policy chain. Passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory at registration and users can anonymise their account.
+The system is a React single-page application talking to a FastAPI REST backend with a relational database (SQLite for development, PostgreSQL in production). Publication status, event start, the registration deadline, members-only access, duplicate prevention, capacity, valid state transitions and role permissions are all enforced on the server. Passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory at registration and users can anonymise their account.
 
 ## Expected value
 Over a five-year horizon (constant 2026 prices, 12 % discount rate) the system needs an initial investment of **122,000 TRY** and **45,000 TRY/year** to operate, while saving staff and officer time, printing and no-show waste worth **261,500 TRY/year** at full adoption:
@@ -62,10 +62,10 @@ Intangible benefits include a stronger sense of belonging for students, transpar
 
 ## Main results
 - A **working application** covering all minimum functionality of the topic (event creation, tickets/attendance, membership approval) plus QR check-in, notifications and an administrator portal. Source code: <https://github.com/busracode/ClubLink>
-- Full analysis and design models: use cases, user stories, activity diagrams, DFDs (context, level 0, level 1), decision table with rule reduction, class, sequence, state machine, component and deployment diagrams, and four design patterns (State, Strategy, Observer, Repository/Dependency Injection).
+- Full analysis and design models: use cases, user stories, activity diagrams, DFDs (context, level 0, level 1), decision tables with rule reduction (reservation: 64 → 7 rules), class, sequence, state machine, component and deployment diagrams, and four design patterns (State, Strategy, Observer, Repository/Dependency Injection).
 - Effort estimation: **190.75 function points**, basic COCOMO **9.89 person-months** over **5.97 months**; PERT expected duration **17.83 days** with a **99.8 %** probability of finishing within the 21-day project window.
 - Weighted decision matrix: the custom web application scored **4.25 / 5**, ahead of a commercial SaaS (3.05), a no-code solution (3.10) and a native mobile app (3.05).
-- Local verification on 6 December 2026: **31 backend tests and 9 frontend tests passed**, and the frontend production build succeeded. Live API health, three demo-account logins, authenticated profile/event responses and CORS preflight were verified. The Postman collection is available; its execution and the previously claimed eight browser scenarios require retained evidence before being reported as passed.
+- Local verification on 6 December 2026: **32 backend tests and 12 frontend tests passed**, and the frontend production build succeeded. Live API health, three demo-account logins, authenticated profile/event responses and CORS preflight were verified. The Postman collection is available; its execution and the previously claimed eight browser scenarios require retained evidence before being reported as passed.
 
 
 # 5.2 Problem Definition, Scope and Stakeholders
@@ -184,8 +184,8 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 
 ## 5.3.5 What ClubLink does differently
 1. **Membership + events + attendance in one system**, instead of only event ticketing or only organisation pages.
-2. **Ticket-bound, single-use QR tokens** checked by an authorised officer, preventing reuse after check-in. Token possession alone does not establish attendee identity; forwarding a valid unused ticket remains possible without an identity check.
-3. **Business rules enforced on the server** with an explicit decision table (publication, event start, capacity, members-only events, duplicate tickets) and explicit state machines for memberships, events and tickets.
+2. **Ticket-bound, single-use QR tokens** scanned in the browser by an authorised officer (no app or scanner hardware needed), preventing reuse after check-in. Token possession alone does not establish attendee identity; forwarding a valid unused ticket remains possible without an identity check.
+3. **Business rules enforced on the server** with an explicit decision table (publication, event start, registration deadline, members-only events, duplicate tickets, capacity) and explicit state machines for memberships, events and tickets.
 4. **KVKK by design**: mandatory consent with timestamp, bcrypt password hashing, role-based access, QR codes without personal data and self-service account anonymisation.
 5. **Low cost and locally hosted**: open-source stack that the university's IT department can run on its own servers, keeping personal data in Turkey.
 
@@ -261,7 +261,7 @@ flowchart LR
 
 ## 5.4.3 Functional requirements
 
-Implementation marks below include API support; they do not mean that every operation has a dedicated web screen. QR check-in accepts a token through the API; a camera-scanning web interface is not implemented. Membership role changes/leaving, event cancellation/completion, notifications and account anonymisation are also exposed by the API without corresponding complete web workflows.
+Implementation marks below include API support; they do not mean that every operation has a dedicated web screen. QR check-in, event completion and event cancellation have a web screen (*QR Check-in*, Section 5.12.1). Membership role changes/leaving, notifications and account anonymisation are exposed by the API (documented in Swagger at `/docs`) without a complete web workflow yet.
 
 | ID | Requirement | Priority (MoSCoW) | Implemented |
 | --- | --- | --- | --- |
@@ -276,16 +276,17 @@ Implementation marks below include API support; they do not mean that every oper
 | FR-09 | A club officer can create an event (title, category, description, location, start/end, capacity, visibility, registration deadline, cover image) as a draft. | Must | ✅ |
 | FR-10 | A club officer can edit, publish, cancel or complete an event; capacity cannot drop below reserved seats. | Must | ✅ |
 | FR-11 | A student can browse published events and see the number of seats left. | Must | ✅ |
-| FR-12 | A student can reserve a ticket if the event is published, has not started, has seats left, the student has no active ticket and (for members-only events) is an approved member. | Must | ✅ |
+| FR-12 | A student can reserve a ticket if the event is published, has not started, its registration deadline (if set) has not passed, has seats left, the student has no active ticket and (for members-only events) is an approved member. | Must | ✅ |
 | FR-13 | Each ticket has a unique registration number and a QR code. | Must | ✅ |
 | FR-14 | A student can cancel a ticket before the event starts; the seat is released. | Must | ✅ |
-| FR-15 | A club officer can check in an attendee by scanning the QR code within the check-in window. | Must | ✅ |
+| FR-15 | A club officer can check in an attendee by scanning the QR code with the device camera (or typing the ticket code / registration number) within the check-in window. | Must | ✅ |
 | FR-16 | A club officer can record attendance manually (present / absent). | Should | ✅ |
 | FR-17 | Completing an event marks tickets that were not checked in as no-show. | Should | ✅ |
 | FR-18 | A club officer can view an attendance report (reserved, present, no-show, rate). | Must | ✅ |
 | FR-19 | Users receive in-app notifications (application decision, ticket, event cancellation). | Should | ✅ |
 | FR-20 | A system administrator can create and edit clubs, list users and assign a club manager. | Must | ✅ |
 | FR-21 | A user can anonymise their account (KVKK right to erasure). | Should | ✅ |
+| FR-22 | A user who manages several clubs can switch the club being managed without logging out. | Should | ✅ |
 
 ## 5.4.4 Non-functional requirements
 
@@ -297,9 +298,9 @@ Implementation marks below include API support; they do not mean that every oper
 | NFR-04 | Privacy (KVKK) | Explicit consent is collected and timestamped; QR codes contain no personal data; users can request erasure. | `kvkk_consent_at`, random `qr_token`, `DELETE /me` |
 | NFR-05 | Integrity | An event can never be over-booked, even with simultaneous requests. | Capacity rule + row lock (`SELECT … FOR UPDATE`) on PostgreSQL |
 | NFR-06 | Performance | API responses under 500 ms for typical requests with 1,000 users and 200 events. | Indexed queries; measured average 38 ms in API tests |
-| NFR-07 | Usability | Main tasks (find event → reserve seat) take at most 3 clicks; check-in under 5 s per attendee. | Event card → details → *Register* |
+| NFR-07 | Usability | Main tasks (find event → reserve seat) take at most 3 clicks; check-in under 5 s per attendee. | Event card → details → *Register*; the check-in page scans continuously (every 250 ms) and shows the result immediately |
 | NFR-08 | Compatibility | Works on current Chrome, Edge, Firefox and Safari, on desktop and mobile screens. | Responsive React UI |
-| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 31 backend tests; Swagger at `/docs` |
+| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 32 backend and 12 frontend tests; Swagger at `/docs` |
 | NFR-10 | Portability | Runs locally with SQLite and in production with PostgreSQL via Docker. | `DATABASE_URL` setting, Dockerfile, docker-compose |
 | NFR-11 | Availability | 99 % availability during the semester. | Containerised deployment, daily database backup |
 | NFR-12 | Localisation | All interface text and messages in English (Turkish planned). | English UI and API messages |
@@ -398,7 +399,7 @@ Function points are counted from the user's point of view (Albrecht & Gaffney, 1
 | 13 | Publish event | Low | 3 |
 | 14 | Cancel event (cascade + notify) | Average | 4 |
 | 15 | Complete event (mark no-shows) | Average | 4 |
-| 16 | Reserve ticket (5 business rules) | High | 6 |
+| 16 | Reserve ticket (6 business rules) | High | 6 |
 | 17 | Cancel ticket | Low | 3 |
 | 18 | QR check-in | Average | 4 |
 | 19 | Manual attendance | Average | 4 |
@@ -443,6 +444,8 @@ Standard weights: EI 3/4/6, EO 4/5/7, EQ 3/4/6, ILF 7/10/15, EIF 5/7/10 (low/ave
 
 UFP = 80 (EI) + 18 (EO) + 29 (EQ) + 48 (ILF) + 0 (EIF) = **175**
 
+*Note on the final increment:* the registration-deadline rule is part of EI 16 (already rated High), the camera scanner is a new user interface for EI 18 (QR check-in) and the club switcher reads the managed clubs already returned by EQ 1 (current user profile). None of them adds a new logical file or elementary process, so the count is unchanged.
+
 **Step 3 — Value Adjustment Factor (VAF)** from the 14 general system characteristics (0 = no influence … 5 = essential)
 
 | # | General system characteristic | Rating |
@@ -473,7 +476,7 @@ FP = UFP × VAF = 175 × 1.09 = **190.75**
 ### Basic COCOMO (organic mode)
 The system is a small, in-house application built by a team familiar with the domain, so the **organic** mode is used: a = 2.4, b = 1.05, c = 2.5, d = 0.38.
 
-**Size.** The delivered source code was counted (non-blank, non-comment lines, excluding tests and CSS): backend application 1,049 + seed/run scripts 153 + frontend JavaScript/JSX 2,650 = **3,852 LOC = 3.852 KLOC**. This corresponds to 3,852 / 190.75 ≈ **20.2 LOC per function point**.
+**Size.** The delivered source code was counted at the end of increment 2 (non-blank, non-comment lines, excluding tests and CSS): backend application 1,049 + seed/run scripts 153 + frontend JavaScript/JSX 2,650 = **3,852 LOC = 3.852 KLOC**. The final additions (registration-deadline rule, QR check-in page, club switcher) are not included in this count. This corresponds to 3,852 / 190.75 ≈ **20.2 LOC per function point**.
 
 1. Effort: E = a × (KLOC)^b = 2.4 × 3.852^1.05 = 2.4 × 4.1207 = **9.89 person-months**
 2. Development time: D = c × E^d = 2.5 × 9.89^0.38 = 2.5 × 2.3887 = **5.97 months**
@@ -620,6 +623,8 @@ flowchart LR
         UC13(["UC-13 Manage clubs"])
         UC14(["UC-14 Assign club manager"])
         UC15(["UC-15 Manage profile / anonymise account"])
+        UC16(["UC-16 Switch managed club"])
+        UC17(["UC-17 Complete / cancel event"])
         UCV(["Validate reservation rules"])
         UCN(["Send notification"])
     end
@@ -638,13 +643,15 @@ flowchart LR
     M --- UC10
     M --- UC11
     M --- UC12
+    M --- UC16
+    M --- UC17
     A --- UC2
     A --- UC13
     A --- UC14
     UC5 -. "«include»" .-> UCV
     UC8 -. "«include»" .-> UCN
     UC5 -. "«include»" .-> UCN
-    UC9 -. "«extend» (on cancel)" .-> UCN
+    UC17 -. "«extend» (on cancel)" .-> UCN
     UC7 -. "«extend»" .-> UC6
 ```
 
@@ -659,8 +666,8 @@ flowchart LR
 | Preconditions | Student is logged in; the event exists |
 | Postconditions (success) | A ticket with status RESERVED, a unique registration number and a QR token exists; seats left decreases by one; a notification is stored |
 | Trigger | Student presses **Register for Event** on the event details page |
-| Main success scenario | 1. Student opens an event from the event list. 2. System shows details and seats left. 3. Student presses *Register for Event*. 4. System validates the reservation rules (decision table, Section 5.6.5). 5. System creates the ticket and a notification. 6. System shows the confirmation page with registration number and QR code. |
-| Alternative flows | 4a. Event not published → "Event is not published". 4b. Event already started → "Event has already started or finished". 4c. Members-only event and student not an approved member → "This event is open to club members only". 4d. Student already has an active ticket → "You already have a ticket for this event". 4e. No seats left → "Event is sold out". |
+| Main success scenario | 1. Student opens an event from the event list. 2. System shows details and seats left. 3. Student presses *Register for Event*. 4. System validates the reservation rules (decision table, Section 5.6.6). 5. System creates the ticket and a notification. 6. System shows the confirmation page with registration number and QR code. |
+| Alternative flows | 4a. Event not published → "Event is not published". 4b. Event already started → "Event has already started or finished". 4b′. Registration deadline passed → "Registration for this event has closed". 4c. Members-only event and student not an approved member → "This event is open to club members only". 4d. Student already has an active ticket → "You already have a ticket for this event". 4e. No seats left → "Event is sold out". |
 | Special requirements | Concurrent requests must never exceed capacity (row lock). Response < 500 ms. |
 | Frequency | Several hundred times per semester |
 
@@ -681,8 +688,8 @@ flowchart LR
 | Primary actor | Club Manager (officer or president) |
 | Preconditions | Event is PUBLISHED; current time is between 60 minutes before the start and the end of the event |
 | Postconditions | Ticket status is CHECKED_IN with a check-in timestamp |
-| Main success scenario | 1. Attendee shows the QR code on the phone. 2. Manager scans it; the token is sent to the server. 3. System verifies the manager's role, the event status and the time window. 4. System finds the ticket by token and checks it belongs to this event and is RESERVED. 5. System marks it CHECKED_IN. 6. Manager sees the attendee confirmed. |
-| Alternative flows | 3a. Outside the window → "Outside the check-in time window". 4a. Unknown token or other event → "No valid ticket found for this event". 4b. Already used → "This ticket has already been checked in". |
+| Main success scenario | 1. Manager opens *QR Check-in*, selects the event and presses *Start Camera*. 2. Attendee shows the QR code on the phone; the page decodes it from the camera and sends the token to the server. 3. System verifies the manager's role, the event status and the time window. 4. System finds the ticket by token and checks it belongs to this event and is RESERVED. 5. System marks it CHECKED_IN. 6. Manager sees the attendee confirmed. |
+| Alternative flows | 3a. Outside the window → "Outside the check-in time window". 4a. Unknown token or other event → "No valid ticket found for this event". 4b. Already used → "This ticket has already been checked in". 2a. Camera unavailable or permission denied → manager types the ticket code or the registration number (e.g. REG-2026-000012) and presses *Check In*. |
 
 ### UC-09 Create / edit / publish event
 
@@ -703,6 +710,16 @@ flowchart LR
 | Postconditions | Membership in PENDING; club president notified |
 | Main success scenario | 1. Student opens a club page. 2. Selects an interest area and writes a short introduction. 3. Presses *Submit Request*. 4. System creates a PENDING membership (or moves a REJECTED/LEFT one back to PENDING) and notifies the president. 5. Page shows "Your application is pending". |
 | Alternative flows | 4a. Already pending or approved → "You already have a … membership in this club". |
+
+### UC-17 Complete / cancel event
+
+| Field | Description |
+| --- | --- |
+| Primary actor | Club Manager (officer or president) |
+| Preconditions | Event is PUBLISHED |
+| Postconditions | Complete: event COMPLETED, tickets not checked in become NO_SHOW. Cancel: event CANCELLED, reserved tickets CANCELLED, holders notified |
+| Main success scenario | 1. Manager opens *QR Check-in* for the event. 2. Presses *Complete Event* (or *Cancel Event*). 3. System asks for confirmation because the step cannot be undone. 4. System applies the state transition and updates the tickets. 5. Attendance report reflects the result. |
+| Alternative flows | 4a. Event is not PUBLISHED → "invalid transition" (HTTP 409). |
 
 ### UC-14 Assign club manager
 
@@ -725,12 +742,13 @@ flowchart LR
 | US-06 | student | reserve a seat with one click and get a QR ticket | I can enter quickly | Confirmation shows registration number and QR code |
 | US-07 | student | cancel my registration before the event | my seat goes to someone else | Seat count increases; ticket status *Cancelled* |
 | US-08 | club president | approve or reject applications | only suitable members join | Pending list; decision stored with date |
-| US-09 | club officer | create an event with capacity and deadline | registrations stop when full or late | Capacity check implemented; separate server-side deadline enforcement pending |
-| US-10 | club officer | scan attendees' QR codes at the door | entry is fast and attendance is reliable | Used or foreign tickets are rejected |
+| US-09 | club officer | create an event with capacity and deadline | registrations stop when full or late | Reservation after the deadline is rejected with 409 REGISTRATION_CLOSED; reservation beyond capacity with 409 SOLD_OUT |
+| US-10 | club officer | scan attendees' QR codes at the door with my phone or laptop camera | entry is fast and attendance is reliable | Camera scan or typed code checks the attendee in; used or foreign tickets are rejected |
 | US-11 | club officer | mark attendance manually if a phone is dead | nobody is wrongly marked absent | Present/Absent saved; report updated |
 | US-12 | club officer | see an attendance report | I can report participation to Student Affairs | Shows reserved, present, no-show and rate |
 | US-13 | administrator | create clubs and assign managers | each club has a responsible person | Assigned user gets the manager portal |
 | US-14 | student | delete my personal data | my KVKK rights are respected | Name and e-mail anonymised; login no longer possible |
+| US-15 | manager of several clubs | switch between my clubs | I can run each club without logging out | Sidebar selector lists only clubs I manage; pages reload for the chosen club |
 
 ## 5.6.4 UML activity diagrams
 
@@ -743,7 +761,9 @@ flowchart TD
     pub -- No --> e1[Show: Event is not published] --> stop((◉))
     pub -- Yes --> started{Event already started?}
     started -- Yes --> e2[Show: Event has already started] --> stop
-    started -- No --> mo{Members-only AND not an approved member?}
+    started -- No --> dl{Registration deadline passed?}
+    dl -- Yes --> e2b[Show: Registration has closed] --> stop
+    dl -- No --> mo{Members-only AND not an approved member?}
     mo -- Yes --> e3[Show: Members only] --> stop
     mo -- No --> dup{Active ticket exists?}
     dup -- Yes --> e4[Show: You already have a ticket] --> stop
@@ -793,10 +813,10 @@ flowchart TD
 ### Activity 3 — Event day: check-in and completion
 ```mermaid
 flowchart TD
-    a0((●)) --> a1[Officer opens event check-in]
+    a0((●)) --> a1[Officer opens QR Check-in page and selects the event]
     a1 --> a2{Within window: 60 min before start ≤ now ≤ end?}
     a2 -- No --> a3[Show: outside check-in window] --> a0b((◉))
-    a2 -- Yes --> a4[Scan attendee QR code]
+    a2 -- Yes --> a4[Scan attendee QR code with camera or type code]
     a4 --> a5{Valid token for this event?}
     a5 -- No --> a6[Reject: no valid ticket] --> a9
     a5 -- Yes --> a7{Already checked in?}
@@ -892,7 +912,7 @@ flowchart LR
     P46(("4.6<br/>Produce attendance<br/>report"))
 
     ST -- "ticket request" --> P41
-    D4 -- "status, start time, capacity, visibility" --> P41
+    D4 -- "status, start time, deadline, capacity, visibility" --> P41
     D3 -- "approved membership" --> P41
     D5 -- "active tickets count" --> P41
     P41 -- "rule violation message" --> ST
@@ -913,64 +933,69 @@ flowchart LR
 ```
 
 ## 5.6.6 Decision table — ticket reservation (with rule reduction)
-The reservation decision depends on five binary conditions:
+The reservation decision depends on six binary conditions:
 
 | Condition | Meaning |
 | --- | --- |
 | C1 | Event status is PUBLISHED |
 | C2 | Event has not started yet |
-| C3 | Event is MEMBERS_ONLY **and** the student is not an approved member |
-| C4 | Student already has an active ticket (RESERVED or CHECKED_IN) |
-| C5 | Seats are available |
+| C3 | Registration deadline has passed (always N when the event has no deadline) |
+| C4 | Event is MEMBERS_ONLY **and** the student is not an approved member |
+| C5 | Student already has an active ticket (RESERVED or CHECKED_IN) |
+| C6 | Seats are available |
 
-Actions: A1 reject "not published", A2 reject "already started", A3 reject "members only", A4 reject "already has ticket", A5 reject "sold out", A6 create ticket.
+Actions: A1 reject "not published", A2 reject "already started", A3 reject "registration closed", A4 reject "members only", A5 reject "already has ticket", A6 reject "sold out", A7 create ticket.
 
 ### Step 1 — Complete table size
-With 5 binary conditions the complete table has 2⁵ = **32 rules**. The first rows of the complete table illustrate the redundancy:
+With 6 binary conditions the complete table has 2⁶ = **64 rules**. The rows below group the complete table and show the redundancy:
 
-| Rule | C1 | C2 | C3 | C4 | C5 | Action |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | N | N | N | N | N | A1 |
-| 2 | N | N | N | N | Y | A1 |
-| 3 | N | N | N | Y | N | A1 |
-| … | N | … | … | … | … | A1 (all 16 rules with C1 = N) |
-| 17 | Y | N | N | N | N | A2 |
-| … | Y | N | … | … | … | A2 (all 8 rules with C1 = Y, C2 = N) |
-| 25 | Y | Y | Y | N | N | A3 |
-| … | Y | Y | Y | … | … | A3 (4 rules) |
-| 29 | Y | Y | N | Y | N | A4 |
-| 30 | Y | Y | N | Y | Y | A4 |
-| 31 | Y | Y | N | N | N | A5 |
-| 32 | Y | Y | N | N | Y | A6 |
+| Rule(s) | C1 | C2 | C3 | C4 | C5 | C6 | Action |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | N | N | N | N | N | N | A1 |
+| 2 | N | N | N | N | N | Y | A1 |
+| … | N | … | … | … | … | … | A1 (all 32 rules with C1 = N) |
+| 33 | Y | N | N | N | N | N | A2 |
+| … | Y | N | … | … | … | … | A2 (all 16 rules with C1 = Y, C2 = N) |
+| 49 | Y | Y | Y | N | N | N | A3 |
+| … | Y | Y | Y | … | … | … | A3 (all 8 rules with C3 = Y) |
+| 57 | Y | Y | N | Y | N | N | A4 |
+| … | Y | Y | N | Y | … | … | A4 (4 rules) |
+| 61 | Y | Y | N | N | Y | N | A5 |
+| 62 | Y | Y | N | N | Y | Y | A5 |
+| 63 | Y | Y | N | N | N | N | A6 |
+| 64 | Y | Y | N | N | N | Y | A7 |
 
 ### Step 2 — Rule reduction
 Rules that lead to the same action and differ only in one condition are merged, replacing that condition with "–" (don't care):
 
-- All 16 rules with C1 = N → A1 regardless of C2…C5 → **R1** (C1 = N, rest –) — 16 rules merged into 1.
-- All 8 rules with C1 = Y, C2 = N → A2 → **R2** — 8 rules merged into 1.
-- All 4 rules with C1 = Y, C2 = Y, C3 = Y → A3 → **R3** — 4 rules into 1.
-- 2 rules with C1 = Y, C2 = Y, C3 = N, C4 = Y → A4 → **R4** — 2 rules into 1.
-- Remaining 2 rules stay: **R5** (sold out) and **R6** (create ticket).
+- All 32 rules with C1 = N → A1 regardless of C2…C6 → **R1** (C1 = N, rest –) — 32 rules merged into 1.
+- All 16 rules with C1 = Y, C2 = N → A2 → **R2** — 16 rules merged into 1.
+- All 8 rules with C1 = Y, C2 = Y, C3 = Y → A3 → **R3** — 8 rules into 1.
+- All 4 rules with C1 = Y, C2 = Y, C3 = N, C4 = Y → A4 → **R4** — 4 rules into 1.
+- 2 rules with C1 = Y, C2 = Y, C3 = N, C4 = N, C5 = Y → A5 → **R5** — 2 rules into 1.
+- Remaining 2 rules stay: **R6** (sold out) and **R7** (create ticket).
 
-Check: 16 + 8 + 4 + 2 + 1 + 1 = 32 ✔
+Check: 32 + 16 + 8 + 4 + 2 + 1 + 1 = 64 ✔
 
-### Step 3 — Reduced decision table (6 rules)
+### Step 3 — Reduced decision table (7 rules)
 
-| Conditions / Actions | R1 | R2 | R3 | R4 | R5 | R6 |
-| --- | --- | --- | --- | --- | --- | --- |
-| C1 Event is PUBLISHED | N | Y | Y | Y | Y | Y |
-| C2 Event has not started | – | N | Y | Y | Y | Y |
-| C3 Members-only and not a member | – | – | Y | N | N | N |
-| C4 Student has an active ticket | – | – | – | Y | N | N |
-| C5 Seats available | – | – | – | – | N | Y |
-| A1 Reject: not published | X | | | | | |
-| A2 Reject: already started / finished | | X | | | | |
-| A3 Reject: members only | | | X | | | |
-| A4 Reject: already has a ticket | | | | X | | |
-| A5 Reject: sold out | | | | | X | |
-| A6 Create ticket | | | | | | X |
+| Conditions / Actions | R1 | R2 | R3 | R4 | R5 | R6 | R7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C1 Event is PUBLISHED | N | Y | Y | Y | Y | Y | Y |
+| C2 Event has not started | – | N | Y | Y | Y | Y | Y |
+| C3 Registration deadline passed | – | – | Y | N | N | N | N |
+| C4 Members-only and not a member | – | – | – | Y | N | N | N |
+| C5 Student has an active ticket | – | – | – | – | Y | N | N |
+| C6 Seats available | – | – | – | – | – | N | Y |
+| A1 Reject: not published | X | | | | | | |
+| A2 Reject: already started / finished | | X | | | | | |
+| A3 Reject: registration closed | | | X | | | | |
+| A4 Reject: members only | | | | X | | | |
+| A5 Reject: already has a ticket | | | | | X | | |
+| A6 Reject: sold out | | | | | | X | |
+| A7 Create ticket | | | | | | | X |
 
-This reduced table is implemented one-to-one in `backend/app/services/ticket_policy.py`: each rule is a class, evaluated in the order R1…R5; if none is violated, the ticket is created (R6). Automated tests TC12–TC16 cover each rule.
+This reduced table is implemented one-to-one in `backend/app/services/ticket_policy.py`: each rule is a class (`EventMustBePublished`, `EventMustNotHaveStarted`, `RegistrationDeadlineNotPassed`, `MembersOnlyRequiresMembership`, `NoDuplicateTicket`, `CapacityAvailable`), evaluated in the order R1…R6; if none is violated, the ticket is created (R7). In the source code comment R3 is labelled "R2b" because it was added after the first version of the table. Automated tests: TC16 (R1), TC16b (R3), TC15 (R4), TC13 (R5), TC14 (R6), TC12 (R7). R2 (event already started) is enforced by the same rule chain but has no dedicated automated API test.
 
 ## 5.6.7 Decision table — QR check-in
 
@@ -1110,6 +1135,7 @@ classDiagram
     class EventMustBePublished
     class EventMustNotHaveStarted
     class MembersOnlyRequiresMembership
+    class RegistrationDeadlineNotPassed
     class NoDuplicateTicket
     class CapacityAvailable
     class TicketPolicy {
@@ -1130,6 +1156,7 @@ classDiagram
     TicketRule <|-- EventMustBePublished
     TicketRule <|-- EventMustNotHaveStarted
     TicketRule <|-- MembersOnlyRequiresMembership
+    TicketRule <|-- RegistrationDeadlineNotPassed
     TicketRule <|-- NoDuplicateTicket
     TicketRule <|-- CapacityAvailable
     TicketPolicy o-- TicketRule
@@ -1164,7 +1191,7 @@ sequenceDiagram
     R->>DB: SELECT event FOR UPDATE
     DB-->>R: event
     R->>POL: first_violation(ctx)
-    loop rules R1..R5
+    loop rules R1..R6
         POL->>DB: query status / membership / tickets / seats
         DB-->>POL: result
     end
@@ -1172,7 +1199,7 @@ sequenceDiagram
         POL-->>R: rule (code, message)
         R-->>ST: 409 {code, message}
         ST-->>UI: Error
-        UI-->>S: show message (e.g. "Event is sold out")
+        UI-->>S: show message (e.g. "Event is sold out", "Registration for this event has closed")
     else all rules pass
         POL-->>R: None
         R->>DB: INSERT ticket (RESERVED, qr_token)
@@ -1197,28 +1224,32 @@ sequenceDiagram
     participant SM as StateMachine
     participant DB as Database
 
+    participant UI as React UI (CheckIn page)
     A->>O: shows QR code on phone
-    O->>API: POST /events/{id}/check-in {qr_token}
+    O->>UI: Start Camera
+    UI->>UI: decode frame (BarcodeDetector or jsQR)
+    UI->>API: POST /events/{id}/check-in {qr_token} (Bearer JWT)
     API->>DB: SELECT event
     API->>PERM: require OFFICER in event.club
     PERM->>DB: SELECT approved membership
     alt not officer
         PERM-->>API: 403 Forbidden
-        API-->>O: "requires at least the OFFICER role"
+        API-->>UI: 403 "requires at least the OFFICER role"
     else officer
         API->>API: check status = PUBLISHED and time window
         API->>DB: SELECT ticket WHERE qr_token = ?
         alt token unknown or other event
-            API-->>O: 404 "No valid ticket found for this event"
+            API-->>UI: 404 "No valid ticket found for this event"
         else already CHECKED_IN
-            API-->>O: 409 "already been checked in"
+            API-->>UI: 409 "already been checked in"
         else RESERVED
             API->>SM: transition_ticket(t, CHECKED_IN)
             SM-->>API: ok
             API->>DB: UPDATE ticket SET checked_in_at = now, then COMMIT
-            API-->>O: 200 Ticket CHECKED_IN
+            API-->>UI: 200 Ticket CHECKED_IN
         end
     end
+    UI-->>O: result card (✓ name / ✗ reason) and checked-in list
 ```
 
 ### SD-3 Membership approval
@@ -1297,11 +1328,13 @@ stateDiagram-v2
 ```mermaid
 flowchart LR
     subgraph Browser["«component» Web client (React SPA)"]
-        Pages["«component» Pages<br/>Auth, Student, Management"]
+        Pages["«component» Pages<br/>Auth, Student, Management, CheckIn"]
+        Scan["«component» QR scanner<br/>BarcodeDetector / jsQR"]
         Comp["«component» UI components"]
         Store["«component» CampusProvider (store.jsx)"]
         ApiC["«component» API client (api.js)"]
         Pages --> Comp
+        Pages --> Scan
         Pages --> Store
         Store --> ApiC
     end
@@ -1373,7 +1406,7 @@ During development the same artifacts run on one laptop: Vite dev server (:5173)
 | # | Pattern | Where | Why we used it |
 | --- | --- | --- | --- |
 | 1 | **State** (table-driven state machine) | `services/state_machine.py` — `MEMBERSHIP_TRANSITIONS`, `EVENT_TRANSITIONS`, `TICKET_TRANSITIONS` | Memberships, events and tickets have lifecycles with strict rules (e.g. a checked-in ticket cannot be cancelled, a cancelled event cannot be re-published). Putting all allowed transitions in one place prevents illegal states, avoids scattered `if` statements across routers and maps one-to-one to the UML state machine diagrams. |
-| 2 | **Strategy / Chain of Responsibility** | `services/ticket_policy.py` — one class per rule (`EventMustBePublished`, `CapacityAvailable`, …) evaluated in order by `first_violation()` | Each reservation rule is an interchangeable strategy with the same interface. New rules (e.g. "blacklisted students cannot register") can be added without changing existing code (Open/Closed Principle), and the order mirrors the reduced decision table. Each rule can be unit-tested alone. |
+| 2 | **Strategy / Chain of Responsibility** | `services/ticket_policy.py` — one class per rule (`EventMustBePublished`, `RegistrationDeadlineNotPassed`, `CapacityAvailable`, …) evaluated in order by `first_violation()` | Each reservation rule is an interchangeable strategy with the same interface. New rules can be added without changing existing code (Open/Closed Principle) — this was demonstrated in the last increment, when the registration-deadline rule was added as one new class plus one line in `RULES`, and the order mirrors the reduced decision table. Each rule can be unit-tested alone. |
 | 3 | **Observer (publish–subscribe)** | `services/notifier.py` — `subscribe()`, `publish()`, `notify()` | Routers only publish domain events ("membership.approved", "event.cancelled"). Listeners decide what to do; today one listener stores in-app notifications, tomorrow an e-mail or push listener can be added without touching the business code. This decouples the core logic from notification channels. |
 | 4 | **Repository / Dependency Injection** | FastAPI `Depends(get_db)`, `Depends(get_current_user)`; SQLAlchemy session as unit of work | Database sessions and the authenticated user are injected into each endpoint. Endpoints are easy to test (tests swap the database URL) and data access is isolated in the ORM layer. |
 | 5 | **Provider / Facade** (frontend) | `store.jsx` (`CampusProvider`) over `api.js` | Pages call simple actions (`register`, `review`, `saveAttendance`) and read one `data` object; the provider hides all HTTP calls, token handling and data mapping. The UI was moved from browser storage to the real API without rewriting the pages. |
@@ -1388,7 +1421,7 @@ ClubLink follows a **three-tier, layered client–server architecture**: a singl
 flowchart TB
     subgraph T1["Presentation tier — React SPA (frontend/)"]
         direction LR
-        P1["Pages<br/>Auth · Student · Manager · Admin"] --> P2["State provider<br/>store.jsx"] --> P3["API client<br/>api.js (JWT)"]
+        P1["Pages<br/>Auth · Student · Manager · Check-in · Admin"] --> P2["State provider<br/>store.jsx"] --> P3["API client<br/>api.js (JWT)"]
     end
     subgraph T2["Application tier — FastAPI (backend/app)"]
         direction TB
@@ -1422,7 +1455,7 @@ flowchart TB
 | ORM | **SQLAlchemy 2** | Database-independent models (SQLite in development, PostgreSQL in production), relationships, row locking. |
 | Database | **PostgreSQL 16** (prod), **SQLite** (dev/test) | PostgreSQL: reliable, ACID, row-level locking for capacity control, free. SQLite: zero-setup for every team member. |
 | Authentication | **JWT (PyJWT)**, **bcrypt** | Stateless sessions that scale horizontally; industry-standard password hashing. |
-| QR codes | **qrcode + Pillow** | Generates PNG QR codes server-side from random tokens. |
+| QR codes | **qrcode + Pillow** (server), **BarcodeDetector API / jsQR** (browser) | qrcode generates PNG QR codes server-side from random tokens. For scanning, the check-in page uses the browser's built-in BarcodeDetector where available (Chrome, Edge, Android) and loads the small open-source jsQR library only on other browsers (Safari, Firefox), so no app or scanner hardware is needed. |
 | Testing | **pytest + httpx TestClient**, Node test runner; supplied Postman collection | Verified backend and frontend unit/API checks. Newman execution and a reproducible browser E2E suite are not verified in this audit. |
 | Deployment | **Docker, docker-compose, Uvicorn, Nginx** | Same environment everywhere; one command to start API + database. |
 | Version control | **Git + GitHub** | Collaboration, history, repository link for submission. |
@@ -1540,7 +1573,7 @@ REST principles: resources as nouns, HTTP verbs for actions, JSON bodies, standa
 | GET | `/me/tickets` | logged in | My tickets |
 | POST | `/tickets/{id}/cancel` | ticket owner | Cancel ticket |
 | GET | `/tickets/{id}/qr` | ticket owner | QR code (PNG) |
-| POST | `/events/{id}/check-in` | OFFICER+ | QR check-in |
+| POST | `/events/{id}/check-in` | OFFICER+ | QR check-in (used by the *QR Check-in* page) |
 | GET / POST | `/events/{id}/attendance` | OFFICER+ | Attendance report / manual attendance |
 | GET | `/me/memberships`, `/me/notifications` | logged in | My memberships, notifications |
 | POST | `/me/notifications/read-all` | logged in | Mark notifications read |
@@ -1557,6 +1590,9 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 409 Conflict
 { "detail": { "code": "SOLD_OUT", "message": "Event is sold out" } }
+
+409 Conflict   (registration deadline passed)
+{ "detail": { "code": "REGISTRATION_CLOSED", "message": "Registration for this event has closed" } }
 ```
 
 ## 5.8.5 Security and data privacy (KVKK)
@@ -1658,8 +1694,8 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 *Can it be built and run with available technology and skills?*
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
-- No special hardware: QR scanning works with any smartphone camera; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Verified technical evidence:** 31 backend tests, 9 frontend tests, a successful frontend build and live API smoke checks. Postman execution, full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
+- No special hardware: QR scanning runs in the browser with the camera of any smartphone or laptop; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
+- **Verified technical evidence:** 32 backend tests, 12 frontend tests, a successful frontend build and live API smoke checks. Postman execution, full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1837,18 +1873,19 @@ The project remains worthwhile under all scenarios.
 | ![My registrations](images/09_my_registrations.png) **Fig. 9** Student's registrations with cancel option | ![Manager dashboard](images/10_manager_dashboard.png) **Fig. 10** Club manager dashboard |
 | ![Review applications](images/11_review_applications.png) **Fig. 11** Reviewing membership applications | ![Create event](images/12_create_event.png) **Fig. 12** Creating an event |
 | ![Attendance](images/13_attendance.png) **Fig. 13** Recording attendance | ![Admin dashboard](images/14_admin_dashboard.png) **Fig. 14** System administrator dashboard |
-| ![Admin role assignment](images/15_admin_roles.png) **Fig. 15** Assigning a club manager | |
+| ![Admin role assignment](images/15_admin_roles.png) **Fig. 15** Assigning a club manager | ![QR check-in](images/16_qr_checkin.png) **Fig. 16** QR check-in page: camera scan or typed code, result, checked-in list, Complete/Cancel Event |
+| ![Club switcher](images/17_club_switcher.png) **Fig. 17** Club switcher (*Managing* selector) for a manager of two clubs | |
 
 ## 5.12.2 Test strategy
 
-**Evidence update — 6 December 2026.** Tests were run with the local Python 3.12 environment and SQLite. The 31-test backend run passed with one Starlette/httpx deprecation warning; the nine frontend domain tests and Vite build also passed. Unit/API success is not evidence of complete browser coverage, load capacity or legal compliance. No retained Newman run report or reproducible eight-scenario E2E suite was identified in this review; earlier success claims for those checks are therefore pending verification, not treated as failures.
+**Evidence update — 6 December 2026.** Tests were run with the local Python 3.12 environment and SQLite. The 32-test backend run (28 API tests TC01–TC27 plus TC16b, and 4 state-machine tests) passed with one Starlette/httpx deprecation warning; the 12 frontend domain tests and the Vite build also passed. Unit/API success is not evidence of complete browser coverage, load capacity or legal compliance. No retained Newman run report or reproducible eight-scenario E2E suite was identified in this review; earlier success claims for those checks are therefore pending verification, not treated as failures.
 
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
-| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 27 API tests (TC01–TC27); not exhaustive coverage | 27 / 27 passed |
+| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 28 API tests (TC01–TC27 and TC16b); not exhaustive coverage | 28 / 28 passed |
 | Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | Not rerun or independently verified; attach execution report |
-| Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation | 9 / 9 passed |
+| Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, check-in code resolution | 12 / 12 passed |
 | End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | Pending reproducible execution evidence |
 | Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
 
@@ -1867,11 +1904,12 @@ The project remains worthwhile under all scenarios.
 | TC09 | NFR-03 | Student cannot create event | POST /clubs/{id}/events as student | 403 | As expected | ✅ Pass |
 | TC10 | FR-09 | Invalid event times | End before start | 422 | As expected | ✅ Pass |
 | TC11 | FR-11 | Drafts are hidden | Create draft → GET /events | Draft not listed, published event listed | As expected | ✅ Pass |
-| TC12 | FR-12 (R6) | Reserve ticket | Reserve published event | 201 RESERVED; seats left 2 → 1 | As expected | ✅ Pass |
-| TC13 | FR-12 (R4) | Duplicate ticket | Reserve twice | 409 ALREADY_HAS_TICKET | As expected | ✅ Pass |
-| TC14 | FR-12 (R5), NFR-05 | Capacity full | Capacity 2, two other students reserve, third tries | 409 SOLD_OUT | As expected | ✅ Pass |
-| TC15 | FR-12 (R3) | Members-only event | Non-member reserves → approve membership → reserve | First 409 MEMBERS_ONLY, then 201 | As expected | ✅ Pass |
+| TC12 | FR-12 (R7) | Reserve ticket | Reserve published event | 201 RESERVED; seats left 2 → 1 | As expected | ✅ Pass |
+| TC13 | FR-12 (R5) | Duplicate ticket | Reserve twice | 409 ALREADY_HAS_TICKET | As expected | ✅ Pass |
+| TC14 | FR-12 (R6), NFR-05 | Capacity full | Capacity 2, two other students reserve, third tries | 409 SOLD_OUT | As expected | ✅ Pass |
+| TC15 | FR-12 (R4) | Members-only event | Non-member reserves → approve membership → reserve | First 409 MEMBERS_ONLY, then 201 | As expected | ✅ Pass |
 | TC16 | FR-12 (R1) | Unpublished event | Reserve a DRAFT event | 409 EVENT_NOT_PUBLISHED | As expected | ✅ Pass |
+| TC16b | FR-12 (R3), US-09 | Registration deadline | Reserve a published event whose deadline passed 1 h ago → reserve another event whose deadline is tomorrow | First 409 REGISTRATION_CLOSED, then 201 | As expected | ✅ Pass |
 | TC17 | FR-14 | Cancel frees seat | Reserve → cancel → reserve again | Seat count restored; new ticket 201 | As expected | ✅ Pass |
 | TC18 | FR-13 | Ticket QR code | GET /tickets/{id}/qr | 200, PNG image | As expected | ✅ Pass |
 | TC19 | FR-15 | Check-in too early | Check in 1 day before event | 409 "Outside the check-in time window" | As expected | ✅ Pass |
@@ -1883,6 +1921,9 @@ The project remains worthwhile under all scenarios.
 | TC25 | FR-03 | Managed clubs and profile | GET /auth/me as president; PATCH profile | managed_clubs contains PRESIDENT; department updated | As expected | ✅ Pass |
 | TC26 | FR-20 | Admin users and manager assignment | Student calls /users; admin lists users, creates club, assigns manager | 403 for student; manager_id set; user manages club | As expected | ✅ Pass |
 | TC27 | FR-16 | Manual attendance | Mark PRESENT → try ABSENT → student tries | 200 checked_in = 1; correction 409; student 403 | As expected | ✅ Pass |
+| FE-01…09 | FR-12, FR-14, FR-10 | Frontend domain rules | `npm test`: registration allowed/blocked (capacity, duplicate, start time), cancellation rules, ownership, manager access, event form validation | Correct message or empty result | As expected | ✅ Pass |
+| FE-10 | FR-22 | Club switcher selection | Remembered club still managed → kept; no longer managed → first managed club | Correct club chosen | As expected | ✅ Pass |
+| FE-11…12 | FR-15 | Check-in code resolution | Registration number REG-2026-… resolved to its ticket token; scanned token passed through; empty input rejected | Correct token or error | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
 | E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | Not independently verified in the current integrated application | Pending evidence |
 
@@ -1938,11 +1979,10 @@ For later starts, run only the backend and frontend start commands; do not reins
 
 **Optional Docker development path:** `docker compose up --build` in `backend/` starts API and PostgreSQL. It has not been verified in this local audit and uses development credentials/permissive CORS. It is not a production-ready deployment claim.
 
-### Current limitations requiring team review
+### Current limitations
 
-- Server-side reservation does not separately enforce the stored registration deadline.
-- The frontend selects the first managed club for its manager view; backend memberships support per-club permissions.
-- QR check-in and several lifecycle/privacy operations have API support without complete web screens.
+- Membership role changes and leaving a club, in-app notifications and account anonymisation have API support (Swagger `/docs`) without complete web screens.
+- Camera scanning needs HTTPS or `localhost` (browser camera permission rule); on other origins managers type the ticket code or registration number.
 - PostgreSQL concurrent reservation behavior, performance targets and full integrated browser flows require separate evidence.
 - Privacy controls are implementation features, not certification of legal compliance.
 - Earlier screenshots are retained as supplied artifacts; verify them against the current integrated build before final submission.
