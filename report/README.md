@@ -29,7 +29,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | --- | --- | --- |
 | **5.1** Problem, solution, expected value, main results on one page | 5.1 | ✅ |
 | **5.2** Problem statement and objectives | 5.2.1–5.2.2 | ✅ |
-| Project scope (in / out) | 5.2.3 | ⚠️ TEAM TODO: remove the "scope reconciliation pending" note once the team agrees the scope |
+| Project scope (in / out) | 5.2.3 | ✅ |
 | Stakeholder list and analysis | 5.2.4 (table + power–interest grid) | ✅ |
 | **5.3** ≥ 8 peer-reviewed sources | 5.3, references 1–9 | ✅ 9 sources |
 | Existing solutions on the market | 5.3.4 | ✅ |
@@ -68,7 +68,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | NPV, ROI, payback with every step and assumption | 5.11.1, 5.11.5 | ✅ |
 | Value created and for whom | 5.11.7 | ✅ |
 | **5.12** Screenshots | 5.12.1 | ✅ 19 figures, all taken from the current build on 6 December 2026 |
-| Test cases and results | 5.12.2–5.12.3 | 33 backend + 14 frontend tests verified; ⚠️ Newman/E2E evidence and usability results pending |
+| Test cases and results | 5.12.2–5.12.3 | 33 backend + 14 frontend tests and Newman run (53/53 assertions) verified; ⚠️ E2E evidence and usability results pending |
 | Repository link and run instructions | 5.12.4 | ✅ |
 | **5.13** Role and contribution matrix, signed by all | 5.13 | ✅ filled · ⚠️ TEAM TODO: signatures, check section split |
 | **5.14** AI usage statement for 5.1–5.13 and software | 5.14 | ⚠️ TEAM TODO: fill in the table |

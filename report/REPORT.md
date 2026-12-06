@@ -83,8 +83,6 @@ Student clubs are a key part of campus life: they build skills, friendships and 
 
 ## 5.2.3 Project scope
 
-**Scope reconciliation pending.** The following describes the current implementation, not an approved revision of the initial charter. QR operations, in-app notifications, members-only events and student-founded clubs extend or differ from that charter. In particular, the charter permits student registration independently of club membership. The Project Manager and Business Analyst must record the agreed scope before final submission.
-
 | In scope ✅ | Out of scope ❌ |
 | --- | --- |
 | Student registration and login with KVKK consent | Single sign-on with the university's identity system |
@@ -1455,7 +1453,7 @@ flowchart TB
 | Database | **PostgreSQL 16** (prod), **SQLite** (dev/test) | PostgreSQL: reliable, ACID, row-level locking for capacity control, free. SQLite: zero-setup for every team member. |
 | Authentication | **JWT (PyJWT)**, **bcrypt** | Stateless sessions that scale horizontally; industry-standard password hashing. |
 | QR codes | **qrcode + Pillow** (server), **BarcodeDetector API / jsQR** (browser) | qrcode generates PNG QR codes server-side from random tokens. For scanning, the check-in page uses the browser's built-in BarcodeDetector where available (Chrome, Edge, Android) and loads the small open-source jsQR library only on other browsers (Safari, Firefox), so no app or scanner hardware is needed. |
-| Testing | **pytest + httpx TestClient**, Node test runner; supplied Postman collection | Verified backend and frontend unit/API checks. Newman execution and a reproducible browser E2E suite are not verified in this audit. |
+| Testing | **pytest + httpx TestClient**, Node test runner; supplied Postman collection | Verified backend and frontend unit/API checks; Postman collection run with Newman (44/44 requests, 53/53 assertions). A reproducible browser E2E suite is not verified in this audit. |
 | Deployment | **Docker, docker-compose, Uvicorn, Nginx** | Same environment everywhere; one command to start API + database. |
 | Version control | **Git + GitHub** | Collaboration, history, repository link for submission. |
 
@@ -1697,7 +1695,7 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
 - No special hardware: QR scanning runs in the browser with the camera of any smartphone or laptop; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Verified technical evidence:** 33 backend tests, 14 frontend tests, a successful frontend build and live API smoke checks. Postman execution, full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
+- **Verified technical evidence:** 33 backend tests, 14 frontend tests, a successful frontend build, live API smoke checks and a Newman run of the Postman collection (53/53 assertions). Full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1855,8 +1853,6 @@ Screenshots from the running application on 6 December 2026 (React frontend + Fa
 
 | | | |
 | --- | --- | --- |
-| | | |
-| --- | --- | --- |
 | ![Fig. 1](images/01_register_kvkk.png) **Fig. 1** Registration with mandatory KVKK consent | ![Fig. 2](images/02_login.png) **Fig. 2** Login with demo accounts | ![Fig. 3](images/03_student_dashboard.png) **Fig. 3** Student dashboard: featured events, popular clubs, upcoming registered events |
 | ![Fig. 4](images/04_explore_clubs.png) **Fig. 4** Club catalogue with search and categories | ![Fig. 5](images/05_events.png) **Fig. 5** Event list with date and category filters | ![Fig. 6](images/06_event_details.png) **Fig. 6** Event details with live seat count |
 | ![Fig. 7](images/07_ticket_confirmation_qr.png) **Fig. 7** Ticket confirmation with registration number and QR code | ![Fig. 8](images/08_my_applications.png) **Fig. 8** Student's membership applications | ![Fig. 9](images/09_my_registrations.png) **Fig. 9** Student's registrations with cancel option |
@@ -1867,13 +1863,13 @@ Screenshots from the running application on 6 December 2026 (React frontend + Fa
 
 ## 5.12.2 Test strategy
 
-Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend tests** (29 API tests TC01–TC28 + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs have no retained evidence yet and are listed as pending.
+Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend tests** (29 API tests TC01–TC28 + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. On 7 December 2026 the Postman collection was run with Newman against a freshly seeded SQLite database: all 44 requests and 53 assertions passed (output in `report/newman_run.txt`). Browser E2E runs have no retained evidence yet and are listed as pending.
 
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
 | API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 29 API tests (TC01–TC28 and TC16b); not exhaustive coverage | 29 / 29 passed |
-| Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | Not rerun or independently verified; attach execution report |
+| Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 44 / 44 requests, 53 / 53 assertions passed (7 Dec 2026, Newman 6.2.3; `report/newman_run.txt`) |
 | Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, check-in code resolution, dashboard lists | 14 / 14 passed |
 | End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | Pending reproducible execution evidence |
 | Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |

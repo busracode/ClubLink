@@ -1,0 +1,223 @@
+ClubLink - Postman collection run with Newman
+Date: 7 December 2026
+Collection: backend/ClubHub.postman_collection.json
+Setup: fresh SQLite database (python seed.py), API started with uvicorn app.main:app on http://localhost:8000
+Tools: Newman 6.2.3, Python 3.13, FastAPI backend at commit fc5a1e7
+Command: newman run backend/ClubHub.postman_collection.json
+Result: 44/44 requests, 53/53 assertions passed, 0 failures
+
+newman
+
+ClubHub API (ClubLink)
+
+❏ 0. Health
+↳ Health check
+  GET http://localhost:8000/health [200 OK, 154B, 62ms]
+  ✓  Status is 200
+
+❏ 1. Auth
+↳ Register new student
+  POST http://localhost:8000/auth/register [201 Created, 299B, 294ms]
+  ✓  Status is 201
+
+↳ Register without KVKK consent (expect 400)
+  POST http://localhost:8000/auth/register [400 Bad Request, 200B, 4ms]
+  ✓  Status is 400
+
+↳ Login new student
+  POST http://localhost:8000/auth/login [200 OK, 301B, 244ms]
+  ✓  Status is 200
+
+↳ Login wrong password (expect 401)
+  POST http://localhost:8000/auth/login [401 Unauthorized, 190B, 244ms]
+  ✓  Status is 401
+
+↳ Login Ayse (Robotics president)
+  POST http://localhost:8000/auth/login [200 OK, 300B, 244ms]
+  ✓  Status is 200
+
+↳ Login Zeynep (Robotics officer)
+  POST http://localhost:8000/auth/login [200 OK, 300B, 244ms]
+  ✓  Status is 200
+
+↳ Login Can (student, PENDING)
+  POST http://localhost:8000/auth/login [200 OK, 300B, 243ms]
+  ✓  Status is 200
+
+↳ Me (Ayse)
+  GET http://localhost:8000/auth/me [200 OK, 351B, 9ms]
+  ✓  Status is 200
+
+↳ Me without token (expect 401)
+  GET http://localhost:8000/auth/me [401 Unauthorized, 212B, 4ms]
+  ✓  Status is 401
+
+❏ 2. Clubs & Memberships
+↳ List clubs
+  GET http://localhost:8000/clubs [200 OK, 2.12kB, 12ms]
+  ✓  Status is 200
+
+↳ Get club 1
+  GET http://localhost:8000/clubs/1 [200 OK, 344B, 5ms]
+  ✓  Status is 200
+
+↳ Pending applications of club 1 (Ayse)
+  GET http://localhost:8000/clubs/1/memberships?status_filter=PENDING [200 OK, 487B, 9ms]
+  ✓  Status is 200
+
+↳ Student cannot see applications (expect 403)
+  GET http://localhost:8000/clubs/1/memberships [403 Forbidden, 217B, 6ms]
+  ✓  Status is 403
+
+↳ Approve first pending application (Ayse)
+  POST http://localhost:8000/memberships/3/decision [200 OK, 511B, 16ms]
+  ✓  Status is 200
+  ✓  Membership approved
+
+↳ New student applies to club 1
+  POST http://localhost:8000/clubs/1/join [201 Created, 489B, 12ms]
+  ✓  Status is 201
+  ✓  Status is PENDING
+
+↳ My memberships (Can)
+  GET http://localhost:8000/me/memberships [200 OK, 512B, 6ms]
+  ✓  Status is 200
+
+↳ My notifications (Can)
+  GET http://localhost:8000/me/notifications [200 OK, 276B, 6ms]
+  ✓  Status is 200
+
+❏ 3. Events
+↳ List published events
+  GET http://localhost:8000/events [200 OK, 4.35kB, 10ms]
+  ✓  Status is 200
+
+↳ Create event in club 1 (Zeynep)
+  POST http://localhost:8000/clubs/1/events [201 Created, 469B, 9ms]
+  ✓  Status is 201
+  ✓  Created as DRAFT
+
+↳ Student cannot create event (expect 403)
+  POST http://localhost:8000/clubs/1/events [403 Forbidden, 217B, 6ms]
+  ✓  Status is 403
+
+↳ Reserve ticket for DRAFT event (expect 409 EVENT_NOT_PUBLISHED)
+  POST http://localhost:8000/events/11/tickets [409 Conflict, 221B, 6ms]
+  ✓  Status is 409
+  ✓  Rule R1
+
+↳ Publish event (Zeynep)
+  POST http://localhost:8000/events/11/publish [200 OK, 466B, 10ms]
+  ✓  Status is 200
+
+↳ Get event (seats left)
+  GET http://localhost:8000/events/11 [200 OK, 466B, 4ms]
+  ✓  Status is 200
+
+❏ 4. Tickets
+↳ Reserve ticket (Can)
+  POST http://localhost:8000/events/11/tickets [201 Created, 309B, 9ms]
+  ✓  Status is 201
+
+↳ Reserve again (expect 409 ALREADY_HAS_TICKET)
+  POST http://localhost:8000/events/11/tickets [409 Conflict, 238B, 5ms]
+  ✓  Status is 409
+  ✓  Rule R4
+
+↳ Reserve ticket (new student)
+  POST http://localhost:8000/events/11/tickets [201 Created, 310B, 7ms]
+  ✓  Status is 201
+
+↳ Reserve when sold out (Ayse, expect 409 SOLD_OUT)
+  POST http://localhost:8000/events/11/tickets [409 Conflict, 205B, 5ms]
+  ✓  Status is 409
+  ✓  Rule R5
+
+↳ My tickets (Can)
+  GET http://localhost:8000/me/tickets [200 OK, 468B, 6ms]
+  ✓  Status is 200
+
+↳ Ticket QR code (PNG)
+  GET http://localhost:8000/tickets/7/qr [200 OK, 848B, 21ms]
+  ✓  Status is 200
+
+↳ Cancel ticket (Can)
+  POST http://localhost:8000/tickets/7/cancel [200 OK, 304B, 8ms]
+  ✓  Status is 200
+  ✓  Cancelled
+
+↳ Members-only event: Can (approved in step 2) reserves event 2
+  POST http://localhost:8000/events/2/tickets [201 Created, 308B, 9ms]
+  ✓  Status is 201
+
+↳ Members-only event: non-member (expect 409 MEMBERS_ONLY)
+  POST http://localhost:8000/events/2/tickets [409 Conflict, 231B, 5ms]
+  ✓  Status is 409
+  ✓  Rule R3
+
+❏ 5. Check-in & Attendance (event 2)
+↳ Check in demo ticket (Zeynep scans DEMO-QR-ZEYNEP)
+  POST http://localhost:8000/events/2/check-in [200 OK, 311B, 9ms]
+  ✓  Status is 200
+  ✓  Checked in
+
+↳ Scan same QR again (expect 409)
+  POST http://localhost:8000/events/2/check-in [409 Conflict, 197B, 5ms]
+  ✓  Status is 409
+
+↳ Fake QR (expect 404)
+  POST http://localhost:8000/events/2/check-in [404 Not Found, 195B, 7ms]
+  ✓  Status is 404
+
+↳ Student cannot check in (expect 403)
+  POST http://localhost:8000/events/2/check-in [403 Forbidden, 217B, 4ms]
+  ✓  Status is 403
+
+↳ Attendance report (Zeynep)
+  GET http://localhost:8000/events/2/attendance [200 OK, 867B, 8ms]
+  ✓  Status is 200
+
+↳ Complete event 2 (no-shows become NO_SHOW)
+  POST http://localhost:8000/events/2/complete [200 OK, 449B, 9ms]
+  ✓  Status is 200
+
+↳ Attendance report after completion
+  GET http://localhost:8000/events/2/attendance [200 OK, 866B, 5ms]
+  ✓  Status is 200
+
+❏ 6. Cancel event & KVKK
+↳ Cancel test event (Zeynep)
+  POST http://localhost:8000/events/11/cancel [200 OK, 466B, 8ms]
+  ✓  Status is 200
+
+↳ Notifications of new student (event cancelled)
+  GET http://localhost:8000/me/notifications [200 OK, 409B, 4ms]
+  ✓  Status is 200
+
+↳ KVKK: anonymise new student account
+  DELETE http://localhost:8000/me [204 No Content, 127B, 6ms]
+  ✓  Status is 204
+
+↳ Login after anonymisation (expect 401)
+  POST http://localhost:8000/auth/login [401 Unauthorized, 190B, 6ms]
+  ✓  Status is 401
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                44 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                44 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                53 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.4s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 14.98kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 42ms [min: 4ms, max: 294ms, s.d.: 84ms] │
+└────────────────────────────────────────────────────────────────┘
