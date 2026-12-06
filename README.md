@@ -6,11 +6,12 @@ ClubLink is an English-language web application for university clubs and events.
 
 | Role | Web application features |
 | --- | --- |
-| Student | Register/sign in, explore clubs and events, submit membership applications, view decisions, register for events, view registration details/QR, cancel registrations before event start, update profile |
-| Club Manager | Review applications, create and publish events, edit events, view participants and record manual attendance |
+| Student | Register/sign in, dashboard with popular clubs and own upcoming events, explore clubs and events, submit membership applications, view decisions, register for events, view registration details/QR, cancel registrations before event start |
+| Club Manager | Review applications, create, publish and edit events, QR check-in with the device camera (or typed ticket code / registration number), complete or cancel events, record manual attendance, switch between clubs when managing several |
 | System Administrator | Create/edit clubs, view users and assign club managers |
+| All roles | Edit profile and upload a profile photo (JPG, PNG or WebP, max. 2 MB); collapse the sidebar to icons by clicking the logo |
 
-The API additionally exposes event cancellation/completion, QR check-in, membership role changes/leaving, notifications and account anonymisation. API support does not imply that a dedicated web screen exists for every operation. See the running API documentation for request schemas.
+The API additionally exposes membership role changes/leaving, notifications and account anonymisation without dedicated web screens. See the running API documentation for request schemas.
 
 The backend distinguishes system roles (`STUDENT`, `SYSTEM_ADMIN`) from club roles (`MEMBER`, `OFFICER`, `PRESIDENT`). The frontend maps managed-club permissions into its Club Manager view. These are not three identical role values across both layers.
 
@@ -24,10 +25,11 @@ ClubLink/
 │   ├── .env.example         Example configuration
 │   ├── requirements.txt     Python dependencies
 │   ├── seed.py              Destructive demo database reset
-│   └── run.py               Local development server
+│   ├── run.py               Local development server
+│   └── uploads/avatars/     Uploaded profile photos (created at runtime, not in Git)
 ├── frontend/
 │   ├── src/                 React pages, shared components, API client and state
-│   ├── public/assets/       Local image assets
+│   ├── public/assets/       Design photos and emblems served locally
 │   └── package-lock.json    Locked JavaScript dependency versions
 ├── report/                  Project report and supporting documentation
 └── README.md
@@ -41,13 +43,13 @@ The original UX/UI handoff package was supplied separately. It is not required t
 Browser → React/Vite (:5173) → FastAPI (:8000) → SQLite or PostgreSQL
 ```
 
-The frontend calls the API through `frontend/src/api.js`. Its state provider maps backend responses into the page models. Persistent application records live in the database; React holds fetched data in memory and the JWT is stored in browser `sessionStorage` under `campus-token`. Passwords are hashed with bcrypt on the backend. Backend permissions and business rules must authorize each operation; frontend route guards alone are not security controls.
+The frontend calls the API through `frontend/src/api.js`. Its state provider maps backend responses into the page models. Persistent application records live in the database; profile photos are files under `backend/uploads/avatars/`; React holds fetched data in memory and the JWT is stored in browser `sessionStorage` under `campus-token`. Passwords are hashed with bcrypt on the backend. Backend permissions and business rules must authorize each operation; frontend route guards alone are not security controls.
 
 ## Prerequisites
 
 - Python 3.11+ (local setup verified with Python 3.12).
 - Node.js 20.11+ and npm for the included Vite 6 project.
-- Internet access for the initial dependency installation and externally hosted images/fonts.
+- Internet access for the initial dependency installation and Google Fonts (all design photos are stored locally).
 - Docker is optional; SQLite requires no separate database installation.
 
 The instructions below use PowerShell. Open a terminal at the repository root. Check `py --version`, `node --version` and `npm --version`. If `py` is unavailable but `python` works, replace `py` with `python` in the environment-creation command. If neither works, install Python and reopen the terminal. An existing `.venv` can be used directly without either command being on PATH.
@@ -183,7 +185,7 @@ npm run preview -- --port 5173 --strictPort
 
 Stop the frontend development server first to free port 5173. Keep the API running. For deployment, configure the frontend host to serve `index.html` for client-side routes and configure the API URL/CORS for the deployed origins. Vite dev/preview servers are for local development and inspection.
 
-Local verification on 6 December 2026: 31 backend tests and 9 frontend tests passed; the frontend build succeeded. API health, all three main demo-account logins, authenticated profile/event responses and CORS preflight were checked. This does not establish complete browser coverage or PostgreSQL concurrency correctness. The installed backend test stack emitted a Starlette/httpx deprecation warning without failing tests.
+Local verification on 6 December 2026: 33 backend tests and 14 frontend tests passed; the frontend build succeeded. API health, all three main demo-account logins, authenticated profile/event responses and CORS preflight were checked. This does not establish complete browser coverage or PostgreSQL concurrency correctness. The installed backend test stack emitted a Starlette/httpx deprecation warning without failing tests.
 
 For manual API testing, import [the Postman collection](backend/ClubHub.postman_collection.json), inspect its variables and authenticate before protected requests.
 
@@ -194,8 +196,10 @@ For manual API testing, import [the Postman collection](backend/ClubHub.postman_
 3. Register for an available future event; inspect the registration details and QR. Confirm a second active registration is rejected.
 4. Cancel before the event starts; confirm the registration status and available capacity update.
 5. As Club Manager, create an event, verify it appears to students, edit it and save manual attendance for registered participants.
-6. As System Administrator, create a club and assign its manager. Check the assigned user's permissions after signing in again.
-7. Refresh pages to verify persistence. Check validation errors, empty results, narrow layouts and unauthorized routes.
+6. Open *QR Check-in* during the check-in window (60 min before start until the end), check in a ticket by camera or registration number, then complete the event.
+7. Upload a profile photo on *My Profile*; confirm it appears in the sidebar and that a non-image file is rejected.
+8. As System Administrator, create a club and assign its manager. Check the assigned user's permissions after signing in again.
+9. Refresh pages to verify persistence. Check validation errors, empty results, narrow layouts and unauthorized routes.
 
 ## Troubleshooting
 
@@ -209,7 +213,9 @@ For manual API testing, import [the Postman collection](backend/ClubHub.postman_
 | Demo login fails | Check the account/password pair and whether demo data was seeded into the configured database. Do not reset an existing database without preserving needed data. |
 | Login expires | Sign in again; the default JWT lifetime is 1,440 minutes. |
 | Tables/data seem missing | Start the API from `backend/`; a relative SQLite URL can otherwise select a different database file. |
-| Images/fonts do not load | Some design assets use external URLs and require network access. |
+| Images/fonts do not load | Google Fonts need network access; all design photos are served locally from `frontend/public/assets`. |
+| Camera does not start on QR Check-in | Browsers allow the camera only on HTTPS or `localhost`/`127.0.0.1`, and after permission is granted; otherwise type the ticket code or registration number. |
+| Profile photo is rejected | Only JPG, PNG or WebP up to 2 MB are accepted; the type is checked from the file content, not its name. |
 | Dependency download fails | Restore package-registry connectivity and repeat the install command. |
 
 ## Optional PostgreSQL setup
@@ -227,8 +233,8 @@ The checked-in Compose file contains development credentials and permissive CORS
 ## Implementation boundaries and scope
 
 - Current backend behavior includes QR operations, in-app notifications, `MEMBERS_ONLY` events and student-founded clubs. These differ from the initial charter's narrower scope and should be reconciled by the team before claiming charter compliance. This README describes current code rather than approving scope changes.
-- The frontend currently selects one managed club for its manager view, while backend permissions are attached to memberships in individual clubs.
-- Registration deadline is collected and stored; the current backend ticket-policy chain checks publication, event start, membership restrictions, duplicates and capacity, but does not enforce the deadline separately. Do not assume the server rejects every request after the displayed deadline.
+- The server enforces the registration deadline (409 `REGISTRATION_CLOSED`) together with publication, event start, membership restrictions, duplicates and capacity.
+- Profile photos are stored on the API server's local disk; a multi-server deployment needs shared storage, and the folder should be included in backups. Anonymising an account deletes its photo.
 - SQLite is convenient for local use. PostgreSQL row-lock behavior and concurrent capacity reservations require separate integration/load testing.
 - Python dependencies use lower bounds rather than an exact lockfile. A fresh installation can resolve newer versions than the verified environment.
 - Consent capture and anonymisation endpoints are implemented; their presence alone is not a legal compliance certification.

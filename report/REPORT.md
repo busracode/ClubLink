@@ -41,9 +41,9 @@
 
 | Role | What ClubLink gives them |
 | --- | --- |
-| 🧑‍🎓 Student | Browse clubs and events, apply for membership, reserve a seat and get a **QR ticket**, cancel, track applications and registrations |
+| 🧑‍🎓 Student | Dashboard with popular clubs and own upcoming events; browse clubs and events, apply for membership, reserve a seat and get a **QR ticket**, cancel, track applications and registrations |
 | 🧑‍💼 Club manager | Approve applications; create and publish events with capacity and deadline; check attendees in with the camera (QR) or manually; complete/cancel events; attendance reports; switch between managed clubs |
-| 🛡️ Administrator | Create clubs, list users, assign club managers |
+| 🛡️ Administrator | Create clubs, list users, assign club managers (all roles: profile photo, collapsible sidebar) |
 
 All business rules (publication, event start, registration deadline, members-only access, duplicates, capacity, state transitions, role permissions) are enforced on the server; passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory and users can anonymise their account.
 
@@ -55,7 +55,7 @@ All business rules (publication, event start, registration deadline, members-onl
 - Complete analysis and design models (Sections 5.6–5.8), decision tables with rule reduction (reservation 64 → 7 rules) and five design patterns.
 - Effort: **190.75 FP**, basic COCOMO **9.89 person-months**; PERT duration **17.83 days**, **99.8 %** probability of finishing within the 21-day window.
 - Weighted decision matrix: custom web app **4.25 / 5** vs. SaaS 3.05, no-code 3.10, native app 3.05.
-- **32 backend and 12 frontend automated tests pass**; the production build succeeds.
+- **33 backend and 14 frontend automated tests pass**; the production build succeeds.
 
 
 # 5.2 Problem Definition, Scope and Stakeholders
@@ -257,7 +257,7 @@ Implementation marks below include API support; they do not mean that every oper
 | --- | --- | --- | --- |
 | FR-01 | A visitor can register with name, e-mail, password (≥ 8 chars), department, year and **mandatory KVKK consent**. | Must | ✅ |
 | FR-02 | A user can log in and log out; the session uses a signed token. | Must | ✅ |
-| FR-03 | A user can view and update their profile. | Should | ✅ |
+| FR-03 | A user (any role) can view and update their profile and upload or replace a profile photo (JPG, PNG or WebP, max. 2 MB). | Should | ✅ |
 | FR-04 | A student can browse and search clubs by name and category. | Must | ✅ |
 | FR-05 | A student can apply for membership of a club with an interest area and a short introduction. | Must | ✅ |
 | FR-06 | A club president can approve or reject pending applications; the applicant is notified. | Must | ✅ |
@@ -277,6 +277,7 @@ Implementation marks below include API support; they do not mean that every oper
 | FR-20 | A system administrator can create and edit clubs, list users and assign a club manager. | Must | ✅ |
 | FR-21 | A user can anonymise their account (KVKK right to erasure). | Should | ✅ |
 | FR-22 | A user who manages several clubs can switch the club being managed without logging out. | Should | ✅ |
+| FR-23 | The student dashboard shows the most popular clubs (by member count, with the student's membership state) and the student's own upcoming registered events, soonest first. | Should | ✅ |
 
 ## 5.4.4 Non-functional requirements
 
@@ -285,12 +286,12 @@ Implementation marks below include API support; they do not mean that every oper
 | NFR-01 | Security | Passwords are never stored in plain text. | bcrypt hashing with salt |
 | NFR-02 | Security | Every protected endpoint requires a valid, unexpired token; tokens expire after 24 h. | JWT (HS256) with expiry |
 | NFR-03 | Security / authorisation | Users can only perform actions allowed by their system and club role. | Server-side RBAC checks on every request |
-| NFR-04 | Privacy (KVKK) | Explicit consent is collected and timestamped; QR codes contain no personal data; users can request erasure. | `kvkk_consent_at`, random `qr_token`, `DELETE /me` |
+| NFR-04 | Privacy (KVKK) | Explicit consent is collected and timestamped; QR codes contain no personal data; users can request erasure. | `kvkk_consent_at`, random `qr_token`, `DELETE /me` (also deletes the profile photo) |
 | NFR-05 | Integrity | An event can never be over-booked, even with simultaneous requests. | Capacity rule + row lock (`SELECT … FOR UPDATE`) on PostgreSQL |
 | NFR-06 | Performance | API responses under 500 ms for typical requests with 1,000 users and 200 events. | Indexed queries; measured average 38 ms in API tests |
 | NFR-07 | Usability | Main tasks (find event → reserve seat) take at most 3 clicks; check-in under 5 s per attendee. | Event card → details → *Register*; the check-in page scans continuously (every 250 ms) and shows the result immediately |
-| NFR-08 | Compatibility | Works on current Chrome, Edge, Firefox and Safari, on desktop and mobile screens. | Responsive React UI |
-| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 32 backend and 12 frontend tests; Swagger at `/docs` |
+| NFR-08 | Compatibility | Works on current Chrome, Edge, Firefox and Safari, on desktop and mobile screens. | Responsive React UI; sidebar can be collapsed to icons; design images are served locally from `public/assets` |
+| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 33 backend and 14 frontend tests; Swagger at `/docs` |
 | NFR-10 | Portability | Runs locally with SQLite and in production with PostgreSQL via Docker. | `DATABASE_URL` setting, Dockerfile, docker-compose |
 | NFR-11 | Availability | 99 % availability during the semester. | Containerised deployment, daily database backup |
 | NFR-12 | Localisation | All interface text and messages in English (Turkish planned). | English UI and API messages |
@@ -434,7 +435,7 @@ Standard weights: EI 3/4/6, EO 4/5/7, EQ 3/4/6, ILF 7/10/15, EIF 5/7/10 (low/ave
 
 UFP = 80 (EI) + 18 (EO) + 29 (EQ) + 48 (ILF) + 0 (EIF) = **175**
 
-*Note on the final increment:* the registration-deadline rule is part of EI 16 (already rated High), the camera scanner is a new user interface for EI 18 (QR check-in) and the club switcher reads the managed clubs already returned by EQ 1 (current user profile). None of them adds a new logical file or elementary process, so the count is unchanged.
+*Note on the final increment:* the registration-deadline rule is part of EI 16 (already rated High), the camera scanner is a new user interface for EI 18 (QR check-in) and the club switcher reads the managed clubs already returned by EQ 1 (current user profile). None of them adds a new logical file or elementary process, so the count is unchanged. The student dashboard sections reuse EO 3 (club list with member count) and EQ 7 (my tickets). Profile-photo upload/removal, added in the last increment, would be one more Low EI (+3 UFP → 178 × 1.09 = 194.02 FP, +1.7 %); the estimate below is kept at 190.75 FP so that it matches the effort and cost figures used elsewhere.
 
 **Step 3 — Value Adjustment Factor (VAF)** from the 14 general system characteristics (0 = no influence … 5 = essential)
 
@@ -612,7 +613,7 @@ flowchart LR
         UC12(["UC-12 View attendance report"])
         UC13(["UC-13 Manage clubs"])
         UC14(["UC-14 Assign club manager"])
-        UC15(["UC-15 Manage profile / anonymise account"])
+        UC15(["UC-15 Manage profile and photo / anonymise account"])
         UC16(["UC-16 Switch managed club"])
         UC17(["UC-17 Complete / cancel event"])
         UCV(["Validate reservation rules"])
@@ -635,9 +636,11 @@ flowchart LR
     M --- UC12
     M --- UC16
     M --- UC17
+    M --- UC15
     A --- UC2
     A --- UC13
     A --- UC14
+    A --- UC15
     UC5 -. "«include»" .-> UCV
     UC8 -. "«include»" .-> UCN
     UC5 -. "«include»" .-> UCN
@@ -739,6 +742,8 @@ flowchart LR
 | US-13 | administrator | create clubs and assign managers | each club has a responsible person | Assigned user gets the manager portal |
 | US-14 | student | delete my personal data | my KVKK rights are respected | Name and e-mail anonymised; login no longer possible |
 | US-15 | manager of several clubs | switch between my clubs | I can run each club without logging out | Sidebar selector lists only clubs I manage; pages reload for the chosen club |
+| US-16 | user (any role) | upload a profile photo | others recognise me in the portal | JPG/PNG/WebP up to 2 MB is shown in the sidebar and profile; other files are rejected with a message |
+| US-17 | student | see popular clubs and my next events on the dashboard | I know where to go next without searching | Clubs ranked by members with Join / Pending / Member state; my registered events listed soonest first |
 
 ## 5.6.4 UML activity diagrams
 
@@ -1339,6 +1344,7 @@ flowchart LR
             SM["State machine"]
             TP["Ticket policy"]
             NT["Notifier"]
+            AV["Avatar storage"]
             PM["Permissions (RBAC)"]
         end
         ORM["«component» Data access (SQLAlchemy models)"]
@@ -1354,6 +1360,7 @@ flowchart LR
         RC --> ORM
         RE --> ORM
         RM --> ORM
+        RM --> AV
         Services --> ORM
     end
     DB[("«database» PostgreSQL / SQLite")]
@@ -1364,6 +1371,8 @@ flowchart LR
     ApiC --> RM
     RE --> QR
     ORM --> DB
+    FS[("«file store» uploads/avatars")]
+    AV --> FS
 ```
 
 ## 5.7.5 UML deployment diagram
@@ -1416,7 +1425,7 @@ flowchart TB
     subgraph T2["Application tier — FastAPI (backend/app)"]
         direction TB
         L1["API layer — routers<br/>auth · clubs · events · me<br/>validation with Pydantic schemas"]
-        L2["Business layer — services<br/>state_machine · ticket_policy · notifier · permissions"]
+        L2["Business layer — services<br/>state_machine · ticket_policy · notifier · permissions · avatars"]
         L3["Security — JWT, bcrypt, RBAC"]
         L4["Data access layer — SQLAlchemy ORM models"]
         L1 --> L2
@@ -1438,7 +1447,7 @@ flowchart TB
 | Layer | Technology | Reason for the choice |
 | --- | --- | --- |
 | Frontend framework | **React 19** | Component model fits the many repeated cards, tables and forms; largest ecosystem; team members already knew it. |
-| Frontend tooling | **Vite 6**, React Router 7, lucide-react icons | Very fast dev server and build; client-side routing for role-based portals; lightweight icon set. |
+| Frontend tooling | **Vite 6**, React Router 7, lucide-react icons | Very fast dev server and build; client-side routing for role-based portals; lightweight icon set, also used for per-club icons (by club name or category). Design photos are stored in `frontend/public/assets` instead of expiring external links. |
 | Backend language | **Python 3.12+** | Readable, widely taught at our university, fast to write; good libraries for QR codes and testing. |
 | Backend framework | **FastAPI** | Automatic request validation and **OpenAPI/Swagger documentation**, async-capable, high performance, dependency injection for security and database sessions. |
 | Validation | **Pydantic 2** | Declarative schemas; clear error messages returned to the UI. |
@@ -1536,6 +1545,7 @@ erDiagram
 - `UNIQUE (user_id, club_id)` in MEMBERSHIPS: one membership record per user and club (re-applications reuse the record via the state machine).
 - `UNIQUE qr_token`, `UNIQUE email`, `UNIQUE student_no`, `UNIQUE club name`.
 - Capacity: `count(tickets WHERE status IN (RESERVED, CHECKED_IN)) ≤ capacity`, enforced in the service layer under a row lock on the event.
+- Profile photos are **not stored in the database**: they are files `uploads/avatars/<user_id>.<ext>` on the API server (folder excluded from Git); `/auth/me` reports `has_avatar`. This needs no schema migration.
 - Normalisation: all tables are in **3NF** — every non-key attribute depends only on the primary key; derived values (member count, seats left, attendance rate) are computed, not stored.
 
 ## 5.8.4 API / interface design
@@ -1567,6 +1577,7 @@ REST principles: resources as nouns, HTTP verbs for actions, JSON bodies, standa
 | GET / POST | `/events/{id}/attendance` | OFFICER+ | Attendance report / manual attendance |
 | GET | `/me/memberships`, `/me/notifications` | logged in | My memberships, notifications |
 | POST | `/me/notifications/read-all` | logged in | Mark notifications read |
+| PUT / GET / DELETE | `/me/avatar` | logged in | Upload (raw JPEG/PNG/WebP body, ≤ 2 MB), view or remove own profile photo |
 | DELETE | `/me` | logged in | KVKK: anonymise account |
 
 **Example — reserve a ticket**
@@ -1591,6 +1602,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 | Threat | Control |
 | --- | --- |
 | Password theft from the database | bcrypt hashing with per-password salt; plain passwords never stored or logged |
+| Malicious or oversized file upload (profile photo) | File type detected from the file's own first bytes (JPEG/PNG/WebP only, 415 otherwise), 2 MB limit (413), file named by user id, never executed; served only to its owner with `Cache-Control: no-store` |
 | Session hijacking / forged identity | Signed JWT (HS256) with 24 h expiry; secret key from environment variables (≥ 32 characters); HTTPS in production |
 | Privilege escalation | Server-side role checks on every endpoint: system role (STUDENT / SYSTEM_ADMIN) and club role (MEMBER < OFFICER < PRESIDENT); frontend guards are only for navigation |
 | Ticket fraud (copying/forwarding QR) | Random 192-bit token per ticket (`secrets.token_urlsafe(24)`), bound to one event, single use, only officers can check in, check-in time window |
@@ -1605,9 +1617,9 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 | --- | --- |
 | Lawfulness and **explicit consent** (Art. 5) | Registration requires ticking the privacy-notice checkbox; the timestamp is stored in `kvkk_consent_at` |
 | **Obligation to inform** (Art. 10) | Privacy notice text on the registration page states which data is processed and why |
-| Data minimisation, purpose limitation (Art. 4) | Only name, e-mail, optional student number, department, year and bio are collected; QR codes contain no personal data |
+| Data minimisation, purpose limitation (Art. 4) | Only name, e-mail, optional student number, department, year, bio and an optional profile photo are collected; QR codes contain no personal data |
 | **Data security** (Art. 12) | Hashed passwords, role-based access, HTTPS, server hosted by the university in Turkey (no cross-border transfer), daily encrypted backups |
-| **Right to erasure** (Art. 7, Art. 11) | `DELETE /me` anonymises name, e-mail and student number and disables login; attendance statistics stay correct |
+| **Right to erasure** (Art. 7, Art. 11) | `DELETE /me` anonymises name, e-mail and student number, deletes the profile photo file and disables login; attendance statistics stay correct |
 | Access only on a need-to-know basis | Club officers only see applicants and attendees of their own club; only administrators see the user list |
 | Retention | Planned: anonymise accounts of graduated students after a retention period defined by the university's data inventory (VERBİS) |
 
@@ -1685,7 +1697,7 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
 - No special hardware: QR scanning runs in the browser with the camera of any smartphone or laptop; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Verified technical evidence:** 32 backend tests, 12 frontend tests, a successful frontend build and live API smoke checks. Postman execution, full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
+- **Verified technical evidence:** 33 backend tests, 14 frontend tests, a successful frontend build and live API smoke checks. Postman execution, full browser E2E coverage and PostgreSQL concurrency/load behavior remain to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1839,27 +1851,30 @@ The project remains worthwhile under all scenarios.
 # 5.12 Implementation and Testing
 
 ## 5.12.1 Screenshots of the working application
-Screenshots from the running application (React frontend + FastAPI backend, demo data from `seed.py`). Card images show a placeholder where external images could not be loaded.
+Screenshots from the running application on 6 December 2026 (React frontend + FastAPI backend, demo data from `seed.py`).
 
 | | | |
 | --- | --- | --- |
-| ![Registration with KVKK consent](images/01_register_kvkk.png) **Fig. 1** Registration with mandatory KVKK consent | ![Login](images/02_login.png) **Fig. 2** Login with demo accounts | ![Student dashboard](images/03_student_dashboard.png) **Fig. 3** Student dashboard |
-| ![Explore clubs](images/04_explore_clubs.png) **Fig. 4** Club catalogue with search and categories | ![Events](images/05_events.png) **Fig. 5** Event list with date and category filters | ![Event details](images/06_event_details.png) **Fig. 6** Event details with live seat count |
-| ![Ticket confirmation with QR](images/07_ticket_confirmation_qr.png) **Fig. 7** Ticket confirmation with registration number and QR code | ![My applications](images/08_my_applications.png) **Fig. 8** Student's membership applications | ![My registrations](images/09_my_registrations.png) **Fig. 9** Student's registrations with cancel option |
-| ![Manager dashboard](images/10_manager_dashboard.png) **Fig. 10** Club manager dashboard | ![Review applications](images/11_review_applications.png) **Fig. 11** Reviewing membership applications | ![Create event](images/12_create_event.png) **Fig. 12** Creating an event |
-| ![Attendance](images/13_attendance.png) **Fig. 13** Recording attendance | ![Admin dashboard](images/14_admin_dashboard.png) **Fig. 14** System administrator dashboard | ![Admin role assignment](images/15_admin_roles.png) **Fig. 15** Assigning a club manager |
-| ![QR check-in](images/16_qr_checkin.png) **Fig. 16** QR check-in page: camera scan or typed code, result, checked-in list, Complete/Cancel Event | ![Club switcher](images/17_club_switcher.png) **Fig. 17** Club switcher (*Managing* selector) for a manager of two clubs |  |
+| | | |
+| --- | --- | --- |
+| ![Fig. 1](images/01_register_kvkk.png) **Fig. 1** Registration with mandatory KVKK consent | ![Fig. 2](images/02_login.png) **Fig. 2** Login with demo accounts | ![Fig. 3](images/03_student_dashboard.png) **Fig. 3** Student dashboard: featured events, popular clubs, upcoming registered events |
+| ![Fig. 4](images/04_explore_clubs.png) **Fig. 4** Club catalogue with search and categories | ![Fig. 5](images/05_events.png) **Fig. 5** Event list with date and category filters | ![Fig. 6](images/06_event_details.png) **Fig. 6** Event details with live seat count |
+| ![Fig. 7](images/07_ticket_confirmation_qr.png) **Fig. 7** Ticket confirmation with registration number and QR code | ![Fig. 8](images/08_my_applications.png) **Fig. 8** Student's membership applications | ![Fig. 9](images/09_my_registrations.png) **Fig. 9** Student's registrations with cancel option |
+| ![Fig. 10](images/10_manager_dashboard.png) **Fig. 10** Club manager dashboard | ![Fig. 11](images/11_review_applications.png) **Fig. 11** Reviewing membership applications | ![Fig. 12](images/12_create_event.png) **Fig. 12** Creating an event |
+| ![Fig. 13](images/13_attendance.png) **Fig. 13** Recording attendance | ![Fig. 14](images/14_admin_dashboard.png) **Fig. 14** System administrator dashboard | ![Fig. 15](images/15_admin_roles.png) **Fig. 15** Assigning a club manager |
+| ![Fig. 16](images/16_qr_checkin.png) **Fig. 16** QR check-in: camera scan or typed code, result, checked-in list, Complete/Cancel Event | ![Fig. 17](images/17_club_switcher.png) **Fig. 17** Club switcher (*Managing* selector) for a manager of two clubs | ![Fig. 18](images/18_profile_photo.png) **Fig. 18** My Profile with photo upload (all roles) |
+| ![Fig. 19](images/19_club_details.png) **Fig. 19** Club details with emblem and membership application |  |  |
 
 ## 5.12.2 Test strategy
 
-Tests were run on 6 December 2026 with Python 3.12 and SQLite: **32 backend tests** (28 API tests TC01–TC27 + TC16b, 4 state-machine tests) and **12 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs have no retained evidence yet and are listed as pending.
+Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend tests** (29 API tests TC01–TC28 + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs have no retained evidence yet and are listed as pending.
 
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
-| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 28 API tests (TC01–TC27 and TC16b); not exhaustive coverage | 28 / 28 passed |
+| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 29 API tests (TC01–TC28 and TC16b); not exhaustive coverage | 29 / 29 passed |
 | Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | Not rerun or independently verified; attach execution report |
-| Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, check-in code resolution | 12 / 12 passed |
+| Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, check-in code resolution, dashboard lists | 14 / 14 passed |
 | End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | Pending reproducible execution evidence |
 | Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
 
@@ -1895,9 +1910,11 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite: **32 backend test
 | TC25 | FR-03 | Managed clubs and profile | GET /auth/me as president; PATCH profile | managed_clubs contains PRESIDENT; department updated | As expected | ✅ Pass |
 | TC26 | FR-20 | Admin users and manager assignment | Student calls /users; admin lists users, creates club, assigns manager | 403 for student; manager_id set; user manages club | As expected | ✅ Pass |
 | TC27 | FR-16 | Manual attendance | Mark PRESENT → try ABSENT → student tries | 200 checked_in = 1; correction 409; student 403 | As expected | ✅ Pass |
+| TC28 | FR-03, NFR-04 | Profile photo upload | No photo → 404; upload PNG → 204 and `has_avatar` true; text file named .jpg → 415; file > 2 MB → 413 (old photo kept); replace with JPEG → only one file left | As listed | As expected | ✅ Pass |
 | FE-01…09 | FR-12, FR-14, FR-10 | Frontend domain rules | `npm test`: registration allowed/blocked (capacity, duplicate, start time), cancellation rules, ownership, manager access, event form validation | Correct message or empty result | As expected | ✅ Pass |
 | FE-10 | FR-22 | Club switcher selection | Remembered club still managed → kept; no longer managed → first managed club | Correct club chosen | As expected | ✅ Pass |
 | FE-11…12 | FR-15 | Check-in code resolution | Registration number REG-2026-… resolved to its ticket token; scanned token passed through; empty input rejected | Correct token or error | As expected | ✅ Pass |
+| FE-13…14 | FR-23 | Dashboard lists | Only the student's own future registrations, soonest first; clubs ranked by members with the student's membership state | Correct order and state | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
 | E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | Not independently verified in the current integrated application | Pending evidence |
 
@@ -1932,6 +1949,8 @@ cd backend;  .\.venv\Scripts\python.exe -m pytest -v
 cd frontend; npm test; npm run build
 ```
 
+Uploaded profile photos are written to `backend/uploads/avatars/` (ignored by Git).
+
 **Demo accounts** (password `Campus123!`): `alex.morgan@campus.edu` (student), `emma.carter@campus.edu` (club manager), `admin@campus.edu` (administrator). On macOS/Linux use `python3 -m venv .venv` and `./.venv/bin/python`. `docker compose up --build` in `backend/` starts the API with PostgreSQL (development configuration).
 
 ### Current limitations
@@ -1940,7 +1959,7 @@ cd frontend; npm test; npm run build
 - Camera scanning needs HTTPS or `localhost` (browser camera permission rule); on other origins managers type the ticket code or registration number.
 - PostgreSQL concurrent reservation behavior, performance targets and full integrated browser flows require separate evidence.
 - Privacy controls are implementation features, not certification of legal compliance.
-- Earlier screenshots are retained as supplied artifacts; verify them against the current integrated build before final submission.
+- Profile photos are stored on the API server's local disk; a multi-server or container deployment needs a shared volume or object storage, and the folder must be included in backups.
 
 # 5.13 Team Roles and Contribution Matrix
 

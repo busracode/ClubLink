@@ -2,7 +2,7 @@
 
 REST API for the ClubLink platform. **FastAPI + SQLAlchemy 2 + PostgreSQL/SQLite + JWT**
 
-Features: club creation, membership application and approval, event creation/publishing, capacity-controlled ticket reservation, QR-code tickets, QR check-in, attendance report (attendance rate, no-shows), in-app notifications, KVKK consent and data anonymisation.
+Features: club creation, membership application and approval, event creation/publishing, capacity-controlled ticket reservation, QR-code tickets, QR check-in, attendance report (attendance rate, no-shows), in-app notifications, profile photo upload, KVKK consent and data anonymisation.
 
 ## 🚀 Running the project
 
@@ -29,7 +29,7 @@ docker compose exec api python seed.py
 ```bash
 pytest -v
 ```
-There are 31 tests (27 API scenarios + 4 state machine unit tests).
+There are 33 tests (29 API scenarios TC01–TC28 + TC16b, and 4 state machine unit tests).
 
 ## 👤 Demo accounts
 
@@ -59,12 +59,13 @@ app/
     auth.py             /auth/*
     clubs.py            /clubs/*, /memberships/*
     events.py           /events/*, /tickets/*, check-in, attendance
-    me.py               /me/* (my memberships, my notifications, KVKK erasure)
+    me.py               /me/* (my memberships, my notifications, profile photo, KVKK erasure)
   services/
     state_machine.py    State pattern — state transition tables
     ticket_policy.py    Strategy / Chain of Rules — ticket reservation decision table
     notifier.py         Observer pattern — notifications
     permissions.py      role-based access control inside a club (RBAC)
+    avatars.py          profile photo files: type check by magic bytes, 2 MB limit
 tests/                  pytest tests
 seed.py                 demo data
 run.py                  starts the server (for PyCharm)
@@ -117,7 +118,10 @@ run.py                  starts the server (for PyCharm)
 | GET | /me/memberships | logged in | My memberships |
 | GET | /me/notifications | logged in | My notifications |
 | POST | /me/notifications/read-all | logged in | Mark all as read |
-| DELETE | /me | logged in | KVKK: anonymise my account |
+| PUT | /me/avatar | logged in | Upload a profile photo (raw JPEG/PNG/WebP body, max 2 MB; 415 wrong type, 413 too large) |
+| GET | /me/avatar | logged in | My profile photo (404 if none); `/auth/me` returns `has_avatar` |
+| DELETE | /me/avatar | logged in | Remove my profile photo |
+| DELETE | /me | logged in | KVKK: anonymise my account (also deletes the photo) |
 
 ## 🔄 State machines (for the UML State Machine diagrams)
 - **Membership:** PENDING → APPROVED / REJECTED / LEFT · APPROVED → LEFT · REJECTED → PENDING · LEFT → PENDING
@@ -125,7 +129,7 @@ run.py                  starts the server (for PyCharm)
 - **Ticket:** RESERVED → CHECKED_IN / CANCELLED / NO_SHOW
 
 ## 🎟️ Ticket reservation decision table (report 5.6)
-At the top of `app/services/ticket_policy.py`. 5 conditions (2⁵ = 32 rules) are reduced to 6 rules using "don't care" entries.
+At the top of `app/services/ticket_policy.py`. 6 conditions (2⁶ = 64 rules, including the registration deadline) are reduced to 7 rules using "don't care" entries.
 
 ## 🧩 Design patterns (report 5.7)
 1. **State:** `services/state_machine.py`. All transitions live in one table; invalid transitions are blocked.
@@ -139,7 +143,8 @@ At the top of `app/services/ticket_policy.py`. 5 conditions (2⁵ = 32 rules) ar
 - Two levels of authorization: system role (STUDENT / SYSTEM_ADMIN) and club role (MEMBER / OFFICER / PRESIDENT).
 - **KVKK privacy notice consent** is required at registration, and the consent time is stored.
 - QR codes contain no personal data, only an unguessable random token (`secrets.token_urlsafe`).
-- `DELETE /me` anonymises personal data (KVKK Art. 7) while keeping attendance statistics intact.
+- `DELETE /me` anonymises personal data (KVKK Art. 7) and deletes the profile photo while keeping attendance statistics intact.
+- Profile photos are files in `uploads/avatars/<user_id>.<ext>` (folder ignored by Git, configurable with `UPLOAD_DIR`); the type is detected from the file content and the size is limited to 2 MB (`AVATAR_MAX_BYTES`).
 - On PostgreSQL, concurrent ticket reservations use a row lock (`SELECT ... FOR UPDATE`) so capacity is never exceeded.
 
 ## ☁️ Deployment (for a live demo)

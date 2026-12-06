@@ -39,20 +39,20 @@ Registration creates a real account in the backend (password of at least 8 chara
 ## 🗂️ Implementation
 
 - `src/App.jsx`: routes and role-specific page access.
-- `src/components.jsx`: navigation, cards, fields, notices and layout.
-- `src/pages/`: authentication, student, manager and administrator screens.
+- `src/components.jsx`: navigation (collapsible sidebar toggled by the logo, club switcher), cards, per-club icons, user avatar, fields, notices and layout.
+- `src/pages/`: authentication, student, manager (incl. `CheckIn.jsx`, camera QR scanning with BarcodeDetector or jsQR) and administrator screens.
 - `src/api.js`: fetch client for the backend REST API (adds the JWT, turns API errors into readable messages).
 - `src/store.jsx`: loads all data from the backend and exposes the actions the pages call (sign in, apply, register, review, attendance, admin).
-- `src/domain.js`: capacity, cancellation, ownership and form checks.
+- `src/domain.js`: capacity, deadline, cancellation, ownership and form checks; club-switcher choice, check-in code resolution and dashboard lists (tested by `npm test`, 14 tests).
 - `src/data.js`: consistent seed records based on the supplied examples.
 - `src/styles.css`: supplied navy/royal-blue visual language and responsive layouts.
-- `src/assets.json`: image references from the supplied HTML; embedded images were extracted to `public/assets`.
+- `src/assets.json`: image references from the supplied design; the photos are stored in `public/assets`.
 
 ## 🧭 Working flows
 
-Student: sign in, create a demo student profile, search/filter clubs and events, submit membership applications, view application decisions, register without club membership, receive a unique registration number with a QR code for check-in, cancel before event start, and edit profile details.
+Student: sign in, create a demo student profile, see popular clubs and own upcoming events on the dashboard, search/filter clubs and events, submit membership applications, view application decisions, register without club membership, receive a unique registration number with a QR code for check-in, cancel before event start, and edit profile details including a profile photo.
 
-Club Manager: view the assigned club dashboard, review membership requests, create/edit the assigned club's events, upload a demo cover image, and save manual Present/Absent attendance for registered participants.
+Club Manager: view the club dashboard, switch between managed clubs, review membership requests, create/edit the club's events, upload a demo cover image, check participants in by QR (camera or typed code), complete or cancel events, and save manual Present/Absent attendance.
 
 System Administrator: create/edit clubs, inspect users, and assign a Club Manager to a club. Broad assignment of administrator privileges and club deletion were intentionally not implemented because the charter does not specify them.
 
@@ -69,6 +69,8 @@ System Administrator: create/edit clubs, inspect users, and assign a Club Manage
 | Ticket QR code (confirmation page) | `GET /tickets/{id}/qr` |
 | Create / edit event | `POST /clubs/{id}/events` + `POST /events/{id}/publish`, `PATCH /events/{id}` |
 | Attendance | `GET` + `POST /events/{id}/attendance` |
+| QR check-in, complete / cancel event | `POST /events/{id}/check-in`, `POST /events/{id}/complete`, `POST /events/{id}/cancel` |
+| Profile photo | `PUT` + `GET /me/avatar` |
 | Admin: clubs, users, managers | `POST /clubs`, `PATCH /clubs/{id}`, `GET /users`, `POST /clubs/{id}/manager` |
 
 A user is shown the Club Manager portal when they are an approved PRESIDENT or OFFICER of a club, and the System Administrator portal when their role is SYSTEM_ADMIN. Permission checks, capacity, duplicate registrations and state transitions are enforced by the backend; the checks in `src/domain.js` only give instant feedback in the UI.
@@ -82,13 +84,13 @@ These are documented demo safeguards, not approved final requirements:
 - Close registration at the deadline or event start; interpret event dates in the browser's local timezone until the backend timezone contract is agreed.
 - Allow edits to events with registrations subject to the above capacity check; detailed editing limits remain unresolved.
 - Require every participant to be marked before attendance save; allow corrections in the demo pending an agreed correction policy.
-- A manager has one assigned club in this demo; reassignment transfers the previous assignment. Confirm multi-club rules.
+- A manager of several clubs chooses the active club in the sidebar (remembered for the browser session).
 - Profile fields, account validation and club-edit permissions need confirmation.
 - Browser-storage cover uploads are limited to 2 MB; the supplied visual prototype suggests 5 MB, which should be handled by a real upload service.
 
 The reference design includes Forgot Password, Remember Me, broad role administration and club deletion affordances without approved backend behavior. These are omitted rather than presented as working features. Ticket QR codes are shown on the registration confirmation page. Payment, chat and waiting lists are not included.
 
-Remote images and Google Fonts retain the supplied references and require internet access. Image failures have an accessible fallback. Some original HTML screens show inconsistent counts and simultaneous state examples; the React application derives these from the same state instead.
+Google Fonts require internet access; all design photos are served from `public/assets`. Image failures have an accessible fallback. Some original HTML screens show inconsistent counts and simultaneous state examples; the React application derives these from the same state instead.
 
 ## 🎨 UX package assessment
 

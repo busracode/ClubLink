@@ -11,7 +11,7 @@
 | Repository | <https://github.com/busracode/ClubLink> |
 | Submission date | 6 December 2026 |
 
-> **Version note (6 December 2026):** `REPORT.md` is the updated technical source. It now covers the registration-deadline rule (decision table 64 → 7 rules, TC16b), the QR check-in page with Complete/Cancel Event and the club switcher. `ClubLink_Report.pdf` and `ClubLink_Report.docx` were regenerated from this `REPORT.md` on 6 December 2026 (diagrams rendered as images). If you edit `REPORT.md` or the DOCX again (e.g. AI usage table, signatures), export the PDF again.
+> **Version note (6 December 2026):** `REPORT.md` is the updated technical source. It now covers the registration-deadline rule (decision table 64 → 7 rules, TC16b), the QR check-in page with Complete/Cancel Event, the club switcher, profile photo upload (TC28), the student dashboard sections and refreshed screenshots of the current build. `ClubLink_Report.pdf` and `ClubLink_Report.docx` were regenerated from this `REPORT.md` on 6 December 2026 (diagrams rendered as images). If you edit `REPORT.md` or the DOCX again (e.g. AI usage table, signatures), export the PDF again.
 
 ## 📄 Files
 | File | What it is |
@@ -36,7 +36,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | What our solution does differently | 5.3.5 | ✅ |
 | **5.4** Fact-finding techniques **with evidence** | 5.4.1 | ⚠️ TEAM TODO: add real survey / interview / observation results |
 | Fishbone diagram | 5.4.2 | ✅ |
-| Functional requirements | 5.4.3 (22 FRs) | ✅ |
+| Functional requirements | 5.4.3 (23 FRs) | ✅ |
 | Non-functional requirements | 5.4.4 (12 NFRs) | ✅ |
 | **5.5** SDLC model and reason | 5.5.1 | ✅ |
 | WBS | 5.5.2 | ✅ |
@@ -44,7 +44,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | COCOMO, every step | 5.5.4 (basic + intermediate) | ✅ |
 | PERT chart, Gantt chart, critical path | 5.5.5–5.5.6 | ✅ |
 | **5.6** Use case diagram + detailed descriptions | 5.6.1–5.6.2 | ✅ |
-| User stories | 5.6.3 (15 stories) | ✅ |
+| User stories | 5.6.3 (17 stories) | ✅ |
 | UML activity diagram(s) | 5.6.4 (3 diagrams) | ✅ |
 | DFD context, Level 0, Level 1 | 5.6.5 | ✅ |
 | Decision table(s) with rule reduction | 5.6.6 (64 → 7 rules), 5.6.7 (32 → 6 rules) | ✅ |
@@ -67,8 +67,8 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | Cost–benefit table | 5.11.4 | ✅ |
 | NPV, ROI, payback with every step and assumption | 5.11.1, 5.11.5 | ✅ |
 | Value created and for whom | 5.11.7 | ✅ |
-| **5.12** Screenshots | 5.12.1 | ✅ 17 figures incl. QR check-in and club switcher (optional: add Swagger screenshot) |
-| Test cases and results | 5.12.2–5.12.3 | 32 backend + 12 frontend tests verified; ⚠️ Newman/E2E evidence and usability results pending |
+| **5.12** Screenshots | 5.12.1 | ✅ 19 figures, all taken from the current build on 6 December 2026 |
+| Test cases and results | 5.12.2–5.12.3 | 33 backend + 14 frontend tests verified; ⚠️ Newman/E2E evidence and usability results pending |
 | Repository link and run instructions | 5.12.4 | ✅ |
 | **5.13** Role and contribution matrix, signed by all | 5.13 | ✅ filled · ⚠️ TEAM TODO: signatures, check section split |
 | **5.14** AI usage statement for 5.1–5.13 and software | 5.14 | ⚠️ TEAM TODO: fill in the table |
