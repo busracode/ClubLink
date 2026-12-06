@@ -61,3 +61,24 @@ export function eventErrors(values, registrations = 0) {
     errors.deadline = "Registration must close no later than the event starts.";
   return errors;
 }
+// Managers of several clubs pick one in the sidebar; fall back to the first club
+// when nothing (or a club they no longer manage) was remembered.
+export function pickManagedClub(managedClubIds, remembered) {
+  return managedClubIds.includes(remembered) ? remembered : managedClubIds[0] || "";
+}
+// QR check-in accepts the scanned/typed ticket code (QR token) or a registration
+// number such as REG-2026-000012, which is looked up among the event's registrations.
+export function resolveCheckInCode(data, eventId, input) {
+  const code = String(input ?? "").trim();
+  if (!code) return { error: "Scan a QR code or enter a ticket code." };
+  if (/^REG-\d{4}-\d+$/i.test(code)) {
+    const reg = data.registrations.find(
+      (r) => r.eventId === eventId && r.number?.toUpperCase() === code.toUpperCase(),
+    );
+    if (!reg?.qrToken)
+      return { error: `No registration ${code.toUpperCase()} was found for this event.` };
+    return { token: reg.qrToken, registration: reg };
+  }
+  const reg = data.registrations.find((r) => r.eventId === eventId && r.qrToken === code);
+  return { token: code, registration: reg };
+}

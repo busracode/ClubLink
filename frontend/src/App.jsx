@@ -20,6 +20,7 @@ import {
   Attendance,
   Admin,
 } from "./pages/Management";
+import { CheckIn } from "./pages/CheckIn";
 function Protected({ roles, children }) {
   const { user } = useCampus();
   if (!user) return <Navigate to="/login" replace />;
@@ -106,6 +107,7 @@ export default function App() {
           element={manager(<EventForm key={location.pathname} />)}
         />
         <Route path="/attendance" element={manager(<Attendance />)} />
+        <Route path="/check-in" element={manager(<CheckIn />)} />
         {["clubs", "users", "roles"].map((view) => (
           <Route
             key={view}

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Plus, CalendarDays, Users, ClipboardList } from "lucide-react";
+import { Plus, CalendarDays, Users, ClipboardList, QrCode } from "lucide-react";
 import { useCampus } from "../store";
 import { categories, roles } from "../data";
 import { canManage, eventErrors, registeredFor } from "../domain";
@@ -62,6 +62,11 @@ export function ManagerDashboard() {
           <h3>Club Events</h3>
           <p>Create events and keep their details up to date.</p>
         </Link>
+        <Link className="card panel quick-link" to="/check-in">
+          <QrCode />
+          <h3>QR Check-in</h3>
+          <p>Scan tickets at the entrance and close finished events.</p>
+        </Link>
         <Link className="card panel quick-link" to="/attendance">
           <Users />
           <h3>Attendance</h3>
@@ -90,7 +95,8 @@ function EventTable({ events }) {
           {events.map((e) => (
             <tr key={e.id}>
               <td>
-                <strong>{e.title}</strong>
+                <strong>{e.title}</strong>{" "}
+                {e.status === "COMPLETED" && <Badge>Completed</Badge>}
                 <small className="block">{e.location}</small>
               </td>
               <td>
@@ -104,7 +110,12 @@ function EventTable({ events }) {
               </td>
               <td>
                 <div className="actions">
-                  <Link to={`/manage/events/${e.id}/edit`}>Edit</Link>
+                  {e.status !== "COMPLETED" && (
+                    <Link to={`/manage/events/${e.id}/edit`}>Edit</Link>
+                  )}
+                  {e.status === "PUBLISHED" && (
+                    <Link to={`/check-in?event=${e.id}`}>Check-in</Link>
+                  )}
                   <Link to={`/attendance?event=${e.id}`}>Attendance</Link>
                 </div>
               </td>
@@ -217,6 +228,8 @@ export function EventForm() {
   const [uploading, setUploading] = useState(false);
   if ((id && !existing) || !canManage(user, existing?.clubId || user.clubId))
     return <Empty title="Event unavailable" />;
+  if (existing?.status === "COMPLETED")
+    return <Empty title="Completed events cannot be edited" />;
   async function submit(e) {
     e.preventDefault();
     const values = {
@@ -684,8 +697,9 @@ export function Admin({ view = "dashboard" }) {
                 </select>
               </Field>
               <p className="help-text">
-                Assigning a manager transfers their existing club assignment, if
-                any.
+                The selected user becomes this club’s manager and the previous
+                manager becomes a regular member. Clubs the user already manages
+                stay assigned to them.
               </p>
               <button className="button">Assign Club Manager</button>
             </form>

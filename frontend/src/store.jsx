@@ -1,6 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { demoAccounts, imageFor } from "./data";
 import { api, getToken, setToken } from "./api";
+import { pickManagedClub } from "./domain";
+
+// The club a multi-club manager is working on; kept for the browser tab like the token.
+const CLUB_KEY = "campus-managed-club";
 
 // The pages read one `data` object (users, clubs, events, applications, registrations,
 // attendance) and call the actions below. All data now comes from the ClubLink backend.
@@ -63,13 +67,14 @@ function mapEvent(e) {
   };
 }
 
-function mapUser(u, managedClubId) {
+function mapUser(u, managedClubId, managedClubIds = []) {
   return {
     id: String(u.id),
     name: u.full_name,
     email: u.email,
     role: u.role === "SYSTEM_ADMIN" ? "admin" : managedClubId ? "manager" : "student",
     clubId: managedClubId || undefined,
+    managedClubIds,
     department: u.department || "",
     year: u.year || "",
     bio: u.bio || "",
@@ -97,13 +102,15 @@ function mapTicket(t) {
     status: t.status === "CANCELLED" ? "Cancelled" : "Confirmed",
     ticketStatus: t.status,
     qrToken: t.qr_token,
+    checkedInAt: t.checked_in_at || "",
   };
 }
 
 async function loadAll() {
   const me = await api("/auth/me");
-  const managedClubId = me.managed_clubs[0] ? String(me.managed_clubs[0].club_id) : "";
-  const user = mapUser(me, managedClubId);
+  const managedClubIds = me.managed_clubs.map((m) => String(m.club_id));
+  const managedClubId = pickManagedClub(managedClubIds, sessionStorage.getItem(CLUB_KEY));
+  const user = mapUser(me, managedClubId, managedClubIds);
   const [clubsRaw, eventsRaw] = await Promise.all([api("/clubs"), api("/events?upcoming=false")]);
   const data = empty();
   data.clubs = clubsRaw.map(mapClub);
@@ -202,6 +209,7 @@ export function CampusProvider({ children }) {
   }
   function signOut() {
     setToken(null);
+    sessionStorage.removeItem(CLUB_KEY);
     setState({ user: null, data: empty() });
     setNotice("");
   }
@@ -308,6 +316,29 @@ export function CampusProvider({ children }) {
     await refresh();
     setNotice("Club Manager assigned.");
   }
+  async function switchClub(clubId) {
+    sessionStorage.setItem(CLUB_KEY, clubId);
+    await refresh();
+    setNotice(`Now managing ${data.clubs.find((c) => c.id === clubId)?.name || "the selected club"}.`);
+  }
+  async function checkIn(eventId, qrToken) {
+    const ticket = await api(`/events/${eventId}/check-in`, {
+      method: "POST",
+      body: { qr_token: qrToken },
+    });
+    await refresh();
+    return ticket;
+  }
+  async function completeEvent(eventId) {
+    await api(`/events/${eventId}/complete`, { method: "POST" });
+    await refresh();
+    setNotice("Event completed. Participants who did not check in were marked absent.");
+  }
+  async function cancelEvent(eventId) {
+    await api(`/events/${eventId}/cancel`, { method: "POST" });
+    await refresh();
+    setNotice("Event cancelled. Registered participants have been notified.");
+  }
   async function ticketQr(ticketId) {
     const response = await api(`/tickets/${ticketId}/qr`, { raw: true });
     return URL.createObjectURL(await response.blob());
@@ -341,6 +372,10 @@ export function CampusProvider({ children }) {
         saveClub,
         assignManager,
         ticketQr,
+        switchClub,
+        checkIn,
+        completeEvent,
+        cancelEvent,
         demoAccounts,
       }}
     >

@@ -5,6 +5,8 @@ import {
   cancellationIssue,
   canManage,
   eventErrors,
+  pickManagedClub,
+  resolveCheckInCode,
 } from "./domain.js";
 const now = new Date("2026-12-06T12:00:00");
 const event = {
@@ -80,3 +82,28 @@ test("event validation prevents reducing capacity below registration count", () 
   assert.match(eventErrors({ capacity: "1" }, 2).capacity, /at least 2/));
 test("event validation detects inconsistent times", () =>
   assert.ok(eventErrors({ start: "16:00", end: "14:00" }).end));
+test("club switcher keeps a remembered club only if it is still managed", () => {
+  assert.equal(pickManagedClub(["1", "2"], "2"), "2");
+  assert.equal(pickManagedClub(["1", "2"], "9"), "1");
+  assert.equal(pickManagedClub([], "2"), "");
+});
+const checkInData = {
+  registrations: [
+    { id: "12", eventId: "e", number: "REG-2026-000012", qrToken: "tok-12" },
+    { id: "13", eventId: "other", number: "REG-2026-000013", qrToken: "tok-13" },
+  ],
+};
+test("check-in resolves a registration number to its ticket code", () => {
+  assert.equal(resolveCheckInCode(checkInData, "e", " reg-2026-000012 ").token, "tok-12");
+  assert.match(
+    resolveCheckInCode(checkInData, "e", "REG-2026-000013").error,
+    /No registration REG-2026-000013/,
+  );
+});
+test("check-in passes a scanned ticket code through and rejects empty input", () => {
+  const scanned = resolveCheckInCode(checkInData, "e", "tok-12");
+  assert.equal(scanned.token, "tok-12");
+  assert.equal(scanned.registration.id, "12");
+  assert.equal(resolveCheckInCode(checkInData, "e", "unknown").token, "unknown");
+  assert.ok(resolveCheckInCode(checkInData, "e", "  ").error);
+});

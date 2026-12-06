@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   GraduationCap,
   LayoutDashboard,
@@ -14,6 +14,7 @@ import {
   CheckSquare,
   MapPin,
   Search,
+  QrCode,
 } from "lucide-react";
 import { useCampus } from "./store";
 import { roles } from "./data";
@@ -174,6 +175,7 @@ const navigation = {
     ["/dashboard", "Dashboard", LayoutDashboard],
     ["/applications", "Applications", ClipboardList],
     ["/manage/events", "Club Events", CalendarDays],
+    ["/check-in", "QR Check-in", QrCode],
     ["/attendance", "Attendance", CheckSquare],
     ["/profile", "My Profile", UserRound],
   ],
@@ -184,6 +186,37 @@ const navigation = {
     ["/admin/roles", "Role Assignments", ShieldCheck],
   ],
 };
+function ClubSwitcher() {
+  const { user, data, switchClub, setNotice } = useCampus();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [busy, setBusy] = useState(false);
+  if (user.role !== "manager" || (user.managedClubIds?.length || 0) < 2) return null;
+  async function change(e) {
+    setBusy(true);
+    try {
+      await switchClub(e.target.value);
+      // An event being edited belongs to the previous club.
+      if (/^\/manage\/events\/.+\/edit$/.test(location.pathname)) navigate("/manage/events");
+    } catch (err) {
+      setNotice(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="club-switcher">
+      <label htmlFor="managed-club">Managing</label>
+      <select id="managed-club" value={user.clubId} onChange={change} disabled={busy}>
+        {user.managedClubIds.map((id) => (
+          <option key={id} value={id}>
+            {data.clubs.find((c) => c.id === id)?.name || `Club ${id}`}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
 export function Layout() {
   const { user, signOut, notice, setNotice } = useCampus();
   const [open, setOpen] = useState(false);
@@ -221,6 +254,7 @@ export function Layout() {
           Campus Portal
         </Link>
         <p className="portal-label">{roles[user.role]} Portal</p>
+        <ClubSwitcher />
         <nav aria-label="Main navigation">
           {navigation[user.role].map(([to, label, Icon]) => (
             <NavLink
@@ -268,7 +302,8 @@ export function Layout() {
             </button>
           </div>
         )}
-        <Outlet />
+        {/* Re-mount pages when a manager switches club so their local state starts fresh. */}
+        <Outlet key={user.clubId || "all"} />
       </main>
     </div>
   );
