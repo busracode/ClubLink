@@ -1,0 +1,212 @@
+"""API test scenarios. Test IDs match the test table in report section 5.12."""
+from datetime import timedelta
+
+from app.database import SessionLocal
+from app.models import Event
+from tests.conftest import iso, register_and_login
+
+
+# ---------- AUTH ----------
+def test_TC01_register_login_me(client):
+    h = register_and_login(client, "a@uni.edu", "Ali")
+    r = client.get("/auth/me", headers=h)
+    assert r.status_code == 200 and r.json()["email"] == "a@uni.edu"
+
+
+def test_TC02_register_requires_kvkk_consent(client):
+    r = client.post("/auth/register", json={"email": "b@uni.edu", "full_name": "Bora",
+                                            "password": "password123", "kvkk_consent": False})
+    assert r.status_code == 400
+
+
+def test_TC03_wrong_password_rejected(client):
+    register_and_login(client, "c@uni.edu")
+    r = client.post("/auth/login", json={"email": "c@uni.edu", "password": "wrongpass1"})
+    assert r.status_code == 401
+
+
+def test_TC04_protected_endpoint_requires_token(client):
+    assert client.get("/auth/me").status_code == 401
+
+
+# ---------- MEMBERSHIP ----------
+def test_TC05_membership_approval_flow(client, setup):
+    cid = setup["club"]["id"]
+    m = client.post(f"/clubs/{cid}/join", json={"application_note": "Hello"}, headers=setup["stu"]).json()
+    assert m["status"] == "PENDING"
+    pending = client.get(f"/clubs/{cid}/memberships?status_filter=PENDING", headers=setup["pres"]).json()
+    assert len(pending) == 1
+    r = client.post(f"/memberships/{m['id']}/decision", json={"approve": True}, headers=setup["pres"])
+    assert r.json()["status"] == "APPROVED"
+    notes = client.get("/me/notifications", headers=setup["stu"]).json()
+    assert any("approved" in n["message"] for n in notes)
+
+
+def test_TC06_student_cannot_approve(client, setup):
+    cid = setup["club"]["id"]
+    other = register_and_login(client, "o@uni.edu")
+    m = client.post(f"/clubs/{cid}/join", json={}, headers=other).json()
+    r = client.post(f"/memberships/{m['id']}/decision", json={"approve": True}, headers=setup["stu"])
+    assert r.status_code == 403
+
+
+def test_TC07_duplicate_join_rejected(client, setup):
+    cid = setup["club"]["id"]
+    client.post(f"/clubs/{cid}/join", json={}, headers=setup["stu"])
+    assert client.post(f"/clubs/{cid}/join", json={}, headers=setup["stu"]).status_code == 409
+
+
+def test_TC08_rejected_can_reapply(client, setup):
+    cid = setup["club"]["id"]
+    m = client.post(f"/clubs/{cid}/join", json={}, headers=setup["stu"]).json()
+    client.post(f"/memberships/{m['id']}/decision", json={"approve": False}, headers=setup["pres"])
+    r = client.post(f"/clubs/{cid}/join", json={}, headers=setup["stu"])
+    assert r.status_code == 201 and r.json()["status"] == "PENDING"
+
+
+# ---------- EVENTS ----------
+def test_TC09_student_cannot_create_event(client, setup):
+    r = client.post(f"/clubs/{setup['club']['id']}/events", headers=setup["stu"], json={
+        "title": "Xx", "location": "Y", "starts_at": iso(timedelta(days=1)),
+        "ends_at": iso(timedelta(days=1, hours=1)), "capacity": 10})
+    assert r.status_code == 403
+
+
+def test_TC10_event_end_before_start_invalid(client, setup):
+    r = client.post(f"/clubs/{setup['club']['id']}/events", headers=setup["pres"], json={
+        "title": "Xx", "location": "Y", "starts_at": iso(timedelta(days=2)),
+        "ends_at": iso(timedelta(days=1)), "capacity": 10})
+    assert r.status_code == 422
+
+
+def test_TC11_draft_not_in_public_feed(client, setup):
+    client.post(f"/clubs/{setup['club']['id']}/events", headers=setup["pres"], json={
+        "title": "Draft event", "location": "Y", "starts_at": iso(timedelta(days=3)),
+        "ends_at": iso(timedelta(days=3, hours=1)), "capacity": 10})
+    titles = [e["title"] for e in client.get("/events").json()]
+    assert "Draft event" not in titles and "Arduino Workshop" in titles
+
+
+# ---------- TICKETS (decision table rules) ----------
+def test_TC12_reserve_ticket_and_seats_decrease(client, setup):
+    eid = setup["event"]["id"]
+    r = client.post(f"/events/{eid}/tickets", headers=setup["stu"])
+    assert r.status_code == 201 and r.json()["status"] == "RESERVED"
+    assert client.get(f"/events/{eid}").json()["seats_left"] == 1
+
+
+def test_TC13_duplicate_ticket_rejected_R4(client, setup):
+    eid = setup["event"]["id"]
+    client.post(f"/events/{eid}/tickets", headers=setup["stu"])
+    r = client.post(f"/events/{eid}/tickets", headers=setup["stu"])
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "ALREADY_HAS_TICKET"
+
+
+def test_TC14_capacity_full_R5(client, setup):
+    eid = setup["event"]["id"]
+    for i in range(2):
+        h = register_and_login(client, f"u{i}@uni.edu")
+        assert client.post(f"/events/{eid}/tickets", headers=h).status_code == 201
+    r = client.post(f"/events/{eid}/tickets", headers=setup["stu"])
+    assert r.json()["detail"]["code"] == "SOLD_OUT"
+
+
+def test_TC15_members_only_R3(client, setup):
+    cid = setup["club"]["id"]
+    ev = client.post(f"/clubs/{cid}/events", headers=setup["pres"], json={
+        "title": "Members meeting", "location": "Z", "starts_at": iso(timedelta(days=1)),
+        "ends_at": iso(timedelta(days=1, hours=1)), "capacity": 50, "visibility": "MEMBERS_ONLY"}).json()
+    client.post(f"/events/{ev['id']}/publish", headers=setup["pres"])
+    r = client.post(f"/events/{ev['id']}/tickets", headers=setup["stu"])
+    assert r.json()["detail"]["code"] == "MEMBERS_ONLY"
+    m = client.post(f"/clubs/{cid}/join", json={}, headers=setup["stu"]).json()
+    client.post(f"/memberships/{m['id']}/decision", json={"approve": True}, headers=setup["pres"])
+    assert client.post(f"/events/{ev['id']}/tickets", headers=setup["stu"]).status_code == 201
+
+
+def test_TC16_unpublished_event_R1(client, setup):
+    ev = client.post(f"/clubs/{setup['club']['id']}/events", headers=setup["pres"], json={
+        "title": "Dd", "location": "Z", "starts_at": iso(timedelta(days=1)),
+        "ends_at": iso(timedelta(days=1, hours=1)), "capacity": 5}).json()
+    r = client.post(f"/events/{ev['id']}/tickets", headers=setup["stu"])
+    assert r.json()["detail"]["code"] == "EVENT_NOT_PUBLISHED"
+
+
+def test_TC17_cancel_ticket_frees_seat_and_can_rebook(client, setup):
+    eid = setup["event"]["id"]
+    t = client.post(f"/events/{eid}/tickets", headers=setup["stu"]).json()
+    assert client.post(f"/tickets/{t['id']}/cancel", headers=setup["stu"]).json()["status"] == "CANCELLED"
+    assert client.get(f"/events/{eid}").json()["seats_left"] == 2
+    assert client.post(f"/events/{eid}/tickets", headers=setup["stu"]).status_code == 201
+
+
+def test_TC18_ticket_qr_png(client, setup):
+    t = client.post(f"/events/{setup['event']['id']}/tickets", headers=setup["stu"]).json()
+    r = client.get(f"/tickets/{t['id']}/qr", headers=setup["stu"])
+    assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
+
+
+# ---------- CHECK-IN & ATTENDANCE ----------
+def _move_event_to_now(event_id):
+    """Move the event to now for check-in tests."""
+    from datetime import datetime, timezone
+    with SessionLocal() as db:
+        e = db.get(Event, event_id)
+        e.starts_at = datetime.now(timezone.utc) - timedelta(minutes=5)
+        e.ends_at = datetime.now(timezone.utc) + timedelta(hours=1)
+        db.commit()
+
+
+def test_TC19_checkin_too_early_rejected(client, setup):
+    eid = setup["event"]["id"]
+    t = client.post(f"/events/{eid}/tickets", headers=setup["stu"]).json()
+    r = client.post(f"/events/{eid}/check-in", json={"qr_token": t["qr_token"]}, headers=setup["pres"])
+    assert r.status_code == 409 and "window" in r.json()["detail"]
+
+
+def test_TC20_checkin_and_attendance_report(client, setup):
+    eid = setup["event"]["id"]
+    t1 = client.post(f"/events/{eid}/tickets", headers=setup["stu"]).json()
+    other = register_and_login(client, "x@uni.edu")
+    client.post(f"/events/{eid}/tickets", headers=other)
+    _move_event_to_now(eid)
+
+    r = client.post(f"/events/{eid}/check-in", json={"qr_token": t1["qr_token"]}, headers=setup["pres"])
+    assert r.status_code == 200 and r.json()["status"] == "CHECKED_IN"
+    # the same QR cannot be scanned twice
+    r2 = client.post(f"/events/{eid}/check-in", json={"qr_token": t1["qr_token"]}, headers=setup["pres"])
+    assert r2.status_code == 409
+
+    client.post(f"/events/{eid}/complete", headers=setup["pres"])
+    rep = client.get(f"/events/{eid}/attendance", headers=setup["pres"]).json()
+    assert rep["checked_in"] == 1 and rep["no_show"] == 1 and rep["attendance_rate"] == 0.5
+
+
+def test_TC21_invalid_qr_rejected(client, setup):
+    eid = setup["event"]["id"]
+    _move_event_to_now(eid)
+    r = client.post(f"/events/{eid}/check-in", json={"qr_token": "fake"}, headers=setup["pres"])
+    assert r.status_code == 404
+
+
+def test_TC22_student_cannot_check_in_others(client, setup):
+    eid = setup["event"]["id"]
+    t = client.post(f"/events/{eid}/tickets", headers=setup["stu"]).json()
+    _move_event_to_now(eid)
+    r = client.post(f"/events/{eid}/check-in", json={"qr_token": t["qr_token"]}, headers=setup["stu"])
+    assert r.status_code == 403
+
+
+def test_TC23_cancel_event_cancels_tickets_and_notifies(client, setup):
+    eid = setup["event"]["id"]
+    client.post(f"/events/{eid}/tickets", headers=setup["stu"])
+    client.post(f"/events/{eid}/cancel", headers=setup["pres"])
+    tickets = client.get("/me/tickets", headers=setup["stu"]).json()
+    assert tickets[0]["status"] == "CANCELLED"
+    assert any("cancelled" in n["message"] for n in client.get("/me/notifications", headers=setup["stu"]).json())
+
+
+def test_TC24_kvkk_anonymize(client):
+    h = register_and_login(client, "del@uni.edu")
+    assert client.delete("/me", headers=h).status_code == 204
+    assert client.post("/auth/login", json={"email": "del@uni.edu", "password": "password123"}).status_code == 401
