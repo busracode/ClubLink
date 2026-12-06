@@ -1331,11 +1331,17 @@ td code {
 
 /* Collapsible sidebar: the logo button folds it into an icon rail on desktop. */
 button.brand-icon {
+  flex-shrink: 0;
   border: 0;
   cursor: pointer;
 }
 button.brand-icon:hover {
   background: var(--blue);
+}
+.sidebar nav a svg,
+.logout svg,
+.avatar {
+  flex-shrink: 0;
 }
 .brand-text {
   color: inherit;
@@ -1344,46 +1350,41 @@ button.brand-icon:hover {
   text-decoration: none;
 }
 @media (min-width: 768px) {
-  .sidebar,
+  /* Only the width changes; padding and alignment stay the same so icons never move. */
+  .sidebar {
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: width 0.18s ease;
+  }
   .workspace {
-    transition: width 0.15s, margin-left 0.15s, padding 0.15s;
+    transition: margin-left 0.18s ease;
+  }
+  .brand-text,
+  .portal-label,
+  .club-switcher,
+  .user-text,
+  .nav-label {
+    white-space: nowrap;
+    transition: opacity 0.12s ease;
   }
   .sidebar-collapsed .sidebar {
-    width: 84px;
-    padding-left: 18px;
-    padding-right: 18px;
+    width: 88px;
   }
   .sidebar-collapsed .workspace {
-    margin-left: 84px;
+    margin-left: 88px;
   }
+  /* Labels fade out but keep their space, so nothing reflows vertically either. */
   .sidebar-collapsed .brand-text,
   .sidebar-collapsed .portal-label,
   .sidebar-collapsed .club-switcher,
-  .sidebar-collapsed .user-text {
-    display: none;
-  }
-  .sidebar-collapsed .sidebar > .brand {
-    margin-bottom: 30px;
-  }
-  .sidebar-collapsed .sidebar nav a,
-  .sidebar-collapsed .logout {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  .sidebar-collapsed .user-info {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  /* Keep the names for screen readers; the title attribute shows them on hover. */
+  .sidebar-collapsed .user-text,
   .sidebar-collapsed .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    opacity: 0;
+  }
+  .sidebar-collapsed .brand-text,
+  .sidebar-collapsed .club-switcher {
+    visibility: hidden;
+    transition: opacity 0.12s ease, visibility 0s 0.12s;
   }
 }
 
