@@ -1941,8 +1941,7 @@ Manual functional testing was performed on the ClubLink application using studen
 | MT-20 | Club editing | Club information is updated | Club name updated successfully | Pass |
 | MT-21 | Required field validation | Empty required fields prevent submission | Required field warning displayed | Pass |
 | MT-22 | Event time consistency | Saved event time matches the entered time | Entered 14:00-16:00, displayed 11:00-13:00 | Fail |
-| MT-23 | Club manager assignment through UI | Administrator can assign a manager | Assignment option was not found in the edit form | Not verified |
-
+| MT-23 | Admin assigns a club manager | Select a club and user, then assign manager | User gains club manager access | Assignment successful; Club Manager Portal displayed after login | PASS |
 ### Automated Test Execution Results
 
 | Test Suite | Passed | Failed |
@@ -1950,28 +1949,27 @@ Manual functional testing was performed on the ClubLink application using studen
 | Backend (pytest) | 33 | 0 |
 | Frontend (npm test) | 14 | 0 |
 | Total | 47 | 0 |
+- Frontend production build: PASS — 1600 modules transformed in 1.11 seconds, with 2 non-blocking warnings and no errors.
 
 Backend execution time: 24.50 seconds.
 Frontend execution time: 61.77 milliseconds.
 
 ### Manual Test Summary
-
-- Total test cases: 23
-- Passed: 21
+- Total manual test cases: 23
+- Passed: 22
 - Failed: 1
-- Not verified: 1
-- Pass rate among executed tests: 95.45%
+- Not verified: 0
+- Pass rate: 95.65%
 
-### Identified Issues and Limitations
+### Identified Issues and Limitations-
 
 - Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Time zone handling should be investigated.
 - CORS Configuration: Login initially failed when the frontend was accessed through 127.0.0.1. Accessing the frontend through localhost resolved the issue without modifying the source code.
 - Backend Warnings: Two deprecation warnings were observed during automated testing.
-- Club Manager Assignment: The manager assignment functionality was not verified manually because the relevant option was not found in the club editing form.
 
 ### Testing Conclusion
+All 47 automated tests passed successfully, and the frontend production build completed without errors. Of the 23 manual test cases, 22 passed and 1 failed, resulting in a 95.65% pass rate. Student, club manager, and administrator workflows were verified successfully, including club manager assignment. The event time discrepancy remains unresolved and requires further investigation.
 
-All 47 automated tests passed successfully. Manual testing confirmed the main student, club manager, and administrator workflows. However, the event time discrepancy requires further investigation, and the manager assignment workflow requires additional manual verification.
 
 ## 5.12.4 Source code repository and running instructions
 **Repository:** <https://github.com/busracode/ClubLink>
