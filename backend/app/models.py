@@ -5,12 +5,39 @@ from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import TypeDecorator
 
 from app.database import Base
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+class UTCDateTime(TypeDecorator):
+    """Timezone-aware datetime stored as UTC.
+
+    SQLite drops tzinfo, so values came back naive and the API returned them
+    without a "Z" suffix; browsers then read them as local time (3 hours off
+    in Turkey). This type stores UTC and always returns UTC-aware datetimes.
+    """
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
 
 
 class UserRole(str, enum.Enum):
@@ -62,8 +89,8 @@ class User(Base):
     department: Mapped[str] = mapped_column(String(120), default="")
     year: Mapped[str] = mapped_column(String(10), default="")
     bio: Mapped[str] = mapped_column(Text, default="")
-    kvkk_consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    kvkk_consent_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="user", foreign_keys="Membership.user_id")
@@ -79,7 +106,7 @@ class Club(Base):
     category: Mapped[str] = mapped_column(String(40), default="Technology")
     image: Mapped[str] = mapped_column(Text, default="")
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="club")
     events: Mapped[list["Event"]] = relationship(back_populates="club")
@@ -97,8 +124,8 @@ class Membership(Base):
     interest: Mapped[str] = mapped_column(String(120), default="")
     application_note: Mapped[str] = mapped_column(Text, default="")
     decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
-    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
     user: Mapped[User] = relationship(back_populates="memberships", foreign_keys=[user_id])
     club: Mapped[Club] = relationship(back_populates="memberships")
@@ -114,14 +141,14 @@ class Event(Base):
     location: Mapped[str] = mapped_column(String(200))
     category: Mapped[str] = mapped_column(String(40), default="Technology")
     image: Mapped[str] = mapped_column(Text, default="")
-    registration_deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    registration_deadline: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    starts_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    ends_at: Mapped[datetime] = mapped_column(UTCDateTime())
     capacity: Mapped[int] = mapped_column(Integer)
     visibility: Mapped[EventVisibility] = mapped_column(Enum(EventVisibility), default=EventVisibility.PUBLIC)
     status: Mapped[EventStatus] = mapped_column(Enum(EventStatus), default=EventStatus.DRAFT)
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
     club: Mapped[Club] = relationship(back_populates="events")
     tickets: Mapped[list["Ticket"]] = relationship(back_populates="event")
@@ -139,8 +166,8 @@ class Ticket(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     qr_token: Mapped[str] = mapped_column(String(64), unique=True, index=True, default=new_qr_token)
     status: Mapped[TicketStatus] = mapped_column(Enum(TicketStatus), default=TicketStatus.RESERVED)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    checked_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    checked_in_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
     event: Mapped[Event] = relationship(back_populates="tickets")
     user: Mapped[User] = relationship(back_populates="tickets")
@@ -154,4 +181,4 @@ class Notification(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     message: Mapped[str] = mapped_column(String(500))
     is_read: Mapped[bool] = mapped_column(default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
