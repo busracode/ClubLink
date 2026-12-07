@@ -29,7 +29,7 @@ docker compose exec api python seed.py
 ```bash
 pytest -v
 ```
-There are 33 tests (29 API scenarios TC01–TC28 + TC16b, and 4 state machine unit tests).
+There are 34 tests (30 API scenarios TC01–TC28 + TC11b and TC16b, and 4 state machine unit tests).
 
 ## 👤 Demo accounts
 

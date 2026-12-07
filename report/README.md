@@ -68,7 +68,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | NPV, ROI, payback with every step and assumption | 5.11.1, 5.11.5 | ✅ |
 | Value created and for whom | 5.11.7 | ✅ |
 | **5.12** Screenshots | 5.12.1 | ✅ 19 figures, all taken from the current build on 6 December 2026 |
-| Test cases and results | 5.12.2–5.12.3 | 33 backend + 14 frontend tests, Newman run (53/53 assertions) and 8/8 browser E2E scenarios verified; ⚠️ usability results pending |
+| Test cases and results | 5.12.2–5.12.3 | 34 backend + 14 frontend tests, Newman run (53/53 assertions) and 8/8 browser E2E scenarios verified; ⚠️ usability results pending |
 | Repository link and run instructions | 5.12.4 | ✅ |
 | **5.13** Role and contribution matrix, signed by all | 5.13 | ✅ filled · ⚠️ TEAM TODO: signatures, check section split |
 | **5.14** AI usage statement for 5.1–5.13 and software | 5.14 | ⚠️ TEAM TODO: fill in the table |
