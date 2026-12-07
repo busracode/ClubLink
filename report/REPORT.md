@@ -55,7 +55,7 @@ All business rules (publication, event start, registration deadline, members-onl
 - Complete analysis and design models (Sections 5.6–5.8), decision tables with rule reduction (reservation 64 → 7 rules) and five design patterns.
 - Effort: **190.75 FP**, basic COCOMO **9.89 person-months**; PERT duration **17.83 days**, **99.8 %** probability of finishing within the 21-day window.
 - Weighted decision matrix: custom web app **4.25 / 5** vs. SaaS 3.05, no-code 3.10, native app 3.05.
-- **33 backend and 14 frontend automated tests pass**; the production build succeeds.
+- **34 backend and 14 frontend automated tests pass**; the production build succeeds.
 
 
 # 5.2 Problem Definition, Scope and Stakeholders
@@ -289,7 +289,7 @@ Implementation marks below include API support; they do not mean that every oper
 | NFR-06 | Performance | API responses under 500 ms for typical requests with 1,000 users and 200 events. | Indexed queries; measured average 38 ms in API tests |
 | NFR-07 | Usability | Main tasks (find event → reserve seat) take at most 3 clicks; check-in under 5 s per attendee. | Event card → details → *Register*; the check-in page scans continuously (every 250 ms) and shows the result immediately |
 | NFR-08 | Compatibility | Works on current Chrome, Edge, Firefox and Safari, on desktop and mobile screens. | Responsive React UI; sidebar can be collapsed to icons; design images are served locally from `public/assets` |
-| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 33 backend and 14 frontend tests; Swagger at `/docs` |
+| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 34 backend and 14 frontend tests; Swagger at `/docs` |
 | NFR-10 | Portability | Runs locally with SQLite and in production with PostgreSQL via Docker. | `DATABASE_URL` setting, Dockerfile, docker-compose |
 | NFR-11 | Availability | 99 % availability during the semester. | Containerised deployment, daily database backup |
 | NFR-12 | Localisation | All interface text and messages in English (Turkish planned). | English UI and API messages |
@@ -1695,7 +1695,7 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
 - No special hardware: QR scanning runs in the browser with the camera of any smartphone or laptop; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Verified technical evidence:** 33 backend tests, 14 frontend tests, a successful frontend build and live API smoke checks. Newman (53/53) and browser E2E (8/8) passed; PostgreSQL concurrency/load behavior remains to be evidenced (Section 5.12).
+- **Verified technical evidence:** 34 backend tests, 14 frontend tests, a successful frontend build and live API smoke checks. Newman (53/53) and browser E2E (8/8) passed; PostgreSQL concurrency/load behavior remains to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1863,12 +1863,12 @@ Screenshots from the running application on 6 December 2026 (React frontend + Fa
 
 ## 5.12.2 Test strategy
 
-Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend tests** (29 API tests TC01–TC28 + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs also passed on 7 December 2026: 53 / 53 assertions and 8 / 8 scenarios.
+Tests were run on 6 December 2026 with Python 3.12 and SQLite and re-run on 7 December 2026 after the MT-22 time-zone fix: **34 backend tests** (30 API tests TC01–TC28 + TC11b + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs also passed on 7 December 2026: 53 / 53 assertions and 8 / 8 scenarios.
 
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
-| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 29 API tests (TC01–TC28 and TC16b); not exhaustive coverage | 29 / 29 passed |
+| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 30 API tests (TC01–TC28, TC11b and TC16b); not exhaustive coverage | 30 / 30 passed |
 | Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 53 / 53 assertions passed (Newman, 7 Dec 2026; `report/newman_run.txt`) |
 | Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, check-in code resolution, dashboard lists | 14 / 14 passed |
 | End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | 8 / 8 passed (7 Dec 2026; `report/e2e/`) |
@@ -1889,6 +1889,7 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend test
 | TC09 | NFR-03 | Student cannot create event | POST /clubs/{id}/events as student | 403 | As expected | ✅ Pass |
 | TC10 | FR-09 | Invalid event times | End before start | 422 | As expected | ✅ Pass |
 | TC11 | FR-11 | Drafts are hidden | Create draft → GET /events | Draft not listed, published event listed | As expected | ✅ Pass |
+| TC11b | FR-09 | Event times keep UTC (MT-22) | Create event 14:00–16:00 (+03:00) → publish → GET /events/{id} | starts_at returned as 11:00 UTC with time zone | As expected | ✅ Pass |
 | TC12 | FR-12 (R7) | Reserve ticket | Reserve published event | 201 RESERVED; seats left 2 → 1 | As expected | ✅ Pass |
 | TC13 | FR-12 (R5) | Duplicate ticket | Reserve twice | 409 ALREADY_HAS_TICKET | As expected | ✅ Pass |
 | TC14 | FR-12 (R6), NFR-05 | Capacity full | Capacity 2, two other students reserve, third tries | 409 SOLD_OUT | As expected | ✅ Pass |
