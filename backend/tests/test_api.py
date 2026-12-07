@@ -1,5 +1,5 @@
 """API test scenarios. Test IDs match the test table in report section 5.12."""
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.database import SessionLocal
 from app.models import Event
@@ -85,6 +85,22 @@ def test_TC11_draft_not_in_public_feed(client, setup):
         "ends_at": iso(timedelta(days=3, hours=1)), "capacity": 10})
     titles = [e["title"] for e in client.get("/events").json()]
     assert "Draft event" not in titles and "Arduino Workshop" in titles
+
+
+def test_TC11b_event_times_keep_utc_offset(client, setup):
+    """MT-22: times read back from the database must still say they are UTC,
+    otherwise the browser shows them in local time (3 hours early in Turkey)."""
+    pres = setup["pres"]
+    r = client.post(f"/clubs/{setup['club']['id']}/events", headers=pres, json={
+        "title": "Time check", "location": "Y",
+        "starts_at": "2030-05-10T14:00:00+03:00", "ends_at": "2030-05-10T16:00:00+03:00",
+        "capacity": 10})
+    assert r.status_code == 201, r.text
+    client.post(f"/events/{r.json()['id']}/publish", headers=pres)
+    ev = client.get(f"/events/{r.json()['id']}").json()
+    start = datetime.fromisoformat(ev["starts_at"].replace("Z", "+00:00"))
+    assert start.tzinfo is not None
+    assert start == datetime(2030, 5, 10, 11, 0, tzinfo=timezone.utc)
 
 
 # ---------- TICKETS (decision table rules) ----------
