@@ -1942,7 +1942,8 @@ Manual functional testing was performed on the ClubLink application using studen
 | MT-20 | Club editing | Club information is updated | Club name updated successfully | Pass |
 | MT-21 | Required field validation | Empty required fields prevent submission | Required field warning displayed | Pass |
 | MT-22 | Event time consistency | Saved event time matches the entered time | Entered 14:00-16:00, displayed 11:00-13:00 | Fail |
-| MT-23 | Admin assigns a club manager | Select a club and user, then assign manager | User gains club manager access | Assignment successful; Club Manager Portal displayed after login | PASS |
+| MT-23 | Club manager assignment through UI | Administrator can assign a manager | Assignment successful; Club Manager Portal displayed after login | PASS |
+
 ### Automated Test Execution Results
 
 | Test Suite | Passed | Failed |
