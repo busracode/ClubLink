@@ -140,7 +140,8 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 | 1 | Buckley & Lee (2021), *Active Learning in Higher Education* | Large qualitative survey of students | Beyond academic and skills benefits, students attribute many additional benefits of the overall student experience to extra-curricular activity. | Participation itself is valuable; the system should lower the barrier to joining clubs and events. |
 | 2 | Winstone, Balloo, Gravett, Jacobs & Keen (2022), *Active Learning in Higher Education* | Two online surveys, mixed methods | Engagement in extra-curricular activities mediates the link between extraversion and both wellbeing and sense of belonging; not all students benefit equally, and access matters for equity. | A single, easy-to-find catalogue of clubs and open events helps less sociable students discover opportunities. |
 | 3 | Foley, Darcy, Hergesell, Almond, McDonald, Nguyen & Morgan-Brett (2023), *Leisure Studies* | Survey of club members | Participation in university-based clubs contributes to graduate attributes such as leadership, teamwork, communication and resilience; competitive sport showed a stronger effect than social-cultural clubs. | Club officers develop leadership skills; reducing their administrative workload lets them focus on activities. |
-| 4 | Li, Hu, Wang & Xia (2023), *Frontiers in Psychology* | Survey analysed with the input–environment–output model | Involvement, student leadership and social practice in extra-curricular education contribute to postgraduate attribute development, but participation is limited by students' time and energy. | Saving students' and officers' time (quick registration, no paper forms) directly supports participation. |
+| 4 | Li, Hu, Wang & Xia (2023), *Frontiers in Psychology* | Analysis of 166 postgraduate scholarship applications using IEO, DEA and fsQCA | Extracurricular involvement and social practice may support postgraduate development under certain conditions; student leadership alone was not linked to high development efficiency. | ClubLink can facilitate access to extracurricular opportunities and reduce administrative barriers. |
+
 | 5 | Dunstone (2021), *Student Engagement in Higher Education Journal* | Qualitative case study (art and design) | Extra-curricular engagement activities form communities of practice in which students move from newcomers to expert practitioners. | Membership roles (member → officer → president) model this progression in the data model. |
 
 ## 5.3.2 QR-code based attendance systems
@@ -1913,6 +1914,64 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend test
 | FE-13…14 | FR-23 | Dashboard lists | Only the student's own future registrations, soonest first; clubs ranked by members with the student's membership state | Correct order and state | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
 | E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | As expected (`report/e2e/e2e_run.txt`) | ✅ Pass |
+### Manual Functional Testing
+
+Manual functional testing was performed on the ClubLink application using student, club manager, and system administrator accounts. The backend was running locally on port 8000 and the frontend on port 5173.
+
+| ID | Test Case | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- | --- |
+| MT-01 | Student login | Student dashboard opens | Dashboard displayed successfully | Pass |
+| MT-02 | Explore clubs | Available clubs are displayed | 8 clubs displayed | Pass |
+| MT-03 | Category filtering | Only selected category is displayed | 2 technology clubs displayed | Pass |
+| MT-04 | Club details | Selected club information opens | Robotics Club details displayed | Pass |
+| MT-05 | Membership application | Application status becomes Pending | Pending status displayed | Pass |
+| MT-06 | Event listing | Available events are displayed | 9 events displayed | Pass |
+| MT-07 | Event details | Selected event information opens | Event details displayed | Pass |
+| MT-08 | QR ticket display | Registration number and QR code are visible | Both displayed successfully | Pass |
+| MT-09 | Cancel registration | Ticket is cancelled and seat becomes available | Available seats increased from 99 to 100 | Pass |
+| MT-10 | Event re-registration | New ticket is generated | New ticket created and available seats decreased to 99 | Pass |
+| MT-11 | Club manager login | Manager dashboard opens | Dashboard displayed successfully | Pass |
+| MT-12 | Membership applications | Managed club applications are displayed | Pending application displayed | Pass |
+| MT-13 | Membership approval | Application status becomes Approved | Approved status displayed | Pass |
+| MT-14 | Event creation | New event is created and published | Event published successfully | Pass |
+| MT-15 | Event editing | Event capacity is updated | Capacity changed from 50 to 60 | Pass |
+| MT-16 | Attendance report | Registered participants are displayed | Registered student displayed | Pass |
+| MT-17 | Early check-in validation | Check-in outside the allowed time is rejected | Outside the check-in time window message displayed | Pass |
+| MT-18 | Admin user listing | Registered users are displayed | User list displayed | Pass |
+| MT-19 | Club creation | New club is created | Quality Assurance Club created | Pass |
+| MT-20 | Club editing | Club information is updated | Club name updated successfully | Pass |
+| MT-21 | Required field validation | Empty required fields prevent submission | Required field warning displayed | Pass |
+| MT-22 | Event time consistency | Saved event time matches the entered time | Entered 14:00-16:00, displayed 11:00-13:00 | Fail |
+| MT-23 | Club manager assignment through UI | Administrator can assign a manager | Assignment successful; Club Manager Portal displayed after login | PASS |
+
+### Automated Test Execution Results
+
+| Test Suite | Passed | Failed |
+| --- | --- | --- |
+| Backend (pytest) | 33 | 0 |
+| Frontend (npm test) | 14 | 0 |
+| Total | 47 | 0 |
+- Frontend production build: PASS — 1600 modules transformed in 1.11 seconds, with 2 non-blocking warnings and no errors.
+
+Backend execution time: 24.50 seconds.
+Frontend execution time: 61.77 milliseconds.
+
+### Manual Test Summary
+- Total manual test cases: 23
+- Passed: 22
+- Failed: 1
+- Not verified: 0
+- Pass rate: 95.65%
+
+### Identified Issues and Limitations-
+
+- Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Time zone handling should be investigated.
+- CORS Configuration: Login initially failed when the frontend was accessed through 127.0.0.1. Accessing the frontend through localhost resolved the issue without modifying the source code.
+- Backend Warnings: Two deprecation warnings were observed during automated testing.
+
+### Testing Conclusion
+All 47 automated tests passed successfully, and the frontend production build completed without errors. Of the 23 manual test cases, 22 passed and 1 failed, resulting in a 95.65% pass rate. Student, club manager, and administrator workflows were verified successfully, including club manager assignment. The event time discrepancy remains unresolved and requires further investigation.
+
 
 ## 5.12.4 Source code repository and running instructions
 **Repository:** <https://github.com/busracode/ClubLink>
@@ -1996,7 +2055,7 @@ The table lists every report section (5.1–5.13) and every part of the software
 | --- | --- | --- | --- | --- |
 | 5.1 Executive Summary | | | | |
 | 5.2 Problem Definition, Scope and Stakeholders | | | | |
-| 5.3 Academic Literature Review | | | | |
+| 5.3 Academic Literature Review | Yes | ChatGPT | Reviewing the literature review structure and reference consistency | Zelal Bayram |
 | 5.4 Fact-Finding and Requirements Analysis | | | | |
 | 5.5 Software Process Model and Project Management | | | | |
 | 5.6 Analysis Models | | | | |
@@ -2005,11 +2064,11 @@ The table lists every report section (5.1–5.13) and every part of the software
 | 5.9 Alternative Approaches | | | | |
 | 5.10 Feasibility Analysis | | | | |
 | 5.11 Value and Benefit Analysis | | | | |
-| 5.12 Implementation and Testing | | | | |
+| 5.12 Implementation and Testing | Yes | ChatGPT | Preparing manual test scenarios, documenting test results and identifying defects | Zelal Bayram (testing section) |
 | 5.13 Team Roles and Contribution Matrix | | | | |
 | Software – source code | | | | |
 | Software – UI design | | | | |
-| Software – tests | | | | |
+| Software – tests | Yes | ChatGPT | Guidance for executing automated tests and manual functional testing | Zelal Bayram |
 | Presentation and video | | | | |
 
 
@@ -2021,11 +2080,11 @@ Citation style: **APA 7th edition**. Items 1–9 are peer-reviewed journal artic
 1. Abu Sneineh, A., & Salah, W. A. (2025). Smart attendance system for university students based on QR code. *Journal of Electrical and Electronics Engineering, 18*(1), 5–10. https://doaj.org/article/ec02c8f32454498283a8fc54d5efe74f
 2. Albrecht, A. J., & Gaffney, J. E., Jr. (1983). Software function, source lines of code, and development effort prediction: A software science validation. *IEEE Transactions on Software Engineering, SE-9*(6), 639–648. https://doi.org/10.1109/TSE.1983.235271
 3. Buckley, P., & Lee, P. (2021). The impact of extra-curricular activity on the student experience. *Active Learning in Higher Education, 22*(1), 37–48. https://doi.org/10.1177/1469787418808988
-4. Dunstone, K. (2021). Newcomer to expert practitioner: Identifying emerging communities of practice in extra-curricular student engagement activities in art and design. *Student Engagement in Higher Education Journal, 3*(2), 17–25. https://e-space.mmu.ac.uk/629864/
+4. Dunstone, K. (2021). Newcomer to expert practitioner: Identifying emerging communities of practice in extra-curricular student engagement activities in art and design. *Student Engagement in Higher Education Journal, 3*(2), 17–25. https://doi.org/10.66561/sehej.v3i2.1034
 5. Foley, C., Darcy, S., Hergesell, A., Almond, B., McDonald, M., Nguyen, L. T., & Morgan-Brett, E. (2023). Extracurricular activities, graduate attributes and serious leisure: Competitive sport versus social-cultural clubs in campus life. *Leisure Studies, 42*(6), 971–988. https://doi.org/10.1080/02614367.2023.2168030
 6. Li, S., Hu, Y., Wang, L., & Xia, E. (2023). Involvement, leadership and social practice to the development of postgraduate attributes: Evidence from extracurricular education with Chinese characteristics. *Frontiers in Psychology, 14*, 1161308. https://doi.org/10.3389/fpsyg.2023.1161308
-7. Masalha, F., & Hirzallah, N. (2014). A students attendance system using QR code. *International Journal of Advanced Computer Science and Applications, 5*(3). https://doi.org/10.14569/IJACSA.2014.050310
-8. Shah, D. (2020). Quick Response (QR) code based attendance marking system. *International Journal of Computer Applications, 177*(33). https://doi.org/10.5120/ijca2020919816
+7. Masalha, F., & Hirzallah, N. (2014). A students attendance system using QR code. *International Journal of Advanced Computer Science and Applications, 5*(3), 75–79. https://doi.org/10.14569/IJACSA.2014.050310
+88. Shah, D. (2020). Quick response (QR) code based attendance marking system. *International Journal of Computer Applications, 177*(33), 43–47. https://doi.org/10.5120/ijca2020919816
 9. Winstone, N., Balloo, K., Gravett, K., Jacobs, D., & Keen, H. (2022). Who stands to benefit? Wellbeing, belonging and challenges to equity in engagement in extra-curricular activities at university. *Active Learning in Higher Education, 23*(2), 81–96. https://doi.org/10.1177/1469787420908209
 
 ## Other sources (books, laws, products)
