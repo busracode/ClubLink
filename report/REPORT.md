@@ -141,7 +141,6 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 | 2 | Winstone, Balloo, Gravett, Jacobs & Keen (2022), *Active Learning in Higher Education* | Two online surveys, mixed methods | Engagement in extra-curricular activities mediates the link between extraversion and both wellbeing and sense of belonging; not all students benefit equally, and access matters for equity. | A single, easy-to-find catalogue of clubs and open events helps less sociable students discover opportunities. |
 | 3 | Foley, Darcy, Hergesell, Almond, McDonald, Nguyen & Morgan-Brett (2023), *Leisure Studies* | Survey of club members | Participation in university-based clubs contributes to graduate attributes such as leadership, teamwork, communication and resilience; competitive sport showed a stronger effect than social-cultural clubs. | Club officers develop leadership skills; reducing their administrative workload lets them focus on activities. |
 | 4 | Li, Hu, Wang & Xia (2023), *Frontiers in Psychology* | Analysis of 166 postgraduate scholarship applications using IEO, DEA and fsQCA | Extracurricular involvement and social practice may support postgraduate development under certain conditions; student leadership alone was not linked to high development efficiency. | ClubLink can facilitate access to extracurricular opportunities and reduce administrative barriers. |
-
 | 5 | Dunstone (2021), *Student Engagement in Higher Education Journal* | Qualitative case study (art and design) | Extra-curricular engagement activities form communities of practice in which students move from newcomers to expert practitioners. | Membership roles (member → officer → president) model this progression in the data model. |
 
 ## 5.3.2 QR-code based attendance systems
@@ -1914,6 +1913,7 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend test
 | FE-13…14 | FR-23 | Dashboard lists | Only the student's own future registrations, soonest first; clubs ranked by members with the student's membership state | Correct order and state | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
 | E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | As expected (`report/e2e/e2e_run.txt`) | ✅ Pass |
+
 ### Manual Functional Testing
 
 Manual functional testing was performed on the ClubLink application using student, club manager, and system administrator accounts. The backend was running locally on port 8000 and the frontend on port 5173.
@@ -1942,7 +1942,7 @@ Manual functional testing was performed on the ClubLink application using studen
 | MT-20 | Club editing | Club information is updated | Club name updated successfully | Pass |
 | MT-21 | Required field validation | Empty required fields prevent submission | Required field warning displayed | Pass |
 | MT-22 | Event time consistency | Saved event time matches the entered time | Entered 14:00-16:00, displayed 11:00-13:00 | Fail |
-| MT-23 | Club manager assignment through UI | Administrator can assign a manager | Assignment successful; Club Manager Portal displayed after login | PASS |
+| MT-23 | Club manager assignment through UI | Administrator can assign a manager | Assignment successful; Club Manager Portal displayed after login | Pass |
 
 ### Automated Test Execution Results
 
@@ -1951,9 +1951,10 @@ Manual functional testing was performed on the ClubLink application using studen
 | Backend (pytest) | 33 | 0 |
 | Frontend (npm test) | 14 | 0 |
 | Total | 47 | 0 |
+
 - Frontend production build: PASS — 1600 modules transformed in 1.11 seconds, with 2 non-blocking warnings and no errors.
 
-Backend execution time: 24.50 seconds.
+Backend execution time: 24.50 seconds.  
 Frontend execution time: 61.77 milliseconds.
 
 ### Manual Test Summary
@@ -1963,14 +1964,14 @@ Frontend execution time: 61.77 milliseconds.
 - Not verified: 0
 - Pass rate: 95.65%
 
-### Identified Issues and Limitations-
+### Identified Issues and Limitations
 
-- Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Time zone handling should be investigated.
+- Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Cause: SQLite drops the time zone, so times were returned without the UTC marker and the browser read them as local time. **Fixed after the manual test run** with a UTC-aware column type; automated regression test TC11b now covers it (backend suite: 34 tests, all passing).
 - CORS Configuration: Login initially failed when the frontend was accessed through 127.0.0.1. Accessing the frontend through localhost resolved the issue without modifying the source code.
 - Backend Warnings: Two deprecation warnings were observed during automated testing.
 
 ### Testing Conclusion
-All 47 automated tests passed successfully, and the frontend production build completed without errors. Of the 23 manual test cases, 22 passed and 1 failed, resulting in a 95.65% pass rate. Student, club manager, and administrator workflows were verified successfully, including club manager assignment. The event time discrepancy remains unresolved and requires further investigation.
+All 47 automated tests passed successfully, and the frontend production build completed without errors. Of the 23 manual test cases, 22 passed and 1 failed, resulting in a 95.65% pass rate. Student, club manager, and administrator workflows were verified successfully, including club manager assignment. The event time discrepancy found in MT-22 was fixed after the test run and is now covered by the automated regression test TC11b.
 
 
 ## 5.12.4 Source code repository and running instructions
@@ -2080,11 +2081,11 @@ Citation style: **APA 7th edition**. Items 1–9 are peer-reviewed journal artic
 1. Abu Sneineh, A., & Salah, W. A. (2025). Smart attendance system for university students based on QR code. *Journal of Electrical and Electronics Engineering, 18*(1), 5–10. https://doaj.org/article/ec02c8f32454498283a8fc54d5efe74f
 2. Albrecht, A. J., & Gaffney, J. E., Jr. (1983). Software function, source lines of code, and development effort prediction: A software science validation. *IEEE Transactions on Software Engineering, SE-9*(6), 639–648. https://doi.org/10.1109/TSE.1983.235271
 3. Buckley, P., & Lee, P. (2021). The impact of extra-curricular activity on the student experience. *Active Learning in Higher Education, 22*(1), 37–48. https://doi.org/10.1177/1469787418808988
-4. Dunstone, K. (2021). Newcomer to expert practitioner: Identifying emerging communities of practice in extra-curricular student engagement activities in art and design. *Student Engagement in Higher Education Journal, 3*(2), 17–25. https://doi.org/10.66561/sehej.v3i2.1034
+4. Dunstone, K. (2021). Newcomer to expert practitioner: Identifying emerging communities of practice in extra-curricular student engagement activities in art and design. *Student Engagement in Higher Education Journal, 3*(2), 17–25. https://e-space.mmu.ac.uk/629864/
 5. Foley, C., Darcy, S., Hergesell, A., Almond, B., McDonald, M., Nguyen, L. T., & Morgan-Brett, E. (2023). Extracurricular activities, graduate attributes and serious leisure: Competitive sport versus social-cultural clubs in campus life. *Leisure Studies, 42*(6), 971–988. https://doi.org/10.1080/02614367.2023.2168030
 6. Li, S., Hu, Y., Wang, L., & Xia, E. (2023). Involvement, leadership and social practice to the development of postgraduate attributes: Evidence from extracurricular education with Chinese characteristics. *Frontiers in Psychology, 14*, 1161308. https://doi.org/10.3389/fpsyg.2023.1161308
 7. Masalha, F., & Hirzallah, N. (2014). A students attendance system using QR code. *International Journal of Advanced Computer Science and Applications, 5*(3), 75–79. https://doi.org/10.14569/IJACSA.2014.050310
-88. Shah, D. (2020). Quick response (QR) code based attendance marking system. *International Journal of Computer Applications, 177*(33), 43–47. https://doi.org/10.5120/ijca2020919816
+8. Shah, D. (2020). Quick response (QR) code based attendance marking system. *International Journal of Computer Applications, 177*(33), 43–47. https://doi.org/10.5120/ijca2020919816
 9. Winstone, N., Balloo, K., Gravett, K., Jacobs, D., & Keen, H. (2022). Who stands to benefit? Wellbeing, belonging and challenges to equity in engagement in extra-curricular activities at university. *Active Learning in Higher Education, 23*(2), 81–96. https://doi.org/10.1177/1469787420908209
 
 ## Other sources (books, laws, products)
