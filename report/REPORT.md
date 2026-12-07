@@ -1913,6 +1913,65 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite: **33 backend test
 | FE-13…14 | FR-23 | Dashboard lists | Only the student's own future registrations, soonest first; clubs ranked by members with the student's membership state | Correct order and state | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
 | E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | As expected (`report/e2e/e2e_run.txt`) | ✅ Pass |
+### Manual Functional Testing
+
+Manual functional testing was performed on the ClubLink application using student, club manager, and system administrator accounts. The backend was running locally on port 8000 and the frontend on port 5173.
+
+| ID | Test Case | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- | --- |
+| MT-01 | Student login | Student dashboard opens | Dashboard displayed successfully | Pass |
+| MT-02 | Explore clubs | Available clubs are displayed | 8 clubs displayed | Pass |
+| MT-03 | Category filtering | Only selected category is displayed | 2 technology clubs displayed | Pass |
+| MT-04 | Club details | Selected club information opens | Robotics Club details displayed | Pass |
+| MT-05 | Membership application | Application status becomes Pending | Pending status displayed | Pass |
+| MT-06 | Event listing | Available events are displayed | 9 events displayed | Pass |
+| MT-07 | Event details | Selected event information opens | Event details displayed | Pass |
+| MT-08 | QR ticket display | Registration number and QR code are visible | Both displayed successfully | Pass |
+| MT-09 | Cancel registration | Ticket is cancelled and seat becomes available | Available seats increased from 99 to 100 | Pass |
+| MT-10 | Event re-registration | New ticket is generated | New ticket created and available seats decreased to 99 | Pass |
+| MT-11 | Club manager login | Manager dashboard opens | Dashboard displayed successfully | Pass |
+| MT-12 | Membership applications | Managed club applications are displayed | Pending application displayed | Pass |
+| MT-13 | Membership approval | Application status becomes Approved | Approved status displayed | Pass |
+| MT-14 | Event creation | New event is created and published | Event published successfully | Pass |
+| MT-15 | Event editing | Event capacity is updated | Capacity changed from 50 to 60 | Pass |
+| MT-16 | Attendance report | Registered participants are displayed | Registered student displayed | Pass |
+| MT-17 | Early check-in validation | Check-in outside the allowed time is rejected | Outside the check-in time window message displayed | Pass |
+| MT-18 | Admin user listing | Registered users are displayed | User list displayed | Pass |
+| MT-19 | Club creation | New club is created | Quality Assurance Club created | Pass |
+| MT-20 | Club editing | Club information is updated | Club name updated successfully | Pass |
+| MT-21 | Required field validation | Empty required fields prevent submission | Required field warning displayed | Pass |
+| MT-22 | Event time consistency | Saved event time matches the entered time | Entered 14:00-16:00, displayed 11:00-13:00 | Fail |
+| MT-23 | Club manager assignment through UI | Administrator can assign a manager | Assignment option was not found in the edit form | Not verified |
+
+### Automated Test Execution Results
+
+| Test Suite | Passed | Failed |
+| --- | --- | --- |
+| Backend (pytest) | 33 | 0 |
+| Frontend (npm test) | 14 | 0 |
+| Total | 47 | 0 |
+
+Backend execution time: 24.50 seconds.
+Frontend execution time: 61.77 milliseconds.
+
+### Manual Test Summary
+
+- Total test cases: 23
+- Passed: 21
+- Failed: 1
+- Not verified: 1
+- Pass rate among executed tests: 95.45%
+
+### Identified Issues and Limitations
+
+- Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Time zone handling should be investigated.
+- CORS Configuration: Login initially failed when the frontend was accessed through 127.0.0.1. Accessing the frontend through localhost resolved the issue without modifying the source code.
+- Backend Warnings: Two deprecation warnings were observed during automated testing.
+- Club Manager Assignment: The manager assignment functionality was not verified manually because the relevant option was not found in the club editing form.
+
+### Testing Conclusion
+
+All 47 automated tests passed successfully. Manual testing confirmed the main student, club manager, and administrator workflows. However, the event time discrepancy requires further investigation, and the manager assignment workflow requires additional manual verification.
 
 ## 5.12.4 Source code repository and running instructions
 **Repository:** <https://github.com/busracode/ClubLink>
@@ -1996,7 +2055,7 @@ The table lists every report section (5.1–5.13) and every part of the software
 | --- | --- | --- | --- | --- |
 | 5.1 Executive Summary | | | | |
 | 5.2 Problem Definition, Scope and Stakeholders | | | | |
-| 5.3 Academic Literature Review | | | | |
+| 5.3 Academic Literature Review | Yes | ChatGPT | Reviewing the literature review structure and reference consistency | Zelal Bayram |
 | 5.4 Fact-Finding and Requirements Analysis | | | | |
 | 5.5 Software Process Model and Project Management | | | | |
 | 5.6 Analysis Models | | | | |
@@ -2005,11 +2064,11 @@ The table lists every report section (5.1–5.13) and every part of the software
 | 5.9 Alternative Approaches | | | | |
 | 5.10 Feasibility Analysis | | | | |
 | 5.11 Value and Benefit Analysis | | | | |
-| 5.12 Implementation and Testing | | | | |
+| 5.12 Implementation and Testing | Yes | ChatGPT | Preparing manual test scenarios, documenting test results and identifying defects | Zelal Bayram (testing section) |
 | 5.13 Team Roles and Contribution Matrix | | | | |
 | Software – source code | | | | |
 | Software – UI design | | | | |
-| Software – tests | | | | |
+| Software – tests | Yes | ChatGPT | Guidance for executing automated tests and manual functional testing | Zelal Bayram |
 | Presentation and video | | | | |
 
 
