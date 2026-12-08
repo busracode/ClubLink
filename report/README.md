@@ -34,7 +34,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | **5.3** ≥ 8 peer-reviewed sources | 5.3, references 1–9 | ✅ 9 sources |
 | Existing solutions on the market | 5.3.4 | ✅ |
 | What our solution does differently | 5.3.5 | ✅ |
-| **5.4** Fact-finding techniques **with evidence** | 5.4.1 | ⚠️ TEAM TODO: add real survey / interview / observation results |
+| **5.4** Fact-finding techniques **with evidence** | 5.4.1 | ✅ survey (9 responses, 8 Dec 2026) · ⚠️ TEAM TODO: interview / observation results |
 | Fishbone diagram | 5.4.2 | ✅ |
 | Functional requirements | 5.4.3 (23 FRs) | ✅ |
 | Non-functional requirements | 5.4.4 (12 NFRs) | ✅ |

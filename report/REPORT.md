@@ -182,11 +182,11 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 
 ## 5.4.1 Fact-finding techniques used
 
-> ⚠️ **TEAM TODO:** The techniques, questions and instruments below are ready. Insert the **real** results you collected (number of respondents, answers, dates, photos/screenshots as evidence). Do not invent numbers — the instructor may ask for the evidence.
+> ⚠️ **TEAM TODO:** The questionnaire results below are real (9 responses, 8 December 2026). Interview and observation results are still to be inserted (date, role, notes, evidence). Do not invent numbers — the instructor may ask for the evidence.
 
 | Technique | Who / what | Purpose | Evidence (attach in appendix) |
 | --- | --- | --- | --- |
-| **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | Google Forms link, response summary, charts — *[TEAM: insert]* |
+| **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfZMW74Md_Ksd4lnV1GEpv3s5cVYMx118vPPqGhsX0nC0XMqg/viewform) "Üniversite Kulüp ve Etkinlik Deneyimi Araştırması"; 9 responses on 8 December 2026 (spreadsheet export kept by the team); summary below |
 | **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview notes with date and role (names may be anonymised) — *[TEAM: insert]* |
 | **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation notes, timing, photo of sign-in sheet (without personal data) — *[TEAM: insert]* |
 | **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package supplied separately by the UX/UI Designer, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
@@ -201,7 +201,26 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 7. Would you use one website to see all clubs and events and reserve a seat? *(1–5)*
 8. Which features matter most? *(seat reservation, QR ticket, reminders, membership tracking, other)*
 
-**Results:** *[TEAM: insert response count, a table or chart per question and 3–4 key findings.]*
+**Results.** The form (in Turkish) was answered by **9 students** on 8 December 2026 between 15:27 and 15:43. Percentages are of the 9 respondents; questions 1 and 8 allowed several answers, so their percentages add up to more than 100 %.
+
+| # | Question | Answers (n = 9) |
+| --- | --- | --- |
+| 1 | Where do you hear about club events? *(several answers)* | Instagram 6 (67 %) · WhatsApp groups 4 (44 %) · campus posters 3 (33 %) · friends 2 (22 %) · e-mail 1 (11 %) |
+| 2 | Club events attended this semester | 0: 3 (33 %) · 1–2: 5 (56 %) · 3–5: 1 (11 %) · 6+: 0 |
+| 3 | Missed an event because you did not know about it in time | Yes 5 (56 %) · No 4 (44 %) |
+| 4 | Applied to a club and received no answer | Yes 3 (33 %) · No 6 (67 %) |
+| 5 | Waiting time at the entrance of the last event | < 1 min: 2 (22 %) · 1–5 min: 4 (44 %) · > 5 min: 3 (33 %) |
+| 6 | Comfort sharing the student number on Google Forms (1 = not at all, 5 = fully) | 1: 2 · 2: 2 · 3: 1 · 4: 1 · 5: 3 — mean **3.1** |
+| 7 | Would use one website for all clubs and events with seat reservation (1–5) | 5: 8 · 4: 1 — mean **4.9** |
+| 8 | Most important features *(several answers)* | Reminders 8 (89 %) · seat reservation 6 (67 %) · QR ticket 6 (67 %) · membership tracking 4 (44 %) |
+
+**Key findings.**
+1. **Announcements are scattered.** Students hear about events from several channels (Instagram 67 %, WhatsApp 44 %, posters 33 %), and 5 of 9 (56 %) missed an event because they did not know about it in time. This supports one event list per club and a single calendar (FR-11).
+2. **There is clear demand for a single platform.** 8 of 9 gave 5/5 to using one website for all clubs and events (mean 4.9). The most wanted features are reminders (89 %), seat reservation (67 %) and QR tickets (67 %), which match FR-12/FR-13 and FR-19.
+3. **Applications and entrances are pain points.** 3 of 9 applied to a club and never got an answer (supports the approval flow with notifications, FR-05/FR-06/FR-19). 3 of 9 waited more than 5 minutes at the entrance of their last event (supports QR check-in, FR-15).
+4. **Students are divided about sharing personal data on forms.** The comfort score for sharing the student number on Google Forms is spread from 1 to 5 (mean 3.1; 4 of 9 answered 1 or 2), which supports keeping personal data inside the system with KVKK consent and role-based access (NFR, Section 5.8.5).
+
+**Limitation.** The sample is small (n = 9) and is a convenience sample collected on a single day, so the results are indicative only and cannot be generalised to all students of the university.
 
 ### Interview guide (club officers)
 1. Walk us through how a new member joins your club today.
