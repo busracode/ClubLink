@@ -282,6 +282,7 @@ export function CampusProvider({ children }) {
       ends_at: toIso(values.date, values.end),
       registration_deadline: values.deadline ? new Date(values.deadline).toISOString() : null,
       image: values.image || "",
+      visibility: values.visibility === "MEMBERS_ONLY" ? "MEMBERS_ONLY" : "PUBLIC",
     };
     if (id) {
       await api(`/events/${id}`, { method: "PATCH", body });

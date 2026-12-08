@@ -37,12 +37,30 @@ def iso(delta: timedelta) -> str:
     return (datetime.now(timezone.utc) + delta).isoformat()
 
 
+def make_club(client, name, president_headers):
+    """Clubs can only be created by the system admin (POST /clubs requires SYSTEM_ADMIN),
+    so the fixture inserts the club directly and makes the given user its PRESIDENT."""
+    from app.database import SessionLocal
+    from app.models import Club, ClubRole, Membership, MembershipStatus
+
+    uid = client.get("/auth/me", headers=president_headers).json()["id"]
+    with SessionLocal() as db:
+        club = Club(name=name, description="x", created_by_id=uid)
+        db.add(club)
+        db.flush()
+        db.add(Membership(user_id=uid, club_id=club.id, status=MembershipStatus.APPROVED,
+                          club_role=ClubRole.PRESIDENT))
+        db.commit()
+        club_id = club.id
+    return client.get(f"/clubs/{club_id}").json()
+
+
 @pytest.fixture
 def setup(client):
     """One president, one student, one club and one published event (tomorrow, capacity 2)."""
     pres = register_and_login(client, "pres@uni.edu", "President")
     stu = register_and_login(client, "stu@uni.edu", "Student")
-    club = client.post("/clubs", json={"name": "Robotics", "description": "x"}, headers=pres).json()
+    club = make_club(client, "Robotics", president_headers=pres)
     ev = client.post(f"/clubs/{club['id']}/events", headers=pres, json={
         "title": "Arduino Workshop", "location": "B-201",
         "starts_at": iso(timedelta(days=1)), "ends_at": iso(timedelta(days=1, hours=2)), "capacity": 2,

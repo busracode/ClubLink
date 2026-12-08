@@ -22,6 +22,23 @@ const event = {
 const user = { id: "u", role: "student" };
 test("non-members can register while signed in and capacity is available", () =>
   assert.equal(registrationIssue({ registrations: [] }, user, event, now), ""));
+test("members-only events need an approved membership in the organizing club", () => {
+  const membersOnly = { ...event, visibility: "MEMBERS_ONLY" };
+  assert.match(
+    registrationIssue({ registrations: [], applications: [] }, user, membersOnly, now),
+    /members only/,
+  );
+  const pending = [{ userId: "u", clubId: "c", status: "Pending" }];
+  assert.match(
+    registrationIssue({ registrations: [], applications: pending }, user, membersOnly, now),
+    /members only/,
+  );
+  const approved = [{ userId: "u", clubId: "c", status: "Approved" }];
+  assert.equal(
+    registrationIssue({ registrations: [], applications: approved }, user, membersOnly, now),
+    "",
+  );
+});
 test("full events reject a new registration", () =>
   assert.match(
     registrationIssue(

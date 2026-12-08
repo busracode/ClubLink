@@ -473,7 +473,11 @@ export function EventDetails() {
             <p>
               Capacity: {event.capacity} ({taken} filled)
             </p>
-            <p>Open to all signed-in students. No club membership required.</p>
+            <p>
+              {event.visibility === "MEMBERS_ONLY"
+                ? `Open to approved members of ${club?.name || "the organizing club"} only.`
+                : "Open to all signed-in students. No club membership required."}
+            </p>
             <Alert>{error}</Alert>
             {mine ? (
               <>
