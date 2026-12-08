@@ -182,13 +182,13 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 
 ## 5.4.1 Fact-finding techniques used
 
-> ⚠️ **TEAM TODO:** The questionnaire results below are real (9 responses, 8 December 2026). One club-officer interview (8 December 2026) is summarised below; further interviews and the observation results are still to be inserted (date, role, notes, evidence). Do not invent numbers — the instructor may ask for the evidence.
+> **Evidence note:** The questionnaire results below are real (9 responses, 8 December 2026). One club-president interview (8 December 2026) and one event observation (week of 30 November 2026) are summarised below; further interviews and observations can be added (date, role, notes, evidence). Do not invent numbers — the instructor may ask for the evidence.
 
 | Technique | Who / what | Purpose | Evidence (attach in appendix) |
 | --- | --- | --- | --- |
 | **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfZMW74Md_Ksd4lnV1GEpv3s5cVYMx118vPPqGhsX0nC0XMqg/viewform) "Üniversite Kulüp ve Etkinlik Deneyimi Araştırması"; 9 responses on 8 December 2026 (spreadsheet export kept by the team); summary below |
 | **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview 1: written questions and answers, 8 December 2026, president of a student club (summary below) — further interviews *[TEAM: insert]* |
-| **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation notes, timing, photo of sign-in sheet (without personal data) — *[TEAM: insert]* |
+| **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation 1: notes of a team member who attended a student club event in the week of 30 November – 6 December 2026 (summary below; no photo taken) |
 | **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package supplied separately by the UX/UI Designer, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
 
 ### Survey instrument (questions used)
@@ -242,6 +242,13 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 | 6 | The feature that would save the most time: club members being able to reach all event announcements from a single place. | Supports the central event listing and club pages (FR-04, FR-11). |
 
 **Limitation.** This is a single interview with one club, so the findings describe that club's workflow only. Interviews with officers of other clubs are needed to confirm them.
+
+**Findings — Observation 1** (a student club event in the week of 30 November – 6 December 2026, exact date not recorded; a project team member, Büşra Ceylan, attended as a participant and noted what she saw).
+
+- **About 25 people attended**, mostly members of the club's executive board and their friends. The observer attributes this to the event not being announced widely enough. This matches the survey (5 of 9 students missed an event because they did not know about it in time) and interview answer 4 (low attendance because of weak announcements), and supports one central event list (FR-11).
+- **No registration or attendance was taken at the entrance**, so the club has no record of who attended. Together with interview answer 3 (only a headcount is reported), this supports seat reservation with a personal ticket, QR check-in and an attendance report (FR-12, FR-13, FR-15, FR-18).
+
+**Limitation.** This is one informal participant observation of a single event by a member of the project team, without timing measurements or photos, so it illustrates the problem rather than measuring it.
 
 ## 5.4.2 Fishbone (cause-and-effect) diagram
 **Effect (problem):** *Low and unreliable club participation and attendance data.*
