@@ -277,6 +277,15 @@ def test_TC26_admin_lists_users_and_assigns_manager(client, setup):
     assert me["managed_clubs"][0]["club_id"] == club["id"]
 
 
+def test_TC26b_only_admin_can_create_club(client, setup):
+    r = client.post("/clubs", json={"name": "Student Club", "category": "Social"}, headers=setup["stu"])
+    assert r.status_code == 403
+    r = client.post("/clubs", json={"name": "President Club", "category": "Social"}, headers=setup["pres"])
+    assert r.status_code == 403
+    assert client.post("/clubs", json={"name": "Anon Club"}).status_code == 401
+    assert all(c["name"] == "Robotics" for c in client.get("/clubs").json())
+
+
 def test_TC27_manual_attendance(client, setup):
     eid = setup["event"]["id"]
     t = client.post(f"/events/{eid}/tickets", headers=setup["stu"]).json()

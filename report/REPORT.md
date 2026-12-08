@@ -55,7 +55,7 @@ All business rules (publication, event start, registration deadline, members-onl
 - Complete analysis and design models (Sections 5.6–5.8), decision tables with rule reduction (reservation 64 → 7 rules) and five design patterns.
 - Effort: **190.75 FP**, basic COCOMO **9.89 person-months**; PERT duration **17.83 days**, **99.8 %** probability of finishing within the 21-day window.
 - Weighted decision matrix: custom web app **4.25 / 5** vs. SaaS 3.05, no-code 3.10, native app 3.05.
-- **34 backend and 14 frontend automated tests pass**; the production build succeeds.
+- **35 backend and 15 frontend automated tests pass**; the production build succeeds.
 
 
 # 5.2 Problem Definition, Scope and Stakeholders
@@ -289,7 +289,7 @@ Implementation marks below include API support; they do not mean that every oper
 | NFR-06 | Performance | API responses under 500 ms for typical requests with 1,000 users and 200 events. | Indexed queries; measured average 38 ms in API tests |
 | NFR-07 | Usability | Main tasks (find event → reserve seat) take at most 3 clicks; check-in under 5 s per attendee. | Event card → details → *Register*; the check-in page scans continuously (every 250 ms) and shows the result immediately |
 | NFR-08 | Compatibility | Works on current Chrome, Edge, Firefox and Safari, on desktop and mobile screens. | Responsive React UI; sidebar can be collapsed to icons; design images are served locally from `public/assets` |
-| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 34 backend and 14 frontend tests; Swagger at `/docs` |
+| NFR-09 | Maintainability | Layered architecture, automated tests, documented API (OpenAPI). | Routers / services / ORM layers; 35 backend and 15 frontend tests; Swagger at `/docs` |
 | NFR-10 | Portability | Runs locally with SQLite and in production with PostgreSQL via Docker. | `DATABASE_URL` setting, Dockerfile, docker-compose |
 | NFR-11 | Availability | 99 % availability during the semester. | Containerised deployment, daily database backup |
 | NFR-12 | Localisation | All interface text and messages in English (Turkish planned). | English UI and API messages |
@@ -1555,7 +1555,7 @@ REST principles: resources as nouns, HTTP verbs for actions, JSON bodies, standa
 | POST | `/auth/login` | public | Returns a JWT access token |
 | GET / PATCH | `/auth/me` | logged in | Current profile (+ managed clubs) / update profile |
 | GET | `/users` | SYSTEM_ADMIN | List users |
-| GET / POST | `/clubs` | public / logged in | List clubs / create club |
+| GET / POST | `/clubs` | public / SYSTEM_ADMIN | List clubs / create club (manager assigned separately) |
 | GET / PATCH | `/clubs/{id}` | public / PRESIDENT or admin | Club details / edit club |
 | POST | `/clubs/{id}/manager` | SYSTEM_ADMIN | Assign club manager |
 | POST | `/clubs/{id}/join` | logged in | Apply for membership |
@@ -1695,7 +1695,7 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
 - No special hardware: QR scanning runs in the browser with the camera of any smartphone or laptop; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Verified technical evidence:** 34 backend tests, 14 frontend tests, a successful frontend build and live API smoke checks. Newman (53/53) and browser E2E (8/8) passed; PostgreSQL concurrency/load behavior remains to be evidenced (Section 5.12).
+- **Verified technical evidence:** 35 backend tests, 15 frontend tests, a successful frontend build and live API smoke checks. Newman (53/53) and browser E2E (8/8) passed; PostgreSQL concurrency/load behavior remains to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1863,14 +1863,14 @@ Screenshots from the running application on 6 December 2026 (React frontend + Fa
 
 ## 5.12.2 Test strategy
 
-Tests were run on 6 December 2026 with Python 3.12 and SQLite and re-run on 7 December 2026 after the MT-22 time-zone fix: **34 backend tests** (30 API tests TC01–TC28 + TC11b + TC16b, 4 state-machine tests) and **14 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs also passed on 7 December 2026: 53 / 53 assertions and 8 / 8 scenarios.
+Tests were run on 6 December 2026 with Python 3.12 and SQLite and re-run on 7 December 2026 after the MT-22 time-zone fix and on 8 December 2026 after restricting club creation to the administrator and adding the members-only option to the event form: **35 backend tests** (31 API tests TC01–TC28 + TC11b + TC16b + TC26b, 4 state-machine tests) and **15 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs also passed on 7 December 2026: 53 / 53 assertions and 8 / 8 scenarios.
 
 | Level | Tool | Scope | Result |
 | --- | --- | --- | --- |
 | Unit tests | pytest | State machine transitions (4 tests) | 4 / 4 passed |
-| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 30 API tests (TC01–TC28, TC11b and TC16b); not exhaustive coverage | 30 / 30 passed |
+| API / integration tests | pytest + FastAPI TestClient, fresh database per test | Scenarios covered by the 31 API tests (TC01–TC28, TC11b, TC16b and TC26b); not exhaustive coverage | 31 / 31 passed |
 | Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 53 / 53 assertions passed (Newman, 7 Dec 2026; `report/newman_run.txt`) |
-| Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, check-in code resolution, dashboard lists | 14 / 14 passed |
+| Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, members-only registration, check-in code resolution, dashboard lists | 15 / 15 passed |
 | End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | 8 / 8 passed (7 Dec 2026; `report/e2e/`) |
 | Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
 
@@ -1906,12 +1906,14 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite and re-run on 7 De
 | TC24 | FR-21 | KVKK anonymisation | DELETE /me → login again | 204; login 401 | As expected | ✅ Pass |
 | TC25 | FR-03 | Managed clubs and profile | GET /auth/me as president; PATCH profile | managed_clubs contains PRESIDENT; department updated | As expected | ✅ Pass |
 | TC26 | FR-20 | Admin users and manager assignment | Student calls /users; admin lists users, creates club, assigns manager | 403 for student; manager_id set; user manages club | As expected | ✅ Pass |
+| TC26b | FR-20, NFR-03 | Only the administrator creates clubs | POST /clubs as student, as club president, without a token | 403, 403, 401; no club created | As expected | ✅ Pass |
 | TC27 | FR-16 | Manual attendance | Mark PRESENT → try ABSENT → student tries | 200 checked_in = 1; correction 409; student 403 | As expected | ✅ Pass |
 | TC28 | FR-03, NFR-04 | Profile photo upload | No photo → 404; upload PNG → 204 and `has_avatar` true; text file named .jpg → 415; file > 2 MB → 413 (old photo kept); replace with JPEG → only one file left | As listed | As expected | ✅ Pass |
 | FE-01…09 | FR-12, FR-14, FR-10 | Frontend domain rules | `npm test`: registration allowed/blocked (capacity, duplicate, start time), cancellation rules, ownership, manager access, event form validation | Correct message or empty result | As expected | ✅ Pass |
 | FE-10 | FR-22 | Club switcher selection | Remembered club still managed → kept; no longer managed → first managed club | Correct club chosen | As expected | ✅ Pass |
 | FE-11…12 | FR-15 | Check-in code resolution | Registration number REG-2026-… resolved to its ticket token; scanned token passed through; empty input rejected | Correct token or error | As expected | ✅ Pass |
 | FE-13…14 | FR-23 | Dashboard lists | Only the student's own future registrations, soonest first; clubs ranked by members with the student's membership state | Correct order and state | As expected | ✅ Pass |
+| FE-15 | FR-12 | Members-only registration | Members-only event with no application, a pending application, an approved membership | Blocked, blocked, allowed | As expected | ✅ Pass |
 | SM-1…4 | State machines | Valid and invalid transitions | PENDING→APPROVED→LEFT; approve twice; publish cancelled event; cancel checked-in ticket | Valid passes, invalid raises InvalidTransition | As expected | ✅ Pass |
 | E2E-1…8 | End-to-end | Browser scenarios | Register with KVKK; student reserves ticket and sees QR; applies to club; updates profile; manager approves, creates event, saves attendance; admin creates club and assigns manager; new manager sees their club | All pages respond correctly with success messages | As expected (`report/e2e/e2e_run.txt`) | ✅ Pass |
 
@@ -1967,7 +1969,7 @@ Frontend execution time: 61.77 milliseconds.
 
 ### Identified Issues and Limitations
 
-- Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Cause: SQLite drops the time zone, so times were returned without the UTC marker and the browser read them as local time. **Fixed after the manual test run** with a UTC-aware column type; automated regression test TC11b now covers it (backend suite: 34 tests, all passing).
+- Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Cause: SQLite drops the time zone, so times were returned without the UTC marker and the browser read them as local time. **Fixed after the manual test run** with a UTC-aware column type; automated regression test TC11b now covers it (backend suite now: 35 tests, all passing).
 - CORS Configuration: Login initially failed when the frontend was accessed through 127.0.0.1. Accessing the frontend through localhost resolved the issue without modifying the source code.
 - Backend Warnings: Two deprecation warnings were observed during automated testing.
 

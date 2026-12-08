@@ -340,6 +340,16 @@ export function EventForm() {
           </div>
           {field("location", "Event Location")}
           {field("deadline", "Registration Deadline", "datetime-local")}
+          <Field name="visibility" label="Who Can Register">
+            <select
+              id="visibility"
+              name="visibility"
+              defaultValue={existing?.visibility || "PUBLIC"}
+            >
+              <option value="PUBLIC">All signed-in students</option>
+              <option value="MEMBERS_ONLY">Approved club members only</option>
+            </select>
+          </Field>
           <Field
             name="cover"
             label="Event Cover Image"

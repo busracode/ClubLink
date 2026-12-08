@@ -29,7 +29,7 @@ docker compose exec api python seed.py
 ```bash
 pytest -v
 ```
-There are 34 tests (30 API scenarios TC01–TC28 + TC11b and TC16b, and 4 state machine unit tests).
+There are 35 tests (31 API scenarios TC01–TC28 + TC11b, TC16b and TC26b, and 4 state machine unit tests).
 
 ## 👤 Demo accounts
 
@@ -90,7 +90,7 @@ run.py                  starts the server (for PyCharm)
 | GET | /auth/me | logged in | Current user profile + clubs they manage |
 | PATCH | /auth/me | logged in | Update profile (name, department, year, bio) |
 | GET | /users | SYSTEM_ADMIN | List all users |
-| POST | /clubs | logged in | Create a club (founder becomes PRESIDENT) |
+| POST | /clubs | SYSTEM_ADMIN | Create a club (assign its manager with POST /clubs/{id}/manager) |
 | GET | /clubs | public | List/search clubs (`?q=`) |
 | GET | /clubs/{id} | public | Club details (with member count and manager) |
 | PATCH | /clubs/{id} | PRESIDENT / admin | Edit a club |

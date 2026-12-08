@@ -185,7 +185,7 @@ npm run preview -- --port 5173 --strictPort
 
 Stop the frontend development server first to free port 5173. Keep the API running. For deployment, configure the frontend host to serve `index.html` for client-side routes and configure the API URL/CORS for the deployed origins. Vite dev/preview servers are for local development and inspection.
 
-Local verification on 6 December 2026 (backend re-run on 7 December 2026 after the MT-22 fix): 34 backend tests and 14 frontend tests passed; the frontend build succeeded. API health, all three main demo-account logins, authenticated profile/event responses and CORS preflight were checked. This does not establish complete browser coverage or PostgreSQL concurrency correctness. The installed backend test stack emitted a Starlette/httpx deprecation warning without failing tests.
+Local verification on 6 December 2026 (backend re-run on 7 December 2026 after the MT-22 fix): 35 backend tests and 15 frontend tests passed (re-run on 8 December 2026 after restricting club creation to the administrator and adding the members-only event option); the frontend build succeeded. API health, all three main demo-account logins, authenticated profile/event responses and CORS preflight were checked. This does not establish complete browser coverage or PostgreSQL concurrency correctness. The installed backend test stack emitted a Starlette/httpx deprecation warning without failing tests.
 
 For manual API testing, import [the Postman collection](backend/ClubHub.postman_collection.json), inspect its variables and authenticate before protected requests.
 

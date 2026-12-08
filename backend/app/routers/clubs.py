@@ -37,19 +37,14 @@ def club_out(db: Session, club: Club) -> ClubOut:
     return out
 
 
-@router.post("/clubs", response_model=ClubOut, status_code=status.HTTP_201_CREATED)
-def create_club(body: ClubIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+@router.post("/clubs", response_model=ClubOut, status_code=status.HTTP_201_CREATED, tags=["Admin"])
+def create_club(body: ClubIn, db: Session = Depends(get_db), admin: User = Depends(require_system_admin)):
+    """Only the system admin creates clubs; a manager (PRESIDENT) is assigned separately
+    with POST /clubs/{id}/manager."""
     if db.scalar(select(Club.id).where(Club.name == body.name)):
         raise HTTPException(status.HTTP_409_CONFLICT, "A club with this name already exists")
-    club = Club(created_by_id=user.id, **body.model_dump())
+    club = Club(created_by_id=admin.id, **body.model_dump())
     db.add(club)
-    db.flush()
-    # A student founder automatically becomes an approved PRESIDENT.
-    # A system admin creates the club and assigns a manager separately.
-    if user.role != UserRole.SYSTEM_ADMIN:
-        db.add(Membership(user_id=user.id, club_id=club.id, status=MembershipStatus.APPROVED,
-                          club_role=ClubRole.PRESIDENT, decided_by_id=user.id,
-                          decided_at=datetime.now(timezone.utc)))
     db.commit()
     return club_out(db, club)
 

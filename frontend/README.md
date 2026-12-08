@@ -43,16 +43,16 @@ Registration creates a real account in the backend (password of at least 8 chara
 - `src/pages/`: authentication, student, manager (incl. `CheckIn.jsx`, camera QR scanning with BarcodeDetector or jsQR) and administrator screens.
 - `src/api.js`: fetch client for the backend REST API (adds the JWT, turns API errors into readable messages).
 - `src/store.jsx`: loads all data from the backend and exposes the actions the pages call (sign in, apply, register, review, attendance, admin).
-- `src/domain.js`: capacity, deadline, cancellation, ownership and form checks; club-switcher choice, check-in code resolution and dashboard lists (tested by `npm test`, 14 tests).
+- `src/domain.js`: capacity, deadline, cancellation, ownership and form checks; club-switcher choice, check-in code resolution and dashboard lists, members-only registration (tested by `npm test`, 15 tests).
 - `src/data.js`: consistent seed records based on the supplied examples.
 - `src/styles.css`: supplied navy/royal-blue visual language and responsive layouts.
 - `src/assets.json`: image references from the supplied design; the photos are stored in `public/assets`.
 
 ## 🧭 Working flows
 
-Student: sign in, create a demo student profile, see popular clubs and own upcoming events on the dashboard, search/filter clubs and events, submit membership applications, view application decisions, register without club membership, receive a unique registration number with a QR code for check-in, cancel before event start, and edit profile details including a profile photo.
+Student: sign in, create a demo student profile, see popular clubs and own upcoming events on the dashboard, search/filter clubs and events, submit membership applications, view application decisions, register for public events without club membership (members-only events need an approved membership), receive a unique registration number with a QR code for check-in, cancel before event start, and edit profile details including a profile photo.
 
-Club Manager: view the club dashboard, switch between managed clubs, review membership requests, create/edit the club's events, upload a demo cover image, check participants in by QR (camera or typed code), complete or cancel events, and save manual Present/Absent attendance.
+Club Manager: view the club dashboard, switch between managed clubs, review membership requests, create/edit the club's events and choose who can register (all students or approved members only), upload a demo cover image, check participants in by QR (camera or typed code), complete or cancel events, and save manual Present/Absent attendance.
 
 System Administrator: create/edit clubs, inspect users, and assign a Club Manager to a club. Broad assignment of administrator privileges and club deletion were intentionally not implemented because the charter does not specify them.
 
