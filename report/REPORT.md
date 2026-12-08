@@ -187,7 +187,7 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 | Technique | Who / what | Purpose | Evidence (attach in appendix) |
 | --- | --- | --- | --- |
 | **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfZMW74Md_Ksd4lnV1GEpv3s5cVYMx118vPPqGhsX0nC0XMqg/viewform) "Üniversite Kulüp ve Etkinlik Deneyimi Araştırması"; 9 responses on 8 December 2026 (spreadsheet export kept by the team); summary below |
-| **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview 1: written questions and answers, 8 December 2026, vice-president of a student club (summary below) — further interviews *[TEAM: insert]* |
+| **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview 1: written questions and answers, 8 December 2026, president of a student club (summary below) — further interviews *[TEAM: insert]* |
 | **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation notes, timing, photo of sign-in sheet (without personal data) — *[TEAM: insert]* |
 | **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package supplied separately by the UX/UI Designer, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
 
@@ -230,7 +230,7 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 5. Where is the members' personal data stored, and who can see it?
 6. Which feature would save you the most time?
 
-**Findings — Interview 1** (8 December 2026, written answers to the guide above; interviewee: vice-president of a student club).
+**Findings — Interview 1** (8 December 2026, written answers to the guide above, collected and passed on by a team member; interviewee: president of a student club, not a member of the project team).
 
 | # | Answer (summary, translated from Turkish) | What it means for ClubLink |
 | --- | --- | --- |
@@ -241,7 +241,7 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 | 5 | Member data is kept in an Excel "club members" file and may also be in the student information system; the club's executive board can see it. | Supports keeping member data inside the system with role-based access and KVKK consent (NFR-03, NFR-04, Section 5.8.5). |
 | 6 | The feature that would save the most time: club members being able to reach all event announcements from a single place. | Supports the central event listing and club pages (FR-04, FR-11). |
 
-**Limitation.** This is a single interview, and the interviewee is also a member of the project team (Büşra Ceylan), so the answers may be biased towards the planned solution. Interviews with officers of other clubs are needed to confirm the findings.
+**Limitation.** This is a single interview with one club, so the findings describe that club's workflow only. Interviews with officers of other clubs are needed to confirm them.
 
 ## 5.4.2 Fishbone (cause-and-effect) diagram
 **Effect (problem):** *Low and unreliable club participation and attendance data.*
