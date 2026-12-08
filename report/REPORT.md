@@ -35,28 +35,13 @@
 
 # 5.1 Executive Summary
 
-**Problem.** Student clubs at our university run on Instagram/WhatsApp announcements, Google Forms, Excel lists and paper sign-in sheets. Officers re-type the same data, students have no single place to see events and free seats, events are over- or under-booked, attendance reported to Student Affairs is unreliable, and personal data is scattered without KVKK control.
+ClubLink is a web application designed to manage student clubs, membership applications, events, event registrations, and attendance records in a single platform. The project aims to reduce fragmented record-keeping and repetitive administrative coordination across student organisations. Stakeholder fact-finding (survey, interview, and observation results for Section 5.4.1) was reported as conducted and incorporated into the repository report by the Frontend Developer, whereas projected multi-year financial savings remain scenario assumptions subject to post-deployment validation.
 
-**Proposed solution.** **ClubLink** is a web platform (React SPA + FastAPI REST API + SQLite/PostgreSQL) with three role-based portals:
+The implemented system uses a React frontend and a FastAPI backend with SQLAlchemy. SQLite supports local development and demonstration, while PostgreSQL is the intended production database. Compared against the initial Project Charter (Version 1.0, 30 November 2026), functional additions introduced during implementation include unique registration QR codes with authorised manual or QR-based check-in (CR-01), open versus approved-members-only event options in both backend and event UI forms (CR-02), and in-app notifications (CR-04), alongside quality-of-life controls such as manager club switching and registration deadline validation. An intermediate permission deviation that permitted students to create clubs was reverted so that club creation remains restricted to the System Administrator—returning HTTP 403 for students, verified by automated test TC26b (CR-03 closed).
 
-| Role | What ClubLink gives them |
-| --- | --- |
-| 🧑‍🎓 Student | Dashboard with popular clubs and own upcoming events; browse clubs and events, apply for membership, reserve a seat and get a **QR ticket**, cancel, track applications and registrations |
-| 🧑‍💼 Club manager | Approve applications; create and publish events with capacity and deadline; check attendees in with the camera (QR) or manually; complete/cancel events; attendance reports; switch between managed clubs |
-| 🛡️ Administrator | Create clubs, list users, assign club managers (all roles: profile photo, collapsible sidebar) |
+Retrospective team effort allocation totals 320 person-hours across eight roles. At TRY 400 per hour, estimated labour cost is TRY 128,000; adding a provisional TRY 10,000 non-labour setup allowance (TRY 3,000 one-time test environment, TRY 2,000 test tools, TRY 2,000 migration tools, and TRY 3,000 contingency; excluding labour and recurring costs) produces an initial project cost of TRY 138,000. Over a five-year operating horizon using a 12% real discount rate and staged adoption rates of 60%, 90%, 100%, 100%, and 100%, the financial model yields a Net Present Value (NPV) of TRY 528,194.57, a Return on Investment (ROI) of 224.17%, and a simple payback period of approximately 13.65 months. Estimated time savings reflect economic value and do not necessarily translate into direct cash savings.
 
-All business rules (publication, event start, registration deadline, members-only access, duplicates, capacity, state transitions, role permissions) are enforced on the server; passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory and users can anonymise their account.
-
-**Expected value.** Initial investment **138,000 TRY**, operating cost **45,000 TRY/year**, benefits **261,500 TRY/year** at full adoption (5 years, 12 %): **NPV 528,195 TRY**, **ROI 224.2 %**, **payback 1.14 years** (discounted 1.25). Intangible benefits: stronger student belonging, reliable participation data for Student Affairs, KVKK-compliant data handling.
-
-**Main results.**
-
-- A **working application** covering the topic's minimum functionality plus QR check-in, notifications and an admin portal — <https://github.com/busracode/ClubLink>.
-- Complete analysis and design models (Sections 5.6–5.8), decision tables with rule reduction (reservation 64 → 7 rules) and five design patterns.
-- Effort: **190.75 FP**, basic COCOMO **9.89 person-months**; PERT duration **17.83 days**, **99.8 %** probability of finishing within the 21-day window.
-- Weighted decision matrix: custom web app **4.25 / 5** vs. SaaS 3.05, no-code 3.10, native app 3.05.
-- **35 backend and 15 frontend automated tests pass**; 22 of 23 manual functional tests passed (the MT-22 failure was fixed); the production build succeeds.
-
+Verification results span three documented test executions across project revisions: the latest developer-verified build reports 50 passing automated tests (35 backend, 15 frontend), incorporating fixes for two defects previously logged by QA (a 3-hour UI timezone offset and a CORS configuration issue); the System Architect independently executed and screenshot-documented 34 passing backend tests on an earlier reviewed build; and the QA Engineer executed 47 passing automated tests (33 backend, 14 frontend), 23 manual tests (22 passed, 1 failed), a frontend production build check, and verification of 9 academic sources (merged to main). Open quality limitations include unverified manual QA retesting of the timezone/CORS fixes, valid-window QR scanning, and members-only events, as well as incomplete PostgreSQL concurrency and production-environment validation; no claim of production readiness is made. The retrospective PERT and Gantt reference plan for software and report preparation spans 10 working days and excludes presentation, video production, and individual submission tasks. The confirmed final submission deadline is 8 December 2026 at 23:59.
 
 # 5.2 Problem Definition, Scope and Stakeholders
 
@@ -333,58 +318,24 @@ Implementation marks below include API support; they do not mean that every oper
 # 5.5 Software Process Model and Project Management
 
 ## 5.5.1 Chosen SDLC / process model
-We used an **incremental, iterative model (Scrum-inspired, two short iterations)** on top of an upfront analysis phase.
+The Project Charter planned an iterative and incremental development approach, progressing from core authentication and club management toward events, registrations, and attendance tracking. This model was chosen because core student-club workflows are modular, high-risk integration boundaries (authentication, capacity rules, and role checks) benefit from early executable validation, and requirements could be refined without blocking independent analysis and design streams.
 
-| Candidate model | Why (not) chosen |
-| --- | --- |
-| Waterfall | Requirements of a course project are fairly stable, but a strict sequence would leave no time to react to feedback and testing problems discovered late. Rejected. |
-| Spiral | Strong risk management, but the overhead of formal risk cycles is too high for a 3-week student project. Rejected. |
-| **Incremental / iterative (Scrum-inspired)** ✅ | The analysis and design deliverables required by the course are produced first, then the system is built in **two increments**: (1) backend API with tests, (2) frontend and integration. Short daily check-ins over WhatsApp and a shared task board replace formal Scrum ceremonies. Each increment ends with a working, testable product, which reduces the risk of having no running application at the deadline. |
-| Prototyping | Used *inside* the chosen model: the UX/UI team produced high-fidelity screen prototypes (separate UX/UI handoff package) before the frontend was built. |
-
-```mermaid
-flowchart LR
-    A[Analysis<br/>fact-finding, requirements,<br/>use cases] --> D[Design<br/>architecture, UML,<br/>UX prototypes]
-    D --> I1[Increment 1<br/>Backend API + tests]
-    I1 --> R1{Review & test}
-    R1 --> I2[Increment 2<br/>Frontend + integration]
-    I2 --> R2{Review & test}
-    R2 --> DEL[Delivery<br/>report, slides, video, demo]
-    R1 -. feedback .-> D
-    R2 -. feedback .-> I1
-```
+In actual execution, the team followed a parallel component-preparation pattern across eight specialised roles, followed by system assembly, integration, and corrective review. Distinguishing between the planned iterative model and reported parallel practice avoids overclaiming formal Scrum ceremonies or time-boxed sprint records that were not formally kept. Parallel work accelerated role specialisation, while late consolidation surfaced inconsistencies across code, financial assumptions, and schedules—resolved through a unified Scope Change Register (Section 5.5.7) and cross-document checks. For comparable future projects, freezing shared API contracts earlier and integrating smaller increments continuously would reduce late reconciliation effort.
 
 ## 5.5.2 Work Breakdown Structure (WBS)
-```mermaid
-flowchart LR
-    P[ClubLink project]
-    P --> W1[1 Project management]
-    P --> W2[2 Analysis]
-    P --> W3[3 Design]
-    P --> W4[4 Implementation]
-    P --> W5[5 Testing]
-    P --> W6[6 Documentation and delivery]
-    W1 --> W11[1.1 Group formation and roles]
-    W1 --> W12[1.2 Planning: WBS, PERT, Gantt]
-    W1 --> W13[1.3 Effort estimation: FPA, COCOMO]
-    W2 --> W21[2.1 Fact-finding: survey, interviews, observation]
-    W2 --> W22[2.2 Requirements: functional, non-functional]
-    W2 --> W23[2.3 Use cases and user stories]
-    W2 --> W24[2.4 Activity diagrams, DFDs, decision tables]
-    W2 --> W25[2.5 Literature and market review]
-    W3 --> W31[3.1 Architecture and technology stack]
-    W3 --> W32[3.2 UML: class, sequence, state, component, deployment]
-    W3 --> W33[3.3 Database and API design]
-    W3 --> W34[3.4 UX/UI screens and flows]
-    W4 --> W41[4.1 Backend: models, API, business rules]
-    W4 --> W42[4.2 Frontend: pages and components]
-    W4 --> W43[4.3 Frontend-backend integration]
-    W5 --> W51[5.1 Unit and API tests]
-    W5 --> W52[5.2 End-to-end tests]
-    W6 --> W61[6.1 Feasibility and value analysis]
-    W6 --> W62[6.2 Report and AI usage statement]
-    W6 --> W63[6.3 Slides, video and live demo]
-```
+
+| Work package | Scope of work and coordination |
+| --- | --- |
+| **1. Project Management** | Charter maintenance (TR/EN), scope and change control, WBS, effort estimation (FPA, COCOMO), PERT/Gantt scheduling, contribution matrix, AI disclosure consolidation, and report integration. |
+| **2. Business Analysis** | Stakeholder evidence gathering, functional/non-functional requirements, use cases, user stories, analysis models (DFDs, fishbone), and literature/reference coordination. |
+| **3. System & UX Design** | System architecture, technology selection, data models, UML diagrams (Class, Sequence, State, Component, Deployment), design patterns, security design, wireframes, user flows, Activity Diagrams, and Decision Tables. |
+| **4. Implementation** | Backend business rules, database models, access controls, and REST APIs; frontend screens, API integration, QR check-in UI, club switcher, and local setup instructions. |
+| **5. Verification & QA** | Test planning, automated and manual test execution, defect tracking, retesting, usability review, academic source verification, and test evidence documentation. |
+| **6. Feasibility & Value** | Alternative evaluation, weighted decision matrix, technical/operational/legal/schedule/economic feasibility, cost–benefit assumptions, NPV, ROI, and payback modelling. |
+| **7. Consolidation & Delivery** | Final English PDF report assembly, presentation slides, two-minute demonstration video, repository packaging, and individual submissions. |
+
+### Effort allocation and modelling limitations
+The team effort baseline totals 320 retrospective person-hours across eight members and is an estimate rather than time-sheet recorded work. The reference schedule models up to eight working hours per person per working day as a planning assumption rather than confirmed full-time student availability. While the financial workbook includes deployment and onboarding labour within the 320-hour total, those activities are not isolated as separate line items in the PERT network below; this granularity difference is documented as a scope-alignment boundary between the scheduling and financial models.
 
 ## 5.5.3 Effort estimation — Function Point Analysis (FPA)
 Function points are counted from the user's point of view (Albrecht & Gaffney, 1983). Complexity was rated with the standard IFPUG matrices (number of data element types and record/file types).
@@ -496,6 +447,8 @@ VAF = 0.65 + 0.01 × TDI = 0.65 + 0.01 × 44 = **1.09**
 
 FP = UFP × VAF = 175 × 1.09 = **190.75**
 
+*Provisional baseline.* Because complexity tiers have not been exhaustively re-audited against final DET/FTR/RET counts after late increments, 190.75 FP serves as a provisional sizing baseline. Profile-photo upload/removal added in the final increment would represent one additional Low EI (+3 UFP → 178 × 1.09 = 194.02 FP, +1.7 %); the 190.75 FP baseline is retained for consistency across planning and comparative analyses.
+
 ## 5.5.4 Effort estimation — COCOMO
 ### Basic COCOMO (organic mode)
 The system is a small, in-house application built by a team familiar with the domain, so the **organic** mode is used: a = 2.4, b = 1.05, c = 2.5, d = 0.38.
@@ -533,91 +486,86 @@ E = E_nom × EAF = 13.19 × 0.8216 = **10.83 person-months**; D = 2.5 × 10.83^0
 ### Interpretation
 COCOMO predicts about **10 person-months**, while the team delivered in about 3 weeks. COCOMO is calibrated on industrial projects without modern frameworks; our team used FastAPI, React and SQLAlchemy, AI coding assistants (Section 5.14) and a reduced scope. The estimate is therefore the budget a professional team would need and is used in the sensitivity analysis (Section 5.11.6).
 
+*Comparative interpretation.* Using an explicit convention of 160 hours per person-month, rounded Basic COCOMO effort of 9.89 PM corresponds to 1,582.4 hours, whereas the team's retrospective 320-hour allocation equals 2.00 PM. This difference reflects structural gaps between industrial COCOMO calibration (full lifecycle overhead, production hardening, and maintenance) and an academic prototype built with modern frameworks (FastAPI, React, SQLAlchemy) and AI-assisted tooling; it is not evidence of measured productivity.
+
 ## 5.5.5 PERT chart and critical path analysis
-Durations are in working days. Expected time tₑ = (a + 4m + b) / 6 and variance σ² = ((b − a) / 6)². ES/EF come from the forward pass, LS/LF from the backward pass; slack = LS − ES. **Bold** activities are critical (slack = 0).
+The retrospective PERT reference network models parallel workstreams following initial scope coordination. Durations are in working days, covering software development and report preparation. Expected duration is tₑ = (a + 4m + b) / 6 and variance is σ² = ((b − a) / 6)², where a is optimistic, m is most likely, and b is pessimistic duration.
 
-| Activity | Description | Predecessors | a (opt.) | m (most likely) | b (pess.) | tₑ = (a+4m+b)/6 | σ² = ((b−a)/6)² | ES | EF | LS | LF | Slack |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **A** | Project initiation and group formation | - | 1 | 2 | 3 | 2.00 | 0.111 | 0.00 | 2.00 | 0.00 | 2.00 | 0.00 |
-| **B** | Fact-finding (survey, interviews, document review) | A | 1 | 2 | 4 | 2.17 | 0.250 | 2.00 | 4.17 | 2.00 | 4.17 | 0.00 |
-| **C** | Requirements analysis and use cases | B | 1 | 2 | 3 | 2.00 | 0.111 | 4.17 | 6.17 | 4.17 | 6.17 | 0.00 |
-| D | Literature and market review | A | 1 | 2 | 4 | 2.17 | 0.250 | 2.00 | 4.17 | 13.00 | 15.17 | 11.00 |
-| E | Process model, WBS and effort estimation | C | 0.5 | 1 | 2 | 1.08 | 0.062 | 6.17 | 7.25 | 12.92 | 14.00 | 6.75 |
-| **F** | Analysis models (DFD, activity, decision tables) | C | 1 | 2 | 3 | 2.00 | 0.111 | 6.17 | 8.17 | 6.17 | 8.17 | 0.00 |
-| G | UX/UI design | C | 1 | 2 | 4 | 2.17 | 0.250 | 6.17 | 8.33 | 8.17 | 10.33 | 2.00 |
-| **H** | Software design and architecture | F | 1 | 1.5 | 3 | 1.67 | 0.111 | 8.17 | 9.83 | 8.17 | 9.83 | 0.00 |
-| **I** | Backend implementation | H | 2 | 3 | 5 | 3.17 | 0.250 | 9.83 | 13.00 | 9.83 | 13.00 | 0.00 |
-| J | Frontend implementation | G,H | 2 | 2.5 | 4 | 2.67 | 0.111 | 9.83 | 12.50 | 10.33 | 13.00 | 0.50 |
-| **K** | Frontend-backend integration | I,J | 0.5 | 1 | 2 | 1.08 | 0.062 | 13.00 | 14.08 | 13.00 | 14.08 | 0.00 |
-| **L** | Testing | K | 0.5 | 1 | 2 | 1.08 | 0.062 | 14.08 | 15.17 | 14.08 | 15.17 | 0.00 |
-| M | Feasibility and value analysis | E | 1 | 1 | 2 | 1.17 | 0.028 | 7.25 | 8.42 | 14.00 | 15.17 | 6.75 |
-| **N** | Report writing and AI usage statement | D,L,M | 1 | 1.5 | 3 | 1.67 | 0.111 | 15.17 | 16.83 | 15.17 | 16.83 | 0.00 |
-| **O** | Presentation and video | N | 0.5 | 1 | 1.5 | 1.00 | 0.028 | 16.83 | 17.83 | 16.83 | 17.83 | 0.00 |
+![PERT network](images/pert_network.png)
 
-```mermaid
-flowchart LR
-    S((Start)) --> A
-    A["A Initiation<br/>tₑ=2.00 · slack 0"] --> B["B Fact-finding<br/>tₑ=2.17 · slack 0"]
-    A --> D["D Literature<br/>tₑ=2.17 · slack 11.00"]
-    B --> C["C Requirements<br/>tₑ=2.00 · slack 0"]
-    C --> E["E WBS & estimation<br/>tₑ=1.08 · slack 6.75"]
-    C --> F["F Analysis models<br/>tₑ=2.00 · slack 0"]
-    C --> G["G UX/UI design<br/>tₑ=2.17 · slack 2.00"]
-    F --> H["H Software design<br/>tₑ=1.67 · slack 0"]
-    H --> I["I Backend<br/>tₑ=3.17 · slack 0"]
-    H --> J["J Frontend<br/>tₑ=2.67 · slack 0.50"]
-    G --> J
-    I --> K["K Integration<br/>tₑ=1.08 · slack 0"]
-    J --> K
-    K --> L["L Testing<br/>tₑ=1.08 · slack 0"]
-    E --> M["M Feasibility & value<br/>tₑ=1.17 · slack 6.75"]
-    D --> N["N Report<br/>tₑ=1.67 · slack 0"]
-    L --> N
-    M --> N
-    N --> O["O Slides & video<br/>tₑ=1.00 · slack 0"]
-    O --> Z((End))
-    classDef crit fill:#ffe1e1,stroke:#d33,stroke-width:2px
-    class A,B,C,F,H,I,K,L,N,O crit
-```
+*Figure 5.5.5: ClubLink retrospective PERT network and parallel critical paths (A–E–H–I–J–M and A–F–H–I–J–M; 10 working days).*
 
-**Critical path:** A → B → C → F → H → I → K → L → N → O
+| ID / Activity | Pred. | a | m | b | tₑ | σ² | Hrs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **A Scope baseline and coordination\*** | — | 0.5 | 1 | 1.5 | 1 | 0.0278 | 8 |
+| B Requirements and analysis | A | 2 | 3 | 4 | 3 | 0.1111 | 24 |
+| C Architecture and software design | A | 2 | 3 | 4 | 3 | 0.1111 | 24 |
+| D UX/UI design | A | 2 | 3 | 4 | 3 | 0.1111 | 24 |
+| **E Backend implementation\*** | A | 4 | 5 | 6 | 5 | 0.1111 | 40 |
+| **F Frontend implementation\*** | A | 4 | 5 | 6 | 5 | 0.1111 | 40 |
+| G Test preparation | A | 0.5 | 1 | 1.5 | 1 | 0.0278 | 8 |
+| **H Integration\*** | B, C, D, E, F | 0.5 | 1 | 1.5 | 1 | 0.0278 | 16 |
+| **I Integrated testing and design review\*** | G, H | 0.5 | 1 | 1.5 | 1 | 0.0278 | 24 |
+| **J Corrections and retesting\*** | I | 0.5 | 1 | 1.5 | 1 | 0.0278 | 24 |
+| K Feasibility and financial analysis | A | 2 | 3 | 4 | 3 | 0.1111 | 24 |
+| L Report assembly and consistency review | B, C, D, K | 2 | 3 | 4 | 3 | 0.1111 | 48 |
+| **M Final report and software checks\*** | J, L | 0.5 | 1 | 1.5 | 1 | 0.0278 | 16 |
+| **Total allocated effort** | | | | | | | **320** |
 
-- Expected project duration T = sum of tₑ on the critical path = **17.83 days**
-- Variance of the critical path σ²ₚ = Σσ² = **1.208**, standard deviation σₚ = √1.208 = **1.099 days**
-- The project window runs from 16 November to 6 December 2026 = **21 days**.
-  Z = (21 − 17.83) / 1.099 = **2.88** → P(T ≤ 21) ≈ **99.8 %**
+Worked example (Activity E): tₑ = (4 + 4×5 + 6) / 6 = 5.0 working days; σ² = ((6 − 4) / 6)² = (2/6)² = 0.1111 day². Each critical path (A–E–H–I–J–M and A–F–H–I–J–M) sums to 1 + 5 + 1 + 1 + 1 + 1 = 10 working days, with path variance 5 × 0.0278 + 0.1111 = 0.2500 day² (SD = 0.50 day under independence). Because both critical paths share activities A, H, I, J, and M, no overall completion probability is claimed.
 
-Activities with slack (D literature review: 11 days, E/M planning and value analysis: 6.75 days, G UX/UI design: 2 days, J frontend: 0.5 days) were used to balance the workload of team members who were not on the critical path.
+## 5.5.6 Schedule and Gantt chart
+Forward-pass (ES/EF) and backward-pass (LS/LF) calculations start at t = 0 in relative working days. Total float = LS − ES; zero-float activities lie on the critical paths.
 
-## 5.5.6 Gantt chart
-Critical activities are shown in red.
+| ID | ES | EF | LS | LF | Float |
+| --- | --- | --- | --- | --- | --- |
+| **A\*** | 0 | 1 | 0 | 1 | 0 |
+| B | 1 | 4 | 3 | 6 | 2 |
+| C | 1 | 4 | 3 | 6 | 2 |
+| D | 1 | 4 | 3 | 6 | 2 |
+| **E\*** | 1 | 6 | 1 | 6 | 0 |
+| **F\*** | 1 | 6 | 1 | 6 | 0 |
+| G | 1 | 2 | 6 | 7 | 5 |
+| **H\*** | 6 | 7 | 6 | 7 | 0 |
+| **I\*** | 7 | 8 | 7 | 8 | 0 |
+| **J\*** | 8 | 9 | 8 | 9 | 0 |
+| K | 1 | 4 | 3 | 6 | 2 |
+| L | 4 | 7 | 6 | 9 | 2 |
+| **M\*** | 9 | 10 | 9 | 10 | 0 |
 
-```mermaid
-gantt
-    title ClubLink project schedule (16 Nov – 6 Dec 2026)
-    dateFormat YYYY-MM-DD
-    axisFormat %d %b
-    section Initiation & analysis
-    A Project initiation and group formation :crit, a, 2026-11-16, 2d
-    B Fact-finding (survey, interviews, document review) :crit, b, 2026-11-18, 3d
-    C Requirements analysis and use cases :crit, c, 2026-11-20, 2d
-    D Literature and market review :d, 2026-11-18, 3d
-    section Planning & modelling
-    E Process model, WBS and effort estimation :e, 2026-11-22, 2d
-    F Analysis models (DFD, activity, decision tables) :crit, f, 2026-11-22, 2d
-    G UX/UI design :g, 2026-11-22, 3d
-    M Feasibility and value analysis :m, 2026-11-23, 2d
-    section Design & build
-    H Software design and architecture :crit, h, 2026-11-24, 2d
-    I Backend implementation :crit, i, 2026-11-25, 4d
-    J Frontend implementation :j, 2026-11-25, 3d
-    K Frontend-backend integration :crit, k, 2026-11-29, 2d
-    section Verification & delivery
-    L Testing :crit, l, 2026-11-30, 2d
-    N Report writing and AI usage statement :crit, n, 2026-12-01, 2d
-    O Presentation and video :crit, o, 2026-12-02, 1d
-```
+**Relative working-day Gantt chart** (■ critical-path activity, ▒ non-critical activity)
 
+| ID | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **A\*** | ■ |  |  |  |  |  |  |  |  |  |
+| B |  | ▒ | ▒ | ▒ |  |  |  |  |  |  |
+| C |  | ▒ | ▒ | ▒ |  |  |  |  |  |  |
+| D |  | ▒ | ▒ | ▒ |  |  |  |  |  |  |
+| **E\*** |  | ■ | ■ | ■ | ■ | ■ |  |  |  |  |
+| **F\*** |  | ■ | ■ | ■ | ■ | ■ |  |  |  |  |
+| G |  | ▒ |  |  |  |  |  |  |  |  |
+| **H\*** |  |  |  |  |  |  | ■ |  |  |  |
+| **I\*** |  |  |  |  |  |  |  | ■ |  |  |
+| **J\*** |  |  |  |  |  |  |  |  | ■ |  |
+| K |  | ▒ | ▒ | ▒ |  |  |  |  |  |  |
+| L |  |  |  |  | ▒ | ▒ | ▒ |  |  |  |
+| **M\*** |  |  |  |  |  |  |  |  |  | ■ |
+
+*\* Critical-path activities: A, E, F, H, I, J, M. Non-critical activities: B, C, D, G, K, L.*
+
+*Schedule constraint note.* The 10-working-day reference model exceeds an eight-day execution window between charter issuance (30 November 2026) and final submission (8 December 2026, 23:59) by two working days. This identifies schedule compression risk absorbed through weekend overlap and parallel finalisation rather than asserting a missed deadline. Presentation slides, the two-minute demonstration video, deployment/onboarding detail, and individual submission checks sit outside this 10-day software-and-report model.
+
+## 5.5.7 Scope change register
+Baseline source: Project Charter (Version 1.0, dated 30 November 2026, Sections 3 and 11). Section 11 requires logging proposed changes and rationale, assessing impact on effort, dependencies, testing, and delivery, consulting affected members, and recording the Project Manager's decision alongside synchronised updates to both charter language versions. The original v1.0 baseline history is preserved separately from implemented deviations.
+
+| ID | Baseline vs. implemented behaviour | Assessment and review status |
+| --- | --- | --- |
+| **CR-01** QR attendance | Charter Section 3.2 excluded QR generation/scanning; attendance was manual only. Implemented system generates a unique QR code with a single-use backend token per registration and supports authorised QR check-in or manual attendance recording. | PM decision: Approved (8 Dec 2026). Rationale: faster, lower-error event check-in. Reviewed and confirmed by System Architect (Ali Abbara), Backend Developer (Aleyna Öner: single-use token per ticket), Frontend Developer (Büşra Ceylan: QR check-in UI), Business Analyst (Rumeysa Bal), and QA (Zelal Bayram: QR generation and early check-in block verified; valid-window manual QR scan noted as open QA retest). |
+| **CR-02** Members-only events | Charter Section 3.1 allowed any authenticated student to register regardless of club membership. Implemented system supports both open and approved-members-only events enforced in the backend and exposed in the frontend event form. | PM decision: Approved (8 Dec 2026). Rationale: support club-specific events without unrestricted registration. Reviewed and confirmed by System Architect (Ali Abbara), Backend Developer (Aleyna Öner: backend membership enforcement), Frontend Developer (Büşra Ceylan: event form UI), Business Analyst (Rumeysa Bal), and QA (Zelal Bayram: separate manual test scenario noted as open). |
+| **CR-03** Club creation permission | Charter Section 3.1 assigned club creation and club-manager appointment strictly to the System Administrator. An intermediate build permitted students to create clubs and become PRESIDENTs; the latest build restricts club creation back to the System Administrator (HTTP 403 for students, verified by automated test TC26b). | PM decision: Closed — aligned with baseline (8 Dec 2026). Confirmed by System Architect (Ali Abbara), Backend Developer (Aleyna Öner), and Frontend Developer (Büşra Ceylan; TC26b passing); admin club creation/editing verified by QA (Zelal Bayram). No permission deviation remains. |
+| **CR-04** In-app notifications | Charter Section 3.2 excluded automated email/SMS notifications and in-app chat/messaging, and did not list in-app notifications in Section 3.1. In-app notifications were added during implementation. | PM decision: Approved (8 Dec 2026). Rationale: provide in-platform status visibility without introducing external email/SMS infrastructure. Architecturally approved by System Architect (Ali Abbara) and reflected in BA scope documentation (Rumeysa Bal) as distinct from excluded email/SMS notifications. |
+
+*Verification and defect status.* Latest developer-verified build passes 50 automated tests (35 backend, 15 frontend), including TC26b (student club-creation 403 check) and fixes for the timezone offset and CORS issues previously reported by QA. Earlier independent verification comprises 34 screenshot-documented backend tests by the System Architect and 47 automated tests (33 backend, 14 frontend), 23 manual tests (22 passed, 1 failed), frontend production build verification, and 9 academic reference checks by QA (merged to main). Independent QA retesting of the timezone/CORS fixes and PostgreSQL concurrency/production-environment validation remain open; no claim of production readiness is made.
 
 # 5.6 Analysis Models
 
@@ -1742,28 +1690,30 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - **Licensing:** all libraries use permissive open-source licences (MIT, BSD, Apache-2.0, PSF); no licence fees or copyleft obligations for the backend. Images in the design package are used for demonstration only and must be replaced with university-owned images before production.
 - **University regulations:** student club activities fall under the university's student clubs directive; ClubLink supports, not replaces, the official approval of clubs by Student Affairs.
 
+- **Before launch:** legal approval of the privacy notice, retention rules, applicable logging obligations and rights to production images must be checked. These are implementation features; no claim of certified compliance is made.
+
 **Conclusion:** legally feasible ✅, provided the privacy notice text is approved by the university's legal / data protection office before go-live.
 
 ## 5.10.4 Schedule feasibility
-*Can it be delivered on time?* The PERT analysis (Section 5.5.5) gives an expected duration of **17.83 days** against a 21-day window (P ≈ **99.8 %**); non-critical tasks ran in parallel and *could-have* features (e-mail, waiting lists, payments) were kept out of scope with MoSCoW priorities.
+*Can it be delivered on time?* The PM plan (Section 5.5) estimates **320 person-hours** and a **10-working-day** critical path (two parallel critical paths A–E–H–I–J–M and A–F–H–I–J–M; SD ≈ 0.5 day), two working days beyond the eight-day reference window between charter issuance (30 November 2026) and final submission (8 December 2026, 23:59). This is a retrospective planning estimate, not actual elapsed time; the gap was absorbed through weekend overlap and parallel finalisation (Section 5.5.6). Slides, video, deployment/onboarding and individual submission are outside the 10-day model and require schedule reconciliation. *Could-have* features (e-mail, waiting lists, payments) were kept out of scope with MoSCoW priorities.
 
-**Conclusion:** schedule feasible ✅ — the working application was delivered before the deadline.
+**Conclusion:** schedule feasibility is **conditional** ⚠️ — no completion probability is claimed.
 
 ## 5.10.5 Economic feasibility
-*Do the benefits outweigh the costs?* Yes — Section 5.11 shows an initial investment of 138,000 TRY, operating costs of 45,000 TRY/year and benefits of 261,500 TRY/year, giving **NPV 528,195 TRY**, **ROI 224.2 %** and **payback 1.14 years**.
+*Do the benefits outweigh the costs?* Yes — Section 5.11 shows an initial investment of 138,000 TRY, operating costs of 45,000 TRY/year and benefits of 261,500 TRY/year, giving **NPV 528,195 TRY**, **ROI 224.2 %** and **payback 1.14 years (≈ 13.65 months)** under the shared assumptions; realised adoption and savings must be validated after deployment.
 
 **Conclusion:** economically feasible ✅ — NPV stays positive even if benefits are 50 % lower (113,990 TRY) or the discount rate is 25 % (343,813 TRY).
 
 
 # 5.11 Value and Benefit Analysis
 
-All amounts are in **Turkish lira (TRY) at constant 2026 prices**. The horizon is **5 years** of operation after a one-time development (year 0). Every assumption is listed so that the numbers can be checked and changed.
+All amounts are in **Turkish lira (TRY) at constant 2026 prices**. The horizon is **5 years** of operation after a one-time development (year 0). Every assumption is listed so that the numbers can be checked and changed. All figures are scenario assumptions, not invoices or measured savings.
 
 ## 5.11.1 Assumptions
 
 | # | Assumption | Value | Basis |
 | --- | --- | --- | --- |
-| 1 | Development effort | 8 students × 40 h = **320 h** | Planned team effort over the project window |
+| 1 | Development effort | **320 person-hours** across eight team members | Retrospective estimate (not recorded hours) including analysis, design, implementation, testing, management, documentation and deployment/onboarding labour; per-member split in Section 5.13 |
 | 2 | Hourly cost of a junior developer | **400 TRY/h** | Typical junior / intern rate in Istanbul, 2026 (assumption) |
 | 3 | Number of active clubs | 40 | Assumed size of the university's club ecosystem |
 | 4 | Events per year | 400 | ≈ 10 events per club per year |
@@ -1782,7 +1732,7 @@ All amounts are in **Turkish lira (TRY) at constant 2026 prices**. The horizon i
 | Item | TRY |
 | --- | --- |
 | Development: 320 h × 400 TRY/h | 128,000 |
-| Deployment, server setup and onboarding training | 10,000 |
+| Provisional non-labour setup allowance: one-time test environment 3,000; test tools 2,000; data migration tools 2,000; setup contingency 3,000 (excludes labour and recurring costs; amounts require team confirmation) | 10,000 |
 | **Total initial investment** | **138,000** |
 
 **Annual operating costs (years 1–5)**
@@ -1852,12 +1802,12 @@ ROI = (total benefits − total costs) / total costs × 100
 
 Cumulative net cash flow: year 0 = −138,000; year 1 = −138,000 + 111,900 = -26,100; year 2 = -26,100 + 190,350 = 164,250.
 The cumulative value turns positive during year 2:
-payback = 1 + 26,100 / 190,350 = **1.14 years** (≈ 13.6 months).
+payback = 1 + 26,100 / 190,350 = **1.1371 years** (≈ **13.65 months**).
 
 **Discounted payback period**
 
 Cumulative PV: year 1 = -38,089; year 2 = 113,657.
-discounted payback = 1 + 38,089 / 151,746 = **1.25 years**.
+discounted payback = 1 + 38,089.29 / 151,745.85 = **1.2510 years**. Both use within-year linear interpolation.
 
 ## 5.11.6 Sensitivity analysis
 
@@ -1866,9 +1816,9 @@ discounted payback = 1 + 38,089 / 151,746 = **1.25 years**.
 | Base case (r = 12 %) | 528,195 TRY | Invest ✅ |
 | Higher discount rate (r = 25 %) | 343,813 TRY | Invest ✅ |
 | Benefits 50 % lower (r = 12 %) | 113,990 TRY | Invest ✅ |
-| Development at COCOMO effort (9.89 person-months × 160 h × 400 TRY ≈ 632,960 TRY) | ≈ 23,235 TRY | Invest ✅ (marginal) |
+| Development at COCOMO effort (9.89 person-months × 160 h × 400 TRY = 632,960 TRY, plus the 10,000 TRY setup allowance) | ≈ 23,235 TRY | Invest ✅ (marginal) |
 
-The project remains worthwhile under all scenarios.
+The project remains worthwhile under all scenarios; a positive NPV is conditional on these assumptions.
 
 ## 5.11.7 What value the system creates, and for whom
 
@@ -2069,58 +2019,57 @@ Uploaded profile photos are written to `backend/uploads/avatars/` (ignored by Gi
 
 # 5.13 Team Roles and Contribution Matrix
 
-Group 12 — 8 members. Every member is able to explain their own part during the presentation.
+Group 12 — 8 members. Structured in the mandatory SWE307 eight-column format. Every member is prepared to explain their own contributions during the in-class presentation.
 
 | Student name | Student ID | Course section | Role(s) | Report sections written | Diagrams produced | Code / modules developed | Other contributions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bilgesu Karakurum | 2309111044 | Section 2 | Project Manager | 5.1 Executive Summary; 5.5 Software Process Model and Project Management | SDLC process model diagram, WBS, PERT chart, Gantt chart, critical path | – | Project planning, team coordination, effort estimation (FPA, COCOMO) |
-| Rumeysa Bal | 220911785 | Section 2 | Business Analyst | 5.2 Problem Definition, Scope and Stakeholders; 5.4 Fact-Finding and Requirements Analysis; 5.6 Analysis Models | Stakeholder power–interest grid, fishbone diagram, use case diagram, activity diagrams, DFDs (context, level 0, level 1), decision tables | – | Club and event management requirements, stakeholder analysis, use case descriptions, user stories |
-| Ali Abbara | 220911236 | Section 1 | System Architect *(group leader)* | 5.7 Software Design; 5.8.1–5.8.2 Architecture and technology stack; 5.9 Alternative Approaches | Class, sequence, state machine, component, deployment and architecture diagrams | – | Design patterns, evaluation of alternative architectures, weighted decision matrix; backend test execution and testing evidence |
-| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flows, activity diagram (separate UX/UI handoff package); members-only design figures (Fig. 20–21) | Separate UX/UI handoff package — high-fidelity screen prototypes | UX navigation, screen states & validation and decision tables documentation |
-| Aleyna Öner | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security and KVKK | ER diagram (data model) | `backend/` — database design, REST API, event management logic, membership approval, ticket management and QR check-in, security and KVKK features, Postman collection; frontend–backend integration | Database design, API documentation, presentation slides and video |
-| Büşra Ceylan | 2309111011 | Section 1 | Frontend Developer | 5.4.1 Fact-finding (survey, interview, observation); 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — screens, API integration, QR check-in, club switcher, members-only option | Repository setup and maintenance, tests, report/README/presentation updates |
-| Zelal Bayram | 2309111074 | Section 2 | QA / Test Engineer | 5.12.2–5.12.3 Test strategy, test cases and results | – | Test cases for event registration, ticketing, attendance and membership approval | Test execution, bug reporting and test documentation |
-| Arda Duman | 2309111032 | Section 2 | Value / Finance Analyst | 5.10 Feasibility Analysis; 5.11 Value and Benefit Analysis | – | – | Cost–benefit analysis, NPV, ROI and payback period calculations |
+| **Bilgesu Karakurum** | 2309111044 | Section 2 | Project Manager | 5.1 Executive Summary; 5.5 Process Model & Project Management; 5.13 Contribution Matrix; 5.14 AI Statement consolidation | WBS, PERT network & critical path diagram, Gantt chart | — | Bilingual Project Charter (TR/EN), Scope Change Register (CR-01–04), FPA & COCOMO verification, team coordination |
+| **Rumeysa Bal** | 220911785 | Section 2 | Business Analyst | 5.2 Problem Definition, Scope & Stakeholders; 5.4 Fact-Finding & Requirements; 5.6.1–5.6.3 & 5.6.5 Analysis Models | Stakeholder grid, use case diagram, DFDs (context, L0, L1), adapted analysis models | — | Document-based business analysis, use case descriptions, user stories, scope-deviation review |
+| **Ali Abbara** | 220911236 | Section 1 | System Architect (Group Leader) | 5.7 Software Design; 5.8.1–5.8.2 Architecture & Tech Stack; 5.9 Alternative Approaches | UML Class, Sequence, State Machine, Component, Deployment & Architecture diagrams | — (architectural code review) | Design patterns, weighted decision matrix, execution & screenshot evidence of 34 backend tests, architecture slides, Group Leader technical coordination |
+| **Ayşe Sude Şirin** | 2309011078 | Section 2 | UX/UI Designer | UX/UI subsections of 5.6 (Activity Diagram, Decision Tables) and 5.12 UI flows/states | Screen designs, wireframes, User Flows, Activity Diagram, UX Navigation, Screen States & Validation, Decision Tables | Separate UX/UI Handoff package (high-fidelity screen prototypes) | Interface usability and screen validation documentation |
+| **Aleyna Öner** | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security & KVKK | ER diagram (data model) | backend/ — database design, REST API, event management logic, membership approval workflow, ticket management & QR check-in (single-use token), security & KVKK features, Postman collection, frontend–backend integration | API documentation, backend test verification (35 BE / 15 FE = 50 passing), presentation slides & demonstration video preparation |
+| **Büşra Ceylan** | 2309111011 | Section 1 | Frontend Developer | 5.4.1 Fact-finding survey/interview/observation results; 5.12.1 Screenshots & 5.12.4 Running instructions | — | frontend/ — UI screens, API integration, QR check-in UI, manager club switcher, members-only event form, registration deadline, admin club-creation restriction (TC26b), timezone & CORS fixes; 50 automated tests (35 BE / 15 FE) | GitHub repository setup & management, branch reviews/merges, README, report & presentation code alignment |
+| **Zelal Bayram** | 2309111074 | Section 2 | QA / Test Engineer | 5.3 Literature & Reference check; 5.12.2–5.12.3 Test strategy, test cases & results; QA AI statement | — | QA test execution (33 BE + 14 FE = 47 automated tests; 23 manual tests \[22 pass / 1 fail\]); frontend prod build check | Verified 9 peer-reviewed academic sources, logged open defects (timezone/CORS), merged PR to main |
+| **Arda Duman** | 2309111032 | Section 2 | Value / Finance Analyst | 5.9 Alternative Approaches (coordination); 5.10 Feasibility Analysis; 5.11 Value and Benefit Analysis | — | — | Word/Excel financial workbook (320-hr / TRY 138,000 baseline & TRY 10,000 non-labour setup breakdown), NPV/ROI/payback, finance slides & notes |
 
-*5.3 Academic Literature Review, 5.14 AI Usage Statement and 5.15 References were prepared jointly by the team.*
+**Member approval and retrospective effort sign-off (320 estimated person-hours).** Hours below are retrospective planning estimates aligned with the financial model (320 × TRY 400 = TRY 128,000 labour, plus TRY 10,000 provisional non-labour setup), not recorded time sheets.
 
-**Approval** — each member has reviewed and approved this matrix.
-
-| Student name | Student ID | Signature / approval | Date |
-| --- | --- | --- | --- |
-| Bilgesu Karakurum | 2309111044 | Approved | 8 Dec 2026 |
-| Rumeysa Bal | 220911785 | Approved | 8 Dec 2026 |
-| Ali Abbara | 220911236 | Approved | 8 Dec 2026 |
-| Ayşe Sude Şirin | 2309011078 | Approved | 8 Dec 2026 |
-| Aleyna Öner | 2309111078 | Approved | 8 Dec 2026 |
-| Büşra Ceylan | 2309111011 | Approved | 8 Dec 2026 |
-| Zelal Bayram | 2309111074 | Approved | 8 Dec 2026 |
-| Arda Duman | 2309111032 | Approved | 8 Dec 2026 |
+| Student name | Student ID | Role | Est. Hours | Approval Status | Date |
+| --- | --- | --- | --- | --- | --- |
+| **Bilgesu Karakurum** | 2309111044 | Project Manager | 32 | Confirmed / Approved | 8 December 2026 |
+| **Rumeysa Bal** | 220911785 | Business Analyst | 48 | Confirmed / Approved | 8 December 2026 |
+| **Ali Abbara** | 220911236 | System Architect & Group Leader | 40 | Confirmed / Approved | 8 December 2026 |
+| **Ayşe Sude Şirin** | 2309011078 | UX/UI Designer | 32 | Confirmed / Approved | 8 December 2026 |
+| **Aleyna Öner** | 2309111078 | Backend Developer | 56 | Confirmed / Approved | 8 December 2026 |
+| **Büşra Ceylan** | 2309111011 | Frontend Developer | 56 | Confirmed / Approved | 8 December 2026 |
+| **Zelal Bayram** | 2309111074 | QA / Test Engineer | 32 | Confirmed / Approved | 8 December 2026 |
+| **Arda Duman** | 2309111032 | Value / Finance Analyst | 24 | Confirmed / Approved | 8 December 2026 |
+| **Total Estimated Effort** | — | 8 Roles | 320 | 8 / 8 Confirmed | 8 December 2026 |
 
 
 # 5.14 AI Usage Statement
 
-The table lists every report section (5.1–5.13) and every part of the software. For each part it states whether AI tools were used, which tool, for what purpose, and which group member reviewed and verified the output. Parts where AI was not used are marked "No".
+In accordance with SWE307 Section 9 requirements, the table below declares AI tool usage across all mandatory report sections (5.1–5.13), software artefacts (source code, UI design, tests), and delivery materials (presentation and video). Each contributor remains responsible for verifying the accuracy and integrity of submitted outputs.
 
 | Report section / part | AI used? (Yes/No) | Tool(s) | Purpose of use | Reviewed by (student) |
 | --- | --- | --- | --- | --- |
-| 5.1 Executive Summary | | | | |
-| 5.2 Problem Definition, Scope and Stakeholders | Yes | ChatGPT | Document review; drafting and formatting problem, scope and stakeholder analysis | Rumeysa Bal |
-| 5.3 Academic Literature Review | Yes | ChatGPT | Reviewing the literature review structure and reference consistency | Zelal Bayram |
-| 5.4 Fact-Finding and Requirements Analysis | Yes | ChatGPT, Claude Code | ChatGPT: drafting fact-finding and requirements. Claude: summarising survey, interview and observation results (5.4.1) | Rumeysa Bal, Büşra Ceylan |
-| 5.5 Software Process Model and Project Management | | | | |
-| 5.6 Analysis Models | Yes | ChatGPT | Use cases, user stories and DFDs (Rumeysa); UX/UI parts: user flows, activity diagram and decision tables documentation (Sude) | Rumeysa Bal, Ayşe Sude Şirin |
-| 5.7 Software Design | Yes | ChatGPT | UML diagram generation, design pattern analysis and software design documentation | Ali Abbara |
-| 5.8 Technical Architecture | Yes | ChatGPT | 5.8.1–5.8.2: architecture design, technology stack justification and source-code analysis | Ali Abbara |
-| 5.9 Alternative Approaches | Yes | ChatGPT | Alternative architecture evaluation, weighted decision matrix, analysis and drafting support | Ali Abbara, Arda Duman |
-| 5.10 Feasibility Analysis | Yes | ChatGPT | Report drafting support | Arda Duman |
-| 5.11 Value and Benefit Analysis | Yes | ChatGPT | Financial modeling and drafting support | Arda Duman |
-| 5.12 Implementation and Testing | Yes | ChatGPT | Preparing manual test scenarios, documenting test results and identifying defects | Zelal Bayram (testing section) |
-| 5.13 Team Roles and Contribution Matrix | | | | |
-| Software – source code | Yes | Codex, Claude Code | Codex: frontend refactoring, environment setup. Claude: remaining features and fixes, reviewing a teammate's branch; backend API endpoints, business rules and debugging | Büşra Ceylan, Aleyna Öner |
-| Software – UI design | Yes | Google Stitch, ChatGPT | Stitch: interface designs. ChatGPT: user flows, diagrams and UX documentation | Ayşe Sude Şirin |
-| Software – tests | Yes | ChatGPT, Claude Code | ChatGPT: test execution guidance, test result analysis and testing evidence. Claude: writing and running backend/frontend tests | Zelal Bayram, Ali Abbara, Büşra Ceylan |
-| Presentation and video | Yes | ChatGPT, Claude Code | ChatGPT: finance slides. Claude: slides and video; keeping report, README and slides consistent | Arda Duman, Aleyna Öner, Büşra Ceylan |
+| **5.1 Executive Summary** | Yes | ChatGPT; Antigravity AI | Drafting, cross-section consolidation, and arithmetic consistency checks | Bilgesu Karakurum |
+| **5.2 Problem Definition, Scope and Stakeholders** | Yes | ChatGPT | Document review, drafting, and formatting problem, scope, and stakeholder analysis | Rumeysa Bal |
+| **5.3 Academic Literature Review** | Yes | ChatGPT | Literature review structuring, citation formatting, and verification support across 9 peer-reviewed sources | Zelal Bayram |
+| **5.4 Fact-Finding and Requirements Analysis** | Yes | ChatGPT; Claude Code | Drafting/organising requirements and models (Rumeysa); incorporating Section 5.4.1 survey/interview/observation results into repository report (Büşra) | Rumeysa Bal; Büşra Ceylan |
+| **5.5 Software Process Model and Project Management** | Yes | ChatGPT; Antigravity AI | SDLC rationale, WBS, FPA/COCOMO verification, PERT/Gantt scheduling, Scope Change Register, and PERT diagram generation | Bilgesu Karakurum |
+| **5.6 Analysis Models** | Yes | ChatGPT | Drafting/adapting use cases, user stories, and DFDs (Rumeysa); preparing and reviewing User Flows, Activity Diagram, and Decision Tables (Ayşe Sude) | Rumeysa Bal; Ayşe Sude Şirin |
+| **5.7 Software Design** | Yes | ChatGPT | Preparing UML diagrams (Class, Sequence, State Machine, Component, Deployment), design pattern analysis, and documentation | Ali Abbara |
+| **5.8 Technical Architecture** | Yes | ChatGPT; Claude Code | System architecture, technology selection justification, and source-code analysis (5.8.1–5.8.2 by Ali); data model, API design, and security/KVKK alignment with backend code (5.8.3–5.8.5 by Aleyna) | Ali Abbara (5.8.1–5.8.2); Aleyna Öner (5.8.3–5.8.5) |
+| **5.9 Alternative Approaches** | Yes | ChatGPT | Evaluating alternative architectures, weighted decision matrix, and drafting support | Ali Abbara; Arda Duman |
+| **5.10 Feasibility Analysis** | Yes | ChatGPT | Feasibility drafting and schedule/economic alignment support | Arda Duman |
+| **5.11 Value and Benefit Analysis** | Yes | ChatGPT | Financial modelling, recalculation (320-hour / TRY 138,000 scenario), and drafting support | Arda Duman |
+| **5.12 Implementation and Testing** | Yes | ChatGPT; Claude Code | Manual test scenarios, defect documentation, and test reporting (Zelal); README/report code alignment and screenshots (Büşra) | Zelal Bayram; Büşra Ceylan |
+| **5.13 Team Roles and Contribution Matrix** | Yes | ChatGPT; Antigravity AI | Structuring eight-column matrix and consolidating all member approvals | Bilgesu Karakurum (all 8 members confirmed) |
+| **Software – source code** | Yes | Anthropic Claude (Claude Code); OpenAI Codex | Backend API endpoints, business rules, QR token/check-in, KVKK/security, and debugging (Aleyna via Claude Code); frontend screens, local setup, QR check-in UI, club switcher, members-only form, registration deadline, admin club-creation restriction, timezone and CORS fixes (Büşra via Codex & Claude Code) | Aleyna Öner (backend); Büşra Ceylan (frontend & integration) |
+| **Software – UI design** | Yes | Google Stitch; ChatGPT | Generating UI interface designs/wireframes (Google Stitch); preparing UX flows, navigation, screen states, and handoff documentation (ChatGPT) | Ayşe Sude Şirin |
+| **Software – tests** | Yes | ChatGPT; Anthropic Claude (Claude Code) | Backend test guidance/analysis (Ali: 34 BE); automated/manual QA testing guidance (Zelal: 47 auto + 23 manual); writing/updating and verifying 50 automated tests including TC26b (Büşra & Aleyna) | Ali Abbara; Zelal Bayram; Büşra Ceylan; Aleyna Öner |
+| **Presentation and video** | Yes | ChatGPT; Anthropic Claude (Claude Code) | Architecture slides/script (Ali), finance slides (Arda), presentation code-alignment updates (Büşra), and slides/demonstration video preparation (Aleyna via Claude Code) | Ali Abbara; Arda Duman; Büşra Ceylan; Aleyna Öner |
 
 
 # 5.15 References
