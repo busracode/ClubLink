@@ -182,13 +182,13 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 
 ## 5.4.1 Fact-finding techniques used
 
-> ⚠️ **TEAM TODO:** The techniques, questions and instruments below are ready. Insert the **real** results you collected (number of respondents, answers, dates, photos/screenshots as evidence). Do not invent numbers — the instructor may ask for the evidence.
+> **Evidence note:** The questionnaire results below are real (9 responses, 8 December 2026). One club-president interview (8 December 2026) and one event observation (week of 30 November 2026) are summarised below; further interviews and observations can be added (date, role, notes, evidence). Do not invent numbers — the instructor may ask for the evidence.
 
 | Technique | Who / what | Purpose | Evidence (attach in appendix) |
 | --- | --- | --- | --- |
-| **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | Google Forms link, response summary, charts — *[TEAM: insert]* |
-| **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview notes with date and role (names may be anonymised) — *[TEAM: insert]* |
-| **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation notes, timing, photo of sign-in sheet (without personal data) — *[TEAM: insert]* |
+| **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfZMW74Md_Ksd4lnV1GEpv3s5cVYMx118vPPqGhsX0nC0XMqg/viewform) "Üniversite Kulüp ve Etkinlik Deneyimi Araştırması"; 9 responses on 8 December 2026 (spreadsheet export kept by the team); summary below |
+| **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview 1: written questions and answers, 8 December 2026, president of a student club (summary below) — further interviews *[TEAM: insert]* |
+| **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation 1: notes of a team member who attended a student club event in the week of 30 November – 6 December 2026 (summary below; no photo taken) |
 | **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package supplied separately by the UX/UI Designer, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
 
 ### Survey instrument (questions used)
@@ -201,7 +201,26 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 7. Would you use one website to see all clubs and events and reserve a seat? *(1–5)*
 8. Which features matter most? *(seat reservation, QR ticket, reminders, membership tracking, other)*
 
-**Results:** *[TEAM: insert response count, a table or chart per question and 3–4 key findings.]*
+**Results.** The form (in Turkish) was answered by **9 students** on 8 December 2026 between 15:27 and 15:43. Percentages are of the 9 respondents; questions 1 and 8 allowed several answers, so their percentages add up to more than 100 %.
+
+| # | Question | Answers (n = 9) |
+| --- | --- | --- |
+| 1 | Where do you hear about club events? *(several answers)* | Instagram 6 (67 %) · WhatsApp groups 4 (44 %) · campus posters 3 (33 %) · friends 2 (22 %) · e-mail 1 (11 %) |
+| 2 | Club events attended this semester | 0: 3 (33 %) · 1–2: 5 (56 %) · 3–5: 1 (11 %) · 6+: 0 |
+| 3 | Missed an event because you did not know about it in time | Yes 5 (56 %) · No 4 (44 %) |
+| 4 | Applied to a club and received no answer | Yes 3 (33 %) · No 6 (67 %) |
+| 5 | Waiting time at the entrance of the last event | < 1 min: 2 (22 %) · 1–5 min: 4 (44 %) · > 5 min: 3 (33 %) |
+| 6 | Comfort sharing the student number on Google Forms (1 = not at all, 5 = fully) | 1: 2 · 2: 2 · 3: 1 · 4: 1 · 5: 3 — mean **3.1** |
+| 7 | Would use one website for all clubs and events with seat reservation (1–5) | 5: 8 · 4: 1 — mean **4.9** |
+| 8 | Most important features *(several answers)* | Reminders 8 (89 %) · seat reservation 6 (67 %) · QR ticket 6 (67 %) · membership tracking 4 (44 %) |
+
+**Key findings.**
+1. **Announcements are scattered.** Students hear about events from several channels (Instagram 67 %, WhatsApp 44 %, posters 33 %), and 5 of 9 (56 %) missed an event because they did not know about it in time. This supports one event list per club and a single calendar (FR-11).
+2. **There is clear demand for a single platform.** 8 of 9 gave 5/5 to using one website for all clubs and events (mean 4.9). The most wanted features are reminders (89 %), seat reservation (67 %) and QR tickets (67 %), which match FR-12/FR-13 and FR-19.
+3. **Applications and entrances are pain points.** 3 of 9 applied to a club and never got an answer (supports the approval flow with notifications, FR-05/FR-06/FR-19). 3 of 9 waited more than 5 minutes at the entrance of their last event (supports QR check-in, FR-15).
+4. **Students are divided about sharing personal data on forms.** The comfort score for sharing the student number on Google Forms is spread from 1 to 5 (mean 3.1; 4 of 9 answered 1 or 2), which supports keeping personal data inside the system with KVKK consent and role-based access (NFR-03, NFR-04, Section 5.8.5).
+
+**Limitation.** The sample is small (n = 9) and is a convenience sample collected on a single day, so the results are indicative only and cannot be generalised to all students of the university.
 
 ### Interview guide (club officers)
 1. Walk us through how a new member joins your club today.
@@ -211,7 +230,25 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 5. Where is the members' personal data stored, and who can see it?
 6. Which feature would save you the most time?
 
-**Findings:** *[TEAM: insert summary of each interview.]*
+**Findings — Interview 1** (8 December 2026, written answers to the guide above, collected and passed on by a team member; interviewee: president of a student club, not a member of the project team).
+
+| # | Answer (summary, translated from Turkish) | What it means for ClubLink |
+| --- | --- | --- |
+| 1 | New members fill in an application form and are then evaluated in an interview. | Supports the online application with an introduction note and an officer's approve / reject decision (FR-05, FR-06). |
+| 2 | Events are announced on Instagram, in WhatsApp groups and with posters on campus; registrations are collected with Google Forms. | Same scattered channels as in the survey (question 1); supports one event list with seat reservation (FR-11, FR-12). |
+| 3 | Attendance is not recorded by name; only the total number of attendees is reported to Student Affairs. | Supports a personal ticket per student with QR check-in and an attendance report (FR-13, FR-15, FR-18). |
+| 4 | The biggest problem is low attendance because events are not announced well enough. | Matches the survey: 5 of 9 students missed an event because they did not know about it in time. |
+| 5 | Member data is kept in an Excel "club members" file and may also be in the student information system; the club's executive board can see it. | Supports keeping member data inside the system with role-based access and KVKK consent (NFR-03, NFR-04, Section 5.8.5). |
+| 6 | The feature that would save the most time: club members being able to reach all event announcements from a single place. | Supports the central event listing and club pages (FR-04, FR-11). |
+
+**Limitation.** This is a single interview with one club, so the findings describe that club's workflow only. Interviews with officers of other clubs are needed to confirm them.
+
+**Findings — Observation 1** (a student club event in the week of 30 November – 6 December 2026, exact date not recorded; a project team member, Büşra Ceylan, attended as a participant and noted what she saw).
+
+- **About 25 people attended**, mostly members of the club's executive board and their friends. The observer attributes this to the event not being announced widely enough. This matches the survey (5 of 9 students missed an event because they did not know about it in time) and interview answer 4 (low attendance because of weak announcements), and supports one central event list (FR-11).
+- **No registration or attendance was taken at the entrance**, so the club has no record of who attended. Together with interview answer 3 (only a headcount is reported), this supports seat reservation with a personal ticket, QR check-in and an attendance report (FR-12, FR-13, FR-15, FR-18).
+
+**Limitation.** This is one informal participant observation of a single event by a member of the project team, without timing measurements or photos, so it illustrates the problem rather than measuring it.
 
 ## 5.4.2 Fishbone (cause-and-effect) diagram
 **Effect (problem):** *Low and unreliable club participation and attendance data.*
@@ -1860,6 +1897,14 @@ Screenshots from the running application on 6 December 2026 (React frontend + Fa
 | ![Fig. 13](images/13_attendance.png) **Fig. 13** Recording attendance | ![Fig. 14](images/14_admin_dashboard.png) **Fig. 14** System administrator dashboard | ![Fig. 15](images/15_admin_roles.png) **Fig. 15** Assigning a club manager |
 | ![Fig. 16](images/16_qr_checkin.png) **Fig. 16** QR check-in: camera scan or typed code, result, checked-in list, Complete/Cancel Event | ![Fig. 17](images/17_club_switcher.png) **Fig. 17** Club switcher (*Managing* selector) for a manager of two clubs | ![Fig. 18](images/18_profile_photo.png) **Fig. 18** My Profile with photo upload (all roles) |
 | ![Fig. 19](images/19_club_details.png) **Fig. 19** Club details with emblem and membership application |  |  |
+
+### UX/UI design update — members-only events
+
+The UX/UI Designer (Ayşe Sude Şirin) updated the design package on 8 December 2026 for the members-only event option (see the change in FR-09/FR-12): the event form gets a *Who Can Register* field (all signed-in students / approved club members only), and the event details page tells non-members that the event is open to approved members of the organising club only and disables registration. The implemented screens follow these designs.
+
+| | |
+| --- | --- |
+| ![Fig. 20](images/20_design_create_event_visibility.jpg) **Fig. 20** Design: *Create Event* form with the new *Who Can Register* field | ![Fig. 21](images/21_design_event_details_members_only.jpg) **Fig. 21** Design: event details of a members-only event for a non-member (registration disabled) |
 
 ## 5.12.2 Test strategy
 

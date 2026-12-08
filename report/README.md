@@ -34,7 +34,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | **5.3** ≥ 8 peer-reviewed sources | 5.3, references 1–9 | ✅ 9 sources |
 | Existing solutions on the market | 5.3.4 | ✅ |
 | What our solution does differently | 5.3.5 | ✅ |
-| **5.4** Fact-finding techniques **with evidence** | 5.4.1 | ⚠️ TEAM TODO: add real survey / interview / observation results |
+| **5.4** Fact-finding techniques **with evidence** | 5.4.1 | ✅ survey (9 responses), 1 interview and 1 observation (Nov–Dec 2026) · optional: more interviews / observations |
 | Fishbone diagram | 5.4.2 | ✅ |
 | Functional requirements | 5.4.3 (23 FRs) | ✅ |
 | Non-functional requirements | 5.4.4 (12 NFRs) | ✅ |
@@ -67,7 +67,7 @@ Items marked **⚠️ TEAM TODO** or *[…]* need input from the team before sub
 | Cost–benefit table | 5.11.4 | ✅ |
 | NPV, ROI, payback with every step and assumption | 5.11.1, 5.11.5 | ✅ |
 | Value created and for whom | 5.11.7 | ✅ |
-| **5.12** Screenshots | 5.12.1 | ✅ 19 figures, all taken from the current build on 6 December 2026 |
+| **5.12** Screenshots | 5.12.1 | ✅ 19 screenshots from the current build (6 December 2026) + 2 UX/UI design figures for members-only events (Fig. 20–21, 8 December 2026) |
 | Test cases and results | 5.12.2–5.12.3 | 35 backend + 15 frontend tests, Newman run (53/53 assertions) and 8/8 browser E2E scenarios verified; ⚠️ usability results pending |
 | Repository link and run instructions | 5.12.4 | ✅ |
 | **5.13** Role and contribution matrix, signed by all | 5.13 | ✅ filled · ⚠️ TEAM TODO: signatures, check section split |
