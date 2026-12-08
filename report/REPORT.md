@@ -1949,11 +1949,13 @@ Manual functional testing was performed on the ClubLink application using studen
 
 ### Automated Test Execution Results
 
-| Test Suite | Passed | Failed |
-| --- | --- | --- |
-| Backend (pytest) | 33 | 0 |
-| Frontend (npm test) | 14 | 0 |
-| Total | 47 | 0 |
+QA run of 7 December 2026 (before the MT-22 fix). The suites have grown since then; the current totals are in the last column.
+
+| Test Suite | Passed (7 Dec QA run) | Failed | Current suite (8 Dec 2026) |
+| --- | --- | --- | --- |
+| Backend (pytest) | 33 | 0 | 35 passed (adds TC11b and TC26b) |
+| Frontend (npm test) | 14 | 0 | 15 passed (adds FE-15) |
+| Total | 47 | 0 | 50 passed |
 
 - Frontend production build: PASS — 1600 modules transformed in 1.11 seconds, with 2 non-blocking warnings and no errors.
 
@@ -1967,14 +1969,16 @@ Frontend execution time: 61.77 milliseconds.
 - Not verified: 0
 - Pass rate: 95.65%
 
+Manual checks still to be run (not yet executed, so not counted above): MT-22 re-test after the time-zone fix; successful QR check-in inside the check-in window; members-only event (non-member blocked, approved member registers); a student cannot create a club (only the administrator).
+
 ### Identified Issues and Limitations
 
 - Event Time Discrepancy: The displayed event time was three hours earlier than the entered time. Cause: SQLite drops the time zone, so times were returned without the UTC marker and the browser read them as local time. **Fixed after the manual test run** with a UTC-aware column type; automated regression test TC11b now covers it (backend suite now: 35 tests, all passing).
-- CORS Configuration: Login initially failed when the frontend was accessed through 127.0.0.1. Accessing the frontend through localhost resolved the issue without modifying the source code.
+- CORS Configuration: Login initially failed when the frontend was accessed through 127.0.0.1. Cause: `backend/.env.example`, which the setup copies to `.env`, allowed only `http://localhost:5173`, while the frontend runs on `http://127.0.0.1:5173` by default. **Fixed after the manual test run:** `http://127.0.0.1:5173` was added to `CORS_ORIGINS` in `.env.example` (an existing `.env` must be updated the same way).
 - Backend Warnings: Two deprecation warnings were observed during automated testing.
 
 ### Testing Conclusion
-All 47 automated tests passed successfully, and the frontend production build completed without errors. Of the 23 manual test cases, 22 passed and 1 failed, resulting in a 95.65% pass rate. Student, club manager, and administrator workflows were verified successfully, including club manager assignment. The event time discrepancy found in MT-22 was fixed after the test run and is now covered by the automated regression test TC11b.
+All 47 automated tests of the QA run passed successfully (the current suite has 50, all passing), and the frontend production build completed without errors. Of the 23 manual test cases, 22 passed and 1 failed, resulting in a 95.65% pass rate. Student, club manager, and administrator workflows were verified successfully, including club manager assignment. The event time discrepancy found in MT-22 was fixed after the test run and is now covered by the automated regression test TC11b; the CORS issue was fixed in `.env.example`. The manual checks listed under the summary are still pending.
 
 
 ## 5.12.4 Source code repository and running instructions
