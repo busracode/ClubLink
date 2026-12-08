@@ -2073,10 +2073,10 @@ Group 12 — 8 members. Every member is able to explain their own part during th
 
 | Student name | Student ID | Course section | Role(s) | Report sections written | Diagrams produced | Code / modules developed | Other contributions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bilgesu Karakurum | 2309111044 | Section 2 | Project Manager | 5.1 Executive Summary; 5.5 Software Process Model and Project Management | WBS, PERT chart, Gantt chart, critical path | – | Project planning, team coordination, effort estimation (FPA, COCOMO) |
+| Bilgesu Karakurum | 2309111044 | Section 2 | Project Manager | 5.1 Executive Summary; 5.5 Software Process Model and Project Management | SDLC process model diagram, WBS, PERT chart, Gantt chart, critical path | – | Project planning, team coordination, effort estimation (FPA, COCOMO) |
 | Rumeysa Bal | 220911785 | Section 2 | Business Analyst | 5.2 Problem Definition, Scope and Stakeholders; 5.4 Fact-Finding and Requirements Analysis; 5.6 Analysis Models | Stakeholder power–interest grid, fishbone diagram, use case diagram, activity diagrams, DFDs (context, level 0, level 1), decision tables | – | Club and event management requirements, stakeholder analysis, use case descriptions, user stories |
-| Ali Abbara | 220911236 | Section 1 | System Architect *(group leader)* | 5.7 Software Design; 5.8.1–5.8.2 Architecture and technology stack; 5.9 Alternative Approaches | Class, sequence, state machine, component, deployment and architecture diagrams | – | Design patterns, evaluation of alternative architectures, weighted decision matrix |
-| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flows, activity diagram (separate UX/UI handoff package) | Separate UX/UI handoff package — high-fidelity screen prototypes | UX navigation, screen states & validation and decision tables documentation |
+| Ali Abbara | 220911236 | Section 1 | System Architect *(group leader)* | 5.7 Software Design; 5.8.1–5.8.2 Architecture and technology stack; 5.9 Alternative Approaches | Class, sequence, state machine, component, deployment and architecture diagrams | – | Design patterns, evaluation of alternative architectures, weighted decision matrix; backend test execution and testing evidence |
+| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flows, activity diagram (separate UX/UI handoff package); members-only design figures (Fig. 20–21) | Separate UX/UI handoff package — high-fidelity screen prototypes | UX navigation, screen states & validation and decision tables documentation |
 | Aleyna Öner | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security and KVKK | ER diagram (data model) | `backend/` — database design, REST API, event management logic, membership approval, ticket management and QR check-in, security and KVKK features, Postman collection; frontend–backend integration | Database design, API documentation, presentation slides and video |
 | Büşra Ceylan | 2309111011 | Section 1 | Frontend Developer | 5.4.1 Fact-finding (survey, interview, observation); 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — screens, API integration, QR check-in, club switcher, members-only option | Repository setup and maintenance, tests, report/README/presentation updates |
 | Zelal Bayram | 2309111074 | Section 2 | QA / Test Engineer | 5.12.2–5.12.3 Test strategy, test cases and results | – | Test cases for event registration, ticketing, attendance and membership approval | Test execution, bug reporting and test documentation |
@@ -2110,16 +2110,16 @@ The table lists every report section (5.1–5.13) and every part of the software
 | 5.4 Fact-Finding and Requirements Analysis | Yes | ChatGPT, Claude Code | ChatGPT: drafting fact-finding and requirements. Claude: summarising survey, interview and observation results (5.4.1) | Rumeysa Bal, Büşra Ceylan |
 | 5.5 Software Process Model and Project Management | | | | |
 | 5.6 Analysis Models | Yes | ChatGPT | Use cases, user stories and DFDs (Rumeysa); UX/UI parts: user flows, activity diagram and decision tables documentation (Sude) | Rumeysa Bal, Ayşe Sude Şirin |
-| 5.7 Software Design | | | | |
-| 5.8 Technical Architecture | | | | |
-| 5.9 Alternative Approaches | Yes | ChatGPT | Analysis and drafting support | Arda Duman |
+| 5.7 Software Design | Yes | ChatGPT | UML diagram generation, design pattern analysis and software design documentation | Ali Abbara |
+| 5.8 Technical Architecture | Yes | ChatGPT | 5.8.1–5.8.2: architecture design, technology stack justification and source-code analysis | Ali Abbara |
+| 5.9 Alternative Approaches | Yes | ChatGPT | Alternative architecture evaluation, weighted decision matrix, analysis and drafting support | Ali Abbara, Arda Duman |
 | 5.10 Feasibility Analysis | Yes | ChatGPT | Report drafting support | Arda Duman |
 | 5.11 Value and Benefit Analysis | Yes | ChatGPT | Financial modeling and drafting support | Arda Duman |
 | 5.12 Implementation and Testing | Yes | ChatGPT | Preparing manual test scenarios, documenting test results and identifying defects | Zelal Bayram (testing section) |
 | 5.13 Team Roles and Contribution Matrix | | | | |
 | Software – source code | Yes | Codex, Claude Code | Codex: frontend refactoring, environment setup. Claude: remaining features and fixes, reviewing a teammate's branch; backend API endpoints, business rules and debugging | Büşra Ceylan, Aleyna Öner |
 | Software – UI design | Yes | Google Stitch, ChatGPT | Stitch: interface designs. ChatGPT: user flows, diagrams and UX documentation | Ayşe Sude Şirin |
-| Software – tests | Yes | ChatGPT, Claude Code | ChatGPT: test execution guidance. Claude: writing and running backend/frontend tests | Zelal Bayram, Büşra Ceylan |
+| Software – tests | Yes | ChatGPT, Claude Code | ChatGPT: test execution guidance, test result analysis and testing evidence. Claude: writing and running backend/frontend tests | Zelal Bayram, Ali Abbara, Büşra Ceylan |
 | Presentation and video | Yes | ChatGPT, Claude Code | ChatGPT: finance slides. Claude: slides and video; keeping report, README and slides consistent | Arda Duman, Aleyna Öner, Büşra Ceylan |
 
 

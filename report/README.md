@@ -71,7 +71,7 @@
 | Test cases and results | 5.12.2–5.12.3 | 35 backend + 15 frontend tests, Newman run (53/53 assertions) and 8/8 browser E2E scenarios verified ✅ |
 | Repository link and run instructions | 5.12.4 | ✅ |
 | **5.13** Role and contribution matrix, signed by all | 5.13 | ✅ filled and approved by all members (8 Dec 2026) |
-| **5.14** AI usage statement for 5.1–5.13 and software | 5.14 | ⚠️ partly filled — rows for 5.1, 5.5, 5.7, 5.8 and 5.13 still needed |
+| **5.14** AI usage statement for 5.1–5.13 and software | 5.14 | ⚠️ partly filled — rows for 5.1, 5.5 and 5.13 still needed |
 | **5.15** References in one consistent style | 5.15 (APA 7) | ✅ |
 
 ## 📦 Other deliverables (not in this folder)
