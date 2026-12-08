@@ -2035,7 +2035,7 @@ Group 12 — 8 members. Every member is able to explain their own part during th
 | Ali Abbara | 220911236 | Section 1 | System Architect *(group leader)* | 5.7 Software Design; 5.8.1–5.8.2 Architecture and technology stack; 5.9 Alternative Approaches | Class, sequence, state machine, component, deployment and architecture diagrams | – | Design patterns, evaluation of alternative architectures, weighted decision matrix |
 | Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flow diagrams (separate UX/UI handoff package) | Separate UX/UI handoff package — high-fidelity screen prototypes | Club and event management screen designs, wireframes and user flows |
 | Aleyna Öner | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security and KVKK | ER diagram (data model) | `backend/` — database design, REST API, event management logic, membership approval, ticket management and QR check-in, security and KVKK features, Postman collection; frontend–backend integration | Database design, API documentation |
-| Büşra Ceylan | 2309111011 | Section 1 | Frontend / Mobile Developer | 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — club and event interfaces, membership and event registration screens, routing, styling, API integration | Responsive web interface |
+| Büşra Ceylan | 2309111011 | Section 1 | Frontend / Mobile Developer | 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — frontend screens and API integration (club and event interfaces, membership and event registration screens, routing, styling), QR check-in screen, club switcher, members-only event option | Responsive web interface; set up and maintained the repository; automated tests; report, README and presentation updates |
 | Zelal Bayram | 2309111074 | Section 2 | QA / Test Engineer | 5.12.2–5.12.3 Test strategy, test cases and results | – | Test cases for event registration, ticketing, attendance and membership approval | Test execution, bug reporting and test documentation |
 | Arda Duman | 2309111032 | Section 2 | Value / Finance Analyst | 5.10 Feasibility Analysis; 5.11 Value and Benefit Analysis | – | – | Cost–benefit analysis, NPV, ROI and payback period calculations |
 
@@ -2074,10 +2074,14 @@ The table lists every report section (5.1–5.13) and every part of the software
 | 5.11 Value and Benefit Analysis | | | | |
 | 5.12 Implementation and Testing | Yes | ChatGPT | Preparing manual test scenarios, documenting test results and identifying defects | Zelal Bayram (testing section) |
 | 5.13 Team Roles and Contribution Matrix | | | | |
-| Software – source code | | | | |
+| Software – source code | Yes | OpenAI Codex; Anthropic Claude (Claude Code) | Codex: editing and refactoring frontend code, setting up the development environment (dependencies, React/Vite frontend and FastAPI backend configuration) and running the application locally. Claude: implementing the remaining features (QR check-in screen, club switcher, registration deadline enforcement, members-only event option, admin-only club creation, time zone display fix, CORS fix, login page images) and reviewing a teammate's branch | Büşra Ceylan |
 | Software – UI design | | | | |
 | Software – tests | Yes | ChatGPT | Guidance for executing automated tests and manual functional testing | Zelal Bayram |
+| Software – automated backend and frontend tests | Yes | Anthropic Claude (Claude Code) | Writing and running backend (pytest) and frontend (npm test) tests | Büşra Ceylan |
+| Report, README files and presentation (consistency updates) | Yes | Anthropic Claude (Claude Code) | Keeping the report, README files and presentation consistent with the code (test counts, changed features) | Büşra Ceylan |
 | Presentation and video | | | | |
+
+**Human review (Büşra Ceylan).** I reviewed the AI-generated code and changes, ran the application and tests locally, and approved each change before merging. I remain responsible for the submitted frontend work.
 
 
 # 5.15 References
