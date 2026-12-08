@@ -14,7 +14,7 @@
 | Group members | Bilgesu Karakurum (2309111044) · Rumeysa Bal (220911785) · Ali Abbara (220911236) · Ayşe Sude Şirin (2309011078) · Aleyna Öner (2309111078) · Büşra Ceylan (2309111011) · Zelal Bayram (2309111074) · Arda Duman (2309111032) |
 | Scope | Event creation, tickets/attendance, membership approval |
 | Repository | <https://github.com/busracode/ClubLink> |
-| Submission date | 6 December 2026 |
+| Submission date | 8 December 2026 |
 
 ## Table of Contents
 - 5.1 Executive Summary
@@ -47,7 +47,7 @@
 
 All business rules (publication, event start, registration deadline, members-only access, duplicates, capacity, state transitions, role permissions) are enforced on the server; passwords are hashed with bcrypt, sessions use JWT, KVKK consent is mandatory and users can anonymise their account.
 
-**Expected value.** Initial investment **122,000 TRY**, operating cost **45,000 TRY/year**, benefits **261,500 TRY/year** at full adoption (5 years, 12 %): **NPV 544,195 TRY**, **ROI 239.1 %**, **payback 1.05 years** (discounted 1.15). Intangible benefits: stronger student belonging, reliable participation data for Student Affairs, KVKK-compliant data handling.
+**Expected value.** Initial investment **138,000 TRY**, operating cost **45,000 TRY/year**, benefits **261,500 TRY/year** at full adoption (5 years, 12 %): **NPV 528,195 TRY**, **ROI 224.2 %**, **payback 1.14 years** (discounted 1.25). Intangible benefits: stronger student belonging, reliable participation data for Student Affairs, KVKK-compliant data handling.
 
 **Main results.**
 
@@ -55,7 +55,7 @@ All business rules (publication, event start, registration deadline, members-onl
 - Complete analysis and design models (Sections 5.6–5.8), decision tables with rule reduction (reservation 64 → 7 rules) and five design patterns.
 - Effort: **190.75 FP**, basic COCOMO **9.89 person-months**; PERT duration **17.83 days**, **99.8 %** probability of finishing within the 21-day window.
 - Weighted decision matrix: custom web app **4.25 / 5** vs. SaaS 3.05, no-code 3.10, native app 3.05.
-- **35 backend and 15 frontend automated tests pass**; the production build succeeds.
+- **35 backend and 15 frontend automated tests pass**; 22 of 23 manual functional tests passed (the MT-22 failure was fixed); the production build succeeds.
 
 
 # 5.2 Problem Definition, Scope and Stakeholders
@@ -99,13 +99,13 @@ Student clubs are a key part of campus life: they build skills, friendships and 
 
 | Stakeholder | Type | Interest / needs | Influence | Interest level | Strategy |
 | --- | --- | --- | --- | --- | --- |
-| Students (members and non-members) | Primary user | Discover clubs and events easily, secure a seat, quick entry | Medium | High | Keep informed, involve in usability tests |
+| Students (members and non-members) | Primary user | Discover clubs and events easily, secure a seat, quick entry | Medium | High | Keep informed |
 | Club presidents and officers | Primary user | Less paperwork, reliable attendance, simple approvals | Medium | High | Involve closely (interviews, testing) |
 | Student Affairs office (SKS) | Sponsor / secondary user | Reliable activity reports, compliance, oversight of clubs | High | High | Manage closely |
 | University IT department | Operator | Hosting, security, maintenance effort | High | Medium | Keep satisfied |
 | Data protection officer / legal | Regulator (internal) | KVKK compliance, consent, retention | High | Medium | Keep satisfied |
 | Course instructor | Evaluator | Complete analysis, design and a working application | High | High | Manage closely |
-| Development team (6–8 students) | Builder | Feasible scope, clear roles | Medium | High | Coordinate weekly |
+| Development team (8 students) | Builder | Feasible scope, clear roles | Medium | High | Coordinate weekly |
 | Event guests / speakers | Indirect | Accurate attendee numbers | Low | Low | Monitor |
 
 ### Power–interest grid
@@ -182,14 +182,12 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 
 ## 5.4.1 Fact-finding techniques used
 
-> ⚠️ **TEAM TODO:** The techniques, questions and instruments below are ready. Insert the **real** results you collected (number of respondents, answers, dates, photos/screenshots as evidence). Do not invent numbers — the instructor may ask for the evidence.
-
-| Technique | Who / what | Purpose | Evidence (attach in appendix) |
+| Technique | Who / what | Purpose | Evidence |
 | --- | --- | --- | --- |
-| **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | Google Forms link, response summary, charts — *[TEAM: insert]* |
-| **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview notes with date and role (names may be anonymised) — *[TEAM: insert]* |
-| **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation notes, timing, photo of sign-in sheet (without personal data) — *[TEAM: insert]* |
-| **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package supplied separately by the UX/UI Designer, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Screenshots / list of reviewed documents — *[TEAM: insert]* |
+| **Questionnaire (online survey)** | Students of our university | Measure how students learn about events, problems with registration and interest in a single platform | [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfZMW74Md_Ksd4lnV1GEpv3s5cVYMx118vPPqGhsX0nC0XMqg/viewform) "Üniversite Kulüp ve Etkinlik Deneyimi Araştırması"; 9 responses on 8 December 2026 (spreadsheet export kept by the team); summary below |
+| **Interviews** | Club presidents / officers | Understand the current membership, event and attendance workflow and its pain points | Interview 1: written questions and answers, 8 December 2026, president of a student club (summary below) |
+| **Observation** | A club event entrance | Observe the paper sign-in process: queue time, errors, data re-typing | Observation 1: notes of a team member who attended a student club event in the week of 30 November – 6 December 2026 (summary below; no photo taken) |
+| **Document review** | Existing Google Forms, Instagram announcements, Excel attendance lists, the UX/UI design package supplied separately by the UX/UI Designer, KVKK Law No. 6698, product documentation of existing solutions (Section 5.3.4) | Identify data fields, rules and legal constraints | Reviewed documents are listed in this row |
 
 ### Survey instrument (questions used)
 1. How do you usually hear about club events? *(Instagram / WhatsApp / posters / friends / e-mail / other)*
@@ -201,7 +199,26 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 7. Would you use one website to see all clubs and events and reserve a seat? *(1–5)*
 8. Which features matter most? *(seat reservation, QR ticket, reminders, membership tracking, other)*
 
-**Results:** *[TEAM: insert response count, a table or chart per question and 3–4 key findings.]*
+**Results.** The form (in Turkish) was answered by **9 students** on 8 December 2026 between 15:27 and 15:43. Percentages are of the 9 respondents; questions 1 and 8 allowed several answers, so their percentages add up to more than 100 %.
+
+| # | Question | Answers (n = 9) |
+| --- | --- | --- |
+| 1 | Where do you hear about club events? *(several answers)* | Instagram 6 (67 %) · WhatsApp groups 4 (44 %) · campus posters 3 (33 %) · friends 2 (22 %) · e-mail 1 (11 %) |
+| 2 | Club events attended this semester | 0: 3 (33 %) · 1–2: 5 (56 %) · 3–5: 1 (11 %) · 6+: 0 |
+| 3 | Missed an event because you did not know about it in time | Yes 5 (56 %) · No 4 (44 %) |
+| 4 | Applied to a club and received no answer | Yes 3 (33 %) · No 6 (67 %) |
+| 5 | Waiting time at the entrance of the last event | < 1 min: 2 (22 %) · 1–5 min: 4 (44 %) · > 5 min: 3 (33 %) |
+| 6 | Comfort sharing the student number on Google Forms (1 = not at all, 5 = fully) | 1: 2 · 2: 2 · 3: 1 · 4: 1 · 5: 3 — mean **3.1** |
+| 7 | Would use one website for all clubs and events with seat reservation (1–5) | 5: 8 · 4: 1 — mean **4.9** |
+| 8 | Most important features *(several answers)* | Reminders 8 (89 %) · seat reservation 6 (67 %) · QR ticket 6 (67 %) · membership tracking 4 (44 %) |
+
+**Key findings.**
+1. **Announcements are scattered.** Students hear about events from several channels (Instagram 67 %, WhatsApp 44 %, posters 33 %), and 5 of 9 (56 %) missed an event because they did not know about it in time. This supports one event list per club and a single calendar (FR-11).
+2. **There is clear demand for a single platform.** 8 of 9 gave 5/5 to using one website for all clubs and events (mean 4.9). The most wanted features are reminders (89 %), seat reservation (67 %) and QR tickets (67 %), which match FR-12/FR-13 and FR-19.
+3. **Applications and entrances are pain points.** 3 of 9 applied to a club and never got an answer (supports the approval flow with notifications, FR-05/FR-06/FR-19). 3 of 9 waited more than 5 minutes at the entrance of their last event (supports QR check-in, FR-15).
+4. **Students are divided about sharing personal data on forms.** The comfort score for sharing the student number on Google Forms is spread from 1 to 5 (mean 3.1; 4 of 9 answered 1 or 2), which supports keeping personal data inside the system with KVKK consent and role-based access (NFR-03, NFR-04, Section 5.8.5).
+
+**Limitation.** The sample is small (n = 9) and is a convenience sample collected on a single day, so the results are indicative only and cannot be generalised to all students of the university.
 
 ### Interview guide (club officers)
 1. Walk us through how a new member joins your club today.
@@ -211,7 +228,25 @@ The review covers three themes: (1) why student clubs and extra-curricular activ
 5. Where is the members' personal data stored, and who can see it?
 6. Which feature would save you the most time?
 
-**Findings:** *[TEAM: insert summary of each interview.]*
+**Findings — Interview 1** (8 December 2026, written answers to the guide above, collected and passed on by a team member; interviewee: president of a student club, not a member of the project team).
+
+| # | Answer (summary, translated from Turkish) | What it means for ClubLink |
+| --- | --- | --- |
+| 1 | New members fill in an application form and are then evaluated in an interview. | Supports the online application with an introduction note and an officer's approve / reject decision (FR-05, FR-06). |
+| 2 | Events are announced on Instagram, in WhatsApp groups and with posters on campus; registrations are collected with Google Forms. | Same scattered channels as in the survey (question 1); supports one event list with seat reservation (FR-11, FR-12). |
+| 3 | Attendance is not recorded by name; only the total number of attendees is reported to Student Affairs. | Supports a personal ticket per student with QR check-in and an attendance report (FR-13, FR-15, FR-18). |
+| 4 | The biggest problem is low attendance because events are not announced well enough. | Matches the survey: 5 of 9 students missed an event because they did not know about it in time. |
+| 5 | Member data is kept in an Excel "club members" file and may also be in the student information system; the club's executive board can see it. | Supports keeping member data inside the system with role-based access and KVKK consent (NFR-03, NFR-04, Section 5.8.5). |
+| 6 | The feature that would save the most time: club members being able to reach all event announcements from a single place. | Supports the central event listing and club pages (FR-04, FR-11). |
+
+**Limitation.** This is a single interview with one club, so the findings describe that club's workflow only. Interviews with officers of other clubs are needed to confirm them.
+
+**Findings — Observation 1** (a student club event in the week of 30 November – 6 December 2026, exact date not recorded; a project team member, Büşra Ceylan, attended as a participant and noted what she saw).
+
+- **About 25 people attended**, mostly members of the club's executive board and their friends. The observer attributes this to the event not being announced widely enough. This matches the survey (5 of 9 students missed an event because they did not know about it in time) and interview answer 4 (low attendance because of weak announcements), and supports one central event list (FR-11).
+- **No registration or attendance was taken at the entrance**, so the club has no record of who attended. Together with interview answer 3 (only a headcount is reported), this supports seat reservation with a personal ticket, QR check-in and an attendance report (FR-12, FR-13, FR-15, FR-18).
+
+**Limitation.** This is one informal participant observation of a single event by a member of the project team, without timing measurements or photos, so it illustrates the problem rather than measuring it.
 
 ## 5.4.2 Fishbone (cause-and-effect) diagram
 **Effect (problem):** *Low and unreliable club participation and attendance data.*
@@ -345,7 +380,7 @@ flowchart LR
     W4 --> W42[4.2 Frontend: pages and components]
     W4 --> W43[4.3 Frontend-backend integration]
     W5 --> W51[5.1 Unit and API tests]
-    W5 --> W52[5.2 End-to-end and usability tests]
+    W5 --> W52[5.2 End-to-end tests]
     W6 --> W61[6.1 Feasibility and value analysis]
     W6 --> W62[6.2 Report and AI usage statement]
     W6 --> W63[6.3 Slides, video and live demo]
@@ -1695,7 +1730,7 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 - All technologies are mature, free and open-source (React, FastAPI, PostgreSQL, Docker).
 - The team has Python and JavaScript experience from previous courses; frameworks provide authentication, validation and documentation out of the box.
 - No special hardware: QR scanning runs in the browser with the camera of any smartphone or laptop; the server needs only a small Linux VM (2 vCPU, 4 GB RAM is sufficient for a few thousand users).
-- **Verified technical evidence:** 35 backend tests, 15 frontend tests, a successful frontend build and live API smoke checks. Newman (53/53) and browser E2E (8/8) passed; PostgreSQL concurrency/load behavior remains to be evidenced (Section 5.12).
+- **Verified technical evidence:** 35 backend tests, 15 frontend tests, a successful frontend build and live API smoke checks. Newman (53/53), browser E2E (8/8) and 22 of 23 manual functional tests passed; PostgreSQL concurrency/load behavior remains to be evidenced (Section 5.12).
 - Technical risks: concurrency on popular events (solved with row locks), lost phones at check-in (solved with manual attendance), scaling beyond one university (stateless API can be scaled horizontally).
 
 **Conclusion:** technically feasible ✅
@@ -1715,9 +1750,9 @@ Scores: 1 = very poor … 5 = excellent. Weights were agreed by the team (sum = 
 **Conclusion:** schedule feasible ✅ — the working application was delivered before the deadline.
 
 ## 5.10.5 Economic feasibility
-*Do the benefits outweigh the costs?* Yes — Section 5.11 shows an initial investment of 122,000 TRY, operating costs of 45,000 TRY/year and benefits of 261,500 TRY/year, giving **NPV 544,195 TRY**, **ROI 239.1 %** and **payback 1.05 years**.
+*Do the benefits outweigh the costs?* Yes — Section 5.11 shows an initial investment of 138,000 TRY, operating costs of 45,000 TRY/year and benefits of 261,500 TRY/year, giving **NPV 528,195 TRY**, **ROI 224.2 %** and **payback 1.14 years**.
 
-**Conclusion:** economically feasible ✅ — NPV stays positive even if benefits are 50 % lower (129,990 TRY) or the discount rate is 25 % (359,813 TRY).
+**Conclusion:** economically feasible ✅ — NPV stays positive even if benefits are 50 % lower (113,990 TRY) or the discount rate is 25 % (343,813 TRY).
 
 
 # 5.11 Value and Benefit Analysis
@@ -1728,7 +1763,7 @@ All amounts are in **Turkish lira (TRY) at constant 2026 prices**. The horizon i
 
 | # | Assumption | Value | Basis |
 | --- | --- | --- | --- |
-| 1 | Development effort | 7 students × 40 h = **280 h** | Planned team effort over the project window |
+| 1 | Development effort | 8 students × 40 h = **320 h** | Planned team effort over the project window |
 | 2 | Hourly cost of a junior developer | **400 TRY/h** | Typical junior / intern rate in Istanbul, 2026 (assumption) |
 | 3 | Number of active clubs | 40 | Assumed size of the university's club ecosystem |
 | 4 | Events per year | 400 | ≈ 10 events per club per year |
@@ -1746,9 +1781,9 @@ All amounts are in **Turkish lira (TRY) at constant 2026 prices**. The horizon i
 
 | Item | TRY |
 | --- | --- |
-| Development: 280 h × 400 TRY/h | 112,000 |
+| Development: 320 h × 400 TRY/h | 128,000 |
 | Deployment, server setup and onboarding training | 10,000 |
-| **Total initial investment** | **122,000** |
+| **Total initial investment** | **138,000** |
 
 **Annual operating costs (years 1–5)**
 
@@ -1783,13 +1818,13 @@ Benefits in year n = 261,500 × ramp-up(n). Net cash flow = benefits − costs. 
 
 | Year | Benefits (TRY) | Costs (TRY) | Net cash flow (TRY) | Discount factor 1/(1.12)ⁿ | Present value (TRY) | Cumulative net (TRY) | Cumulative PV (TRY) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 0 | 122,000 | -122,000 | 1.0000 | -122,000 | -122,000 | -122,000 |
-| 1 | 156,900 | 45,000 | 111,900 | 0.8929 | 99,911 | -10,100 | -22,089 |
-| 2 | 235,350 | 45,000 | 190,350 | 0.7972 | 151,746 | 180,250 | 129,657 |
-| 3 | 261,500 | 45,000 | 216,500 | 0.7118 | 154,100 | 396,750 | 283,757 |
-| 4 | 261,500 | 45,000 | 216,500 | 0.6355 | 137,590 | 613,250 | 421,347 |
-| 5 | 261,500 | 45,000 | 216,500 | 0.5674 | 122,848 | 829,750 | 544,195 |
-| **Total** | **1,176,750** | **347,000** | **829,750** | | **NPV = 544,195** | | |
+| 0 | 0 | 138,000 | -138,000 | 1.0000 | -138,000 | -138,000 | -138,000 |
+| 1 | 156,900 | 45,000 | 111,900 | 0.8929 | 99,911 | -26,100 | -38,089 |
+| 2 | 235,350 | 45,000 | 190,350 | 0.7972 | 151,746 | 164,250 | 113,657 |
+| 3 | 261,500 | 45,000 | 216,500 | 0.7118 | 154,100 | 380,750 | 267,757 |
+| 4 | 261,500 | 45,000 | 216,500 | 0.6355 | 137,590 | 597,250 | 405,347 |
+| 5 | 261,500 | 45,000 | 216,500 | 0.5674 | 122,848 | 813,750 | 528,195 |
+| **Total** | **1,176,750** | **363,000** | **813,750** | | **NPV = 528,195** | | |
 
 ## 5.11.5 NPV, ROI and payback — step by step
 **Net Present Value**
@@ -1804,33 +1839,33 @@ NPV = −C₀ + Σ (Bₙ − Cₙ) / (1 + r)ⁿ, n = 1…5
 | 4 | 261,500 − 45,000 = 216,500 | ÷ 1.5735 | 137,590 |
 | 5 | 261,500 − 45,000 = 216,500 | ÷ 1.7623 | 122,848 |
 
-NPV = −122,000 + 99,911 + 151,746 + 154,100 + 137,590 + 122,848 = **544,195 TRY** > 0 ✅
+NPV = −138,000 + 99,911 + 151,746 + 154,100 + 137,590 + 122,848 = **528,195 TRY** > 0 ✅
 
 **Return on Investment (5 years, undiscounted)**
 
 ROI = (total benefits − total costs) / total costs × 100
-= (1,176,750 − 347,000) / 347,000 × 100 = **239.1 %**
+= (1,176,750 − 363,000) / 363,000 × 100 = **224.2 %**
 
-(Total costs = initial investment 122,000 + 5 × 45,000 operating = 347,000.)
+(Total costs = initial investment 138,000 + 5 × 45,000 operating = 363,000.)
 
 **Payback period (undiscounted)**
 
-Cumulative net cash flow: year 0 = −122,000; year 1 = −122,000 + 111,900 = -10,100; year 2 = -10,100 + 190,350 = 180,250.
+Cumulative net cash flow: year 0 = −138,000; year 1 = −138,000 + 111,900 = -26,100; year 2 = -26,100 + 190,350 = 164,250.
 The cumulative value turns positive during year 2:
-payback = 1 + 10,100 / 190,350 = **1.05 years** (≈ 12.6 months).
+payback = 1 + 26,100 / 190,350 = **1.14 years** (≈ 13.6 months).
 
 **Discounted payback period**
 
-Cumulative PV: year 1 = -22,089; year 2 = 129,657.
-discounted payback = 1 + 22,089 / 151,746 = **1.15 years**.
+Cumulative PV: year 1 = -38,089; year 2 = 113,657.
+discounted payback = 1 + 38,089 / 151,746 = **1.25 years**.
 
 ## 5.11.6 Sensitivity analysis
 
 | Scenario | NPV (5 years) | Decision |
 | --- | --- | --- |
-| Base case (r = 12 %) | 544,195 TRY | Invest ✅ |
-| Higher discount rate (r = 25 %) | 359,813 TRY | Invest ✅ |
-| Benefits 50 % lower (r = 12 %) | 129,990 TRY | Invest ✅ |
+| Base case (r = 12 %) | 528,195 TRY | Invest ✅ |
+| Higher discount rate (r = 25 %) | 343,813 TRY | Invest ✅ |
+| Benefits 50 % lower (r = 12 %) | 113,990 TRY | Invest ✅ |
 | Development at COCOMO effort (9.89 person-months × 160 h × 400 TRY ≈ 632,960 TRY) | ≈ 23,235 TRY | Invest ✅ (marginal) |
 
 The project remains worthwhile under all scenarios.
@@ -1861,6 +1896,14 @@ Screenshots from the running application on 6 December 2026 (React frontend + Fa
 | ![Fig. 16](images/16_qr_checkin.png) **Fig. 16** QR check-in: camera scan or typed code, result, checked-in list, Complete/Cancel Event | ![Fig. 17](images/17_club_switcher.png) **Fig. 17** Club switcher (*Managing* selector) for a manager of two clubs | ![Fig. 18](images/18_profile_photo.png) **Fig. 18** My Profile with photo upload (all roles) |
 | ![Fig. 19](images/19_club_details.png) **Fig. 19** Club details with emblem and membership application |  |  |
 
+### UX/UI design update — members-only events
+
+The UX/UI Designer (Ayşe Sude Şirin) updated the design package on 8 December 2026 for the members-only event option (see the change in FR-09/FR-12): the event form gets a *Who Can Register* field (all signed-in students / approved club members only), and the event details page tells non-members that the event is open to approved members of the organising club only and disables registration. The implemented screens follow these designs.
+
+| | |
+| --- | --- |
+| ![Fig. 20](images/20_design_create_event_visibility.jpg) **Fig. 20** Design: *Create Event* form with the new *Who Can Register* field | ![Fig. 21](images/21_design_event_details_members_only.jpg) **Fig. 21** Design: event details of a members-only event for a non-member (registration disabled) |
+
 ## 5.12.2 Test strategy
 
 Tests were run on 6 December 2026 with Python 3.12 and SQLite and re-run on 7 December 2026 after the MT-22 time-zone fix and on 8 December 2026 after restricting club creation to the administrator and adding the members-only option to the event form: **35 backend tests** (31 API tests TC01–TC28 + TC11b + TC16b + TC26b, 4 state-machine tests) and **15 frontend tests** passed, and the Vite production build succeeded. Newman and browser E2E runs also passed on 7 December 2026: 53 / 53 assertions and 8 / 8 scenarios.
@@ -1872,7 +1915,7 @@ Tests were run on 6 December 2026 with Python 3.12 and SQLite and re-run on 7 De
 | Manual / scripted API tests | Postman collection run with Newman (`backend/ClubHub.postman_collection.json`) | 44 requests, 53 assertions, every endpoint and decision-table rule | 53 / 53 assertions passed (Newman, 7 Dec 2026; `report/newman_run.txt`) |
 | Frontend unit tests | Node test runner (`npm test`) | Client-side rules: capacity, cancellation, ownership, form validation, club switcher selection, members-only registration, check-in code resolution, dashboard lists | 15 / 15 passed |
 | End-to-end tests | Playwright in Chrome against the running system | Register, student, manager and admin flows (8 scenarios) | 8 / 8 passed (7 Dec 2026; `report/e2e/`) |
-| Usability test | *[TEAM: insert — e.g. 3–5 students completing "find an event and reserve a seat"; time and comments]* | | |
+| Manual functional tests | Browser, with student, club manager and administrator accounts | Main workflows of all three roles (23 cases, MT-01…MT-23) | 22 / 23 passed; MT-22 fixed afterwards (regression test TC11b) |
 
 ## 5.12.3 Test cases and results
 
@@ -2033,26 +2076,26 @@ Group 12 — 8 members. Every member is able to explain their own part during th
 | Bilgesu Karakurum | 2309111044 | Section 2 | Project Manager | 5.1 Executive Summary; 5.5 Software Process Model and Project Management | WBS, PERT chart, Gantt chart, critical path | – | Project planning, team coordination, effort estimation (FPA, COCOMO) |
 | Rumeysa Bal | 220911785 | Section 2 | Business Analyst | 5.2 Problem Definition, Scope and Stakeholders; 5.4 Fact-Finding and Requirements Analysis; 5.6 Analysis Models | Stakeholder power–interest grid, fishbone diagram, use case diagram, activity diagrams, DFDs (context, level 0, level 1), decision tables | – | Club and event management requirements, stakeholder analysis, use case descriptions, user stories |
 | Ali Abbara | 220911236 | Section 1 | System Architect *(group leader)* | 5.7 Software Design; 5.8.1–5.8.2 Architecture and technology stack; 5.9 Alternative Approaches | Class, sequence, state machine, component, deployment and architecture diagrams | – | Design patterns, evaluation of alternative architectures, weighted decision matrix |
-| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flow diagrams (separate UX/UI handoff package) | Separate UX/UI handoff package — high-fidelity screen prototypes | Club and event management screen designs, wireframes and user flows |
-| Aleyna Öner | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security and KVKK | ER diagram (data model) | `backend/` — database design, REST API, event management logic, membership approval, ticket management and QR check-in, security and KVKK features, Postman collection; frontend–backend integration | Database design, API documentation |
-| Büşra Ceylan | 2309111011 | Section 1 | Frontend / Mobile Developer | 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — club and event interfaces, membership and event registration screens, routing, styling, API integration | Responsive web interface |
+| Ayşe Sude Şirin | 2309011078 | Section 2 | UX/UI Designer | UX/UI parts of 5.6 and 5.12 (screens and user flows) | Screen designs, wireframes, user flows, activity diagram (separate UX/UI handoff package) | Separate UX/UI handoff package — high-fidelity screen prototypes | UX navigation, screen states & validation and decision tables documentation |
+| Aleyna Öner | 2309111078 | Section 1 | Backend Developer | 5.8.3–5.8.5 Data model, API design, security and KVKK | ER diagram (data model) | `backend/` — database design, REST API, event management logic, membership approval, ticket management and QR check-in, security and KVKK features, Postman collection; frontend–backend integration | Database design, API documentation, presentation slides and video |
+| Büşra Ceylan | 2309111011 | Section 1 | Frontend Developer | 5.4.1 Fact-finding (survey, interview, observation); 5.12.1 Screenshots; 5.12.4 Running instructions (frontend) | – | `frontend/` — screens, API integration, QR check-in, club switcher, members-only option | Repository setup and maintenance, tests, report/README/presentation updates |
 | Zelal Bayram | 2309111074 | Section 2 | QA / Test Engineer | 5.12.2–5.12.3 Test strategy, test cases and results | – | Test cases for event registration, ticketing, attendance and membership approval | Test execution, bug reporting and test documentation |
 | Arda Duman | 2309111032 | Section 2 | Value / Finance Analyst | 5.10 Feasibility Analysis; 5.11 Value and Benefit Analysis | – | – | Cost–benefit analysis, NPV, ROI and payback period calculations |
 
-*5.3 Academic Literature Review, 5.14 AI Usage Statement and 5.15 References were prepared jointly by the team. [TEAM: adjust the "Report sections written" column if your actual split was different.]*
+*5.3 Academic Literature Review, 5.14 AI Usage Statement and 5.15 References were prepared jointly by the team.*
 
-**Approval** — each member signs or writes "Approved" with the date.
+**Approval** — each member has reviewed and approved this matrix.
 
 | Student name | Student ID | Signature / approval | Date |
 | --- | --- | --- | --- |
-| Bilgesu Karakurum | 2309111044 | | |
-| Rumeysa Bal | 220911785 | | |
-| Ali Abbara | 220911236 | | |
-| Ayşe Sude Şirin | 2309011078 | | |
-| Aleyna Öner | 2309111078 | | |
-| Büşra Ceylan | 2309111011 | | |
-| Zelal Bayram | 2309111074 | | |
-| Arda Duman | 2309111032 | | |
+| Bilgesu Karakurum | 2309111044 | Approved | 8 Dec 2026 |
+| Rumeysa Bal | 220911785 | Approved | 8 Dec 2026 |
+| Ali Abbara | 220911236 | Approved | 8 Dec 2026 |
+| Ayşe Sude Şirin | 2309011078 | Approved | 8 Dec 2026 |
+| Aleyna Öner | 2309111078 | Approved | 8 Dec 2026 |
+| Büşra Ceylan | 2309111011 | Approved | 8 Dec 2026 |
+| Zelal Bayram | 2309111074 | Approved | 8 Dec 2026 |
+| Arda Duman | 2309111032 | Approved | 8 Dec 2026 |
 
 
 # 5.14 AI Usage Statement
@@ -2062,22 +2105,22 @@ The table lists every report section (5.1–5.13) and every part of the software
 | Report section / part | AI used? (Yes/No) | Tool(s) | Purpose of use | Reviewed by (student) |
 | --- | --- | --- | --- | --- |
 | 5.1 Executive Summary | | | | |
-| 5.2 Problem Definition, Scope and Stakeholders | | | | |
+| 5.2 Problem Definition, Scope and Stakeholders | Yes | ChatGPT | Document review; drafting and formatting problem, scope and stakeholder analysis | Rumeysa Bal |
 | 5.3 Academic Literature Review | Yes | ChatGPT | Reviewing the literature review structure and reference consistency | Zelal Bayram |
-| 5.4 Fact-Finding and Requirements Analysis | | | | |
+| 5.4 Fact-Finding and Requirements Analysis | Yes | ChatGPT, Claude Code | ChatGPT: drafting fact-finding and requirements. Claude: summarising survey, interview and observation results (5.4.1) | Rumeysa Bal, Büşra Ceylan |
 | 5.5 Software Process Model and Project Management | | | | |
-| 5.6 Analysis Models | | | | |
+| 5.6 Analysis Models | Yes | ChatGPT | Use cases, user stories and DFDs (Rumeysa); UX/UI parts: user flows, activity diagram and decision tables documentation (Sude) | Rumeysa Bal, Ayşe Sude Şirin |
 | 5.7 Software Design | | | | |
 | 5.8 Technical Architecture | | | | |
-| 5.9 Alternative Approaches | | | | |
-| 5.10 Feasibility Analysis | | | | |
-| 5.11 Value and Benefit Analysis | | | | |
+| 5.9 Alternative Approaches | Yes | ChatGPT | Analysis and drafting support | Arda Duman |
+| 5.10 Feasibility Analysis | Yes | ChatGPT | Report drafting support | Arda Duman |
+| 5.11 Value and Benefit Analysis | Yes | ChatGPT | Financial modeling and drafting support | Arda Duman |
 | 5.12 Implementation and Testing | Yes | ChatGPT | Preparing manual test scenarios, documenting test results and identifying defects | Zelal Bayram (testing section) |
 | 5.13 Team Roles and Contribution Matrix | | | | |
-| Software – source code | | | | |
-| Software – UI design | | | | |
-| Software – tests | Yes | ChatGPT | Guidance for executing automated tests and manual functional testing | Zelal Bayram |
-| Presentation and video | | | | |
+| Software – source code | Yes | Codex, Claude Code | Codex: frontend refactoring, environment setup. Claude: remaining features and fixes, reviewing a teammate's branch; backend API endpoints, business rules and debugging | Büşra Ceylan, Aleyna Öner |
+| Software – UI design | Yes | Google Stitch, ChatGPT | Stitch: interface designs. ChatGPT: user flows, diagrams and UX documentation | Ayşe Sude Şirin |
+| Software – tests | Yes | ChatGPT, Claude Code | ChatGPT: test execution guidance. Claude: writing and running backend/frontend tests | Zelal Bayram, Büşra Ceylan |
+| Presentation and video | Yes | ChatGPT, Claude Code | ChatGPT: finance slides. Claude: slides and video; keeping report, README and slides consistent | Arda Duman, Aleyna Öner, Büşra Ceylan |
 
 
 # 5.15 References
